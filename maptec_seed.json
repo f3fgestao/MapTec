@@ -1,0 +1,301 @@
+{
+ "fabricantes": [
+  {
+   "nome": "ABB/FIMER",
+   "telefones": [
+    "(11) 98369-7805"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Aldo/Refusol",
+   "telefones": [
+    "(44) 8834-0832",
+    "(44) 4090-2138",
+    "(44) 3261-2000 / (19) 98111-1272"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "APSystem",
+   "telefones": [
+    "(17) 99207-0590",
+    "(33) 3188-4604"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Auxsol",
+   "telefones": [
+    "(45) 99124-7373"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Canadian Solar",
+   "telefones": [
+    "(11) 4637-2276",
+    "0800 878 3587"
+   ],
+   "email": "service.latam@csisolar.com"
+  },
+  {
+   "nome": "Chint",
+   "telefones": [
+    "(11) 3003-7288"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Deye",
+   "telefones": [
+    "(11) 2500-0681"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "EcoSolys",
+   "telefones": [
+    "(46) 3313-8573",
+    "(41) 4202-1360"
+   ],
+   "email": "suporte@ecosolys.com.br"
+  },
+  {
+   "nome": "Elgin",
+   "telefones": [
+    "(11) 96415-5087",
+    "(11) 98386-0054"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Elsys",
+   "telefones": [
+    "(19) 99469-2405"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Enphase",
+   "telefones": [
+    "(19) 4560-1844"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Epever",
+   "telefones": [
+    "(11) 4118-6453",
+    "(11) 94297-4606"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Foxess",
+   "telefones": [
+    "(11) 99884-4950"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Fronius",
+   "telefones": [
+    "(11) 3563-3817 (apenas ligação)",
+    "(11) 3563-3800"
+   ],
+   "email": "suporte.solar@fronius.com"
+  },
+  {
+   "nome": "Goodwe",
+   "telefones": [
+    "(11) 91941-1616",
+    "(11) 4040-2283",
+    "(47) 99954-5370"
+   ],
+   "email": "servico.br@goodwe.com"
+  },
+  {
+   "nome": "Growatt",
+   "telefones": [
+    "(11) 91947-5715",
+    "(11) 94926-6635"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Growatt/Solmais",
+   "telefones": [
+    "(44) 3142-2170"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Hoymiles",
+   "telefones": [
+    "(11) 4858-5231"
+   ],
+   "email": "service.br@hoymiles.com"
+  },
+  {
+   "nome": "Huawei",
+   "telefones": [
+    "(11) 91846-8157"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Hypontech",
+   "telefones": [
+    "(54) 99240-7323"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Intelbras/Renovigi",
+   "telefones": [
+    "(48) 2106-0006"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Kehua Tech",
+   "telefones": [
+    "(15) 99178-8249"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Livoltek",
+   "telefones": [
+    "(11) 93338-1338"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "LuxPower",
+   "telefones": [
+    "(44) 99175-1452"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "NansenSolar",
+   "telefones": [
+    "(11) 94119-3723"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "NEP",
+   "telefones": [
+    "(11) 99571-0000"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "PHB",
+   "telefones": [
+    "(11) 91725-4186",
+    "(11) 3648-7836",
+    "Rogério"
+   ],
+   "email": "rogerio@phb.com.br"
+  },
+  {
+   "nome": "SAJ",
+   "telefones": [
+    "(11) 91983-9004"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "SMA/Ideatek",
+   "telefones": [
+    "(11) 2376-3387"
+   ],
+   "email": "service@sma-brasil.com.br"
+  },
+  {
+   "nome": "Sofar",
+   "telefones": [
+    "(11) 93485-6688"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Solar Edge",
+   "telefones": [
+    "(11) 4118-6860"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "SolarView",
+   "telefones": [
+    "(31) 3443-3225"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "SolaX",
+   "telefones": [
+    "(44) 99128-8314",
+    "(34) 99667-0319",
+    "(33) 3442-0022"
+   ],
+   "email": "service.br@solaxpower.com"
+  },
+  {
+   "nome": "Solis",
+   "telefones": [
+    "(19) 99961-8000"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Solplanet",
+   "telefones": [
+    "(51) 99765-3389"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "Sungrow",
+   "telefones": [
+    "(11) 96308-6591"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "TSUNess",
+   "telefones": [
+    "(31) 99635-3765"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "WDC Solar",
+   "telefones": [
+    "(11) 3035-3777"
+   ],
+   "email": ""
+  },
+  {
+   "nome": "WEG",
+   "telefones": [
+    "(47) 99646-4800"
+   ],
+   "email": ""
+  }
+ ],
+ "sugestoes_pendentes": [
+  {
+   "fabricante": "Hoymiles",
+   "tipo": "telefone",
+   "novo": "(11) 5223-0398",
+   "substitui": "(11) 4858-5231",
+   "origem": "técnico via WhatsApp"
+  }
+ ]
+}

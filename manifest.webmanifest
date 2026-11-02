@@ -1,0 +1,13 @@
+{
+  "name": "MapTec – Network da energia",
+  "short_name": "MapTec",
+  "description": "Suporte de fabricantes, empresas e mão de obra do setor elétrico no Brasil.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1030",
+  "theme_color": "#0B1030",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,19 @@
+# credenciais
+.env
+.env.*
+!.env.example
+.dev.vars
+# gerados
+node_modules/
+dist/
+.wrangler/
+tests/prints/
+# dados internos e referências que não vão para o repositório
+cnpj/
+_v1/
+*.xlsx
+*.pdf
+prototipo_mapa_suporte.html
+PROMPT_BASE_CNPJ.md
+PROMPT_CLAUDE_CODE.md
+COMECE_AQUI.md

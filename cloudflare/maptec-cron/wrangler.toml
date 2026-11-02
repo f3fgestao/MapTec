@@ -1,0 +1,11 @@
+name = "maptec-cron"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+[triggers]
+crons = ["0 9 * * *"] # todo dia às 06h de Brasília
+
+[vars]
+SUPABASE_URL = "https://nmzifhqivuhdfwlelmxp.supabase.co"
+SUPABASE_KEY = "sb_publishable_GxUpz4jXiJ-j6QwmZFJJ0g_55uHUN9e" # chave pública (a mesma do site)
