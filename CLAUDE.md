@@ -12,3 +12,8 @@
 
 - App na raiz; código auxiliar em `scripts/`, `supabase/`, `cloudflare/` e `tests/`; base filtrada em `cnpj/`. Detalhes em COMECE_AQUI.md ("Estrutura de pastas").
 - `_arquivo/AAAA-MM-DD/` guarda o que saiu nas faxinas, e `_dados/` guarda as bases pesadas. Os dois ficam no .gitignore: nunca vão ao git nem ao site, e nada do app pode depender deles.
+
+## Onde trabalhar e onde publicar
+
+- Trabalhe somente dentro de `C:\@\MapTec` (e só leitura em `C:\@\_SegundoCerebro-FC`). Não mexa em nenhuma outra pasta de `C:\@`.
+- O deploy é no Cloudflare (Pages para o site, Workers para o cron), nunca em outra hospedagem: `npm run deploy:admin` (www em "Em breve" + painel + convite), `npm run deploy:testes` (site completo no endereço de testes) e `npm run deploy` (reabre o site completo no www; só a pedido).

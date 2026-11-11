@@ -21,7 +21,7 @@ const JWT = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER.id, aud: "au
 const SESSAO = { access_token: JWT, token_type: "bearer", expires_in: 3600, expires_at: agora + 3600, refresh_token: "r", user: USER };
 const dia = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const FAKE = {
-  maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "62988888888", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
+  maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "11988880002", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
   maptec_sugestoes: [{ id: "s1", status: "pendente", fabricante_nome: "TESTE", segmento: "inversores", tipo: "telefone", novo: "(11) 0000-0000", criado_em: dia(1) }],
   maptec_reclamacoes: [], maptec_assinaturas: [{ status: "trial", fundador: true }],
   maptec_convites: [{ id: "v1", nome: "Ana Teste", nome_contato: "Ana", whatsapp: "5562999990001", origem: "TESTE A", status: "convidado", token: "aaaaaaaa-0000-4000-8000-000000000001" },
@@ -192,6 +192,16 @@ async function rodada(browser, nome, contexto) {
   ok(`[${nome}] Convites: copiar o link de quem já concluiu não muda a situação`, escritas.length === antes);
   ok(`[${nome}] sem rolagem horizontal (convites)`, await semRolagem(page));
   await page.screenshot({ path: `${PRINTS}/admin-${nome}-convites.png`, fullPage: true });
+  // Contatos: convidados entram na base, um contato por telefone (cadastro "TESTE 2" e convite fictício têm o mesmo número)
+  await page.click('[data-aba="leads"]');
+  await page.waitForSelector("#lBody tr", { timeout: 15000 });
+  const resumoCt = await page.textContent("#view .bar .note");
+  ok(`[${nome}] Contatos: convites na base, sem duplicar por telefone`, /4 contato\(s\) únicos/.test(resumoCt) && /3 vieram de convites/.test(resumoCt), resumoCt);
+  await page.fill("#lQ", "988880002");
+  const linhaCt = await page.textContent("#lBody");
+  ok(`[${nome}] Contatos: telefone em E.164 e origens juntas na mesma linha`, (await page.$$("#lBody tr")).length === 1 && /\+5511988880002/.test(linhaCt) && /Convite: TESTE A/.test(linhaCt) && /Mão de obra/.test(linhaCt), linhaCt.slice(0, 160));
+  await page.fill("#lQ", "");
+  ok(`[${nome}] sem rolagem horizontal (contatos)`, await semRolagem(page));
   // Atendimento
   await page.click('[data-aba="atend"]');
   await page.waitForSelector("#wzN");

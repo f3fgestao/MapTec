@@ -133,6 +133,40 @@ async function rodada(browser, nome, contexto) {
     await page.click("#dForm button[type=submit]");
     await page.waitForFunction(() => /Cadastro recebido/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
     ok(`[${nome}] cadastro Licenciado com CPF (pagamentos desligados)`, /Cadastro recebido/.test(await page.textContent("#msg")), (await page.textContent("#fErr")) || "");
+    // Mão de obra (mesmo CPF e WhatsApp do Licenciado: tem de cair na mesma pessoa, sem duplicar)
+    await page.click('#pTec [data-form="disp"]');
+    await page.selectOption("#xCons", { label: "Sem conselho (eletricista)" });
+    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "(62) 99999-0000"); await page.fill("#xEmail", "teste@maptec.test");
+    await page.fill("#xDoc", "529.982.247-25"); await page.fill("#xCep", "74000000"); await page.locator("#xCep").blur(); await page.waitForTimeout(1500);
+    await page.fill("#xLog", "Rua Teste"); await page.fill("#xNum", "10"); await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+    await page.selectOption("#xPrin", { index: 1 });
+    for (const c of await page.$$("#dForm .aceite input[required]")) await c.check();
+    await page.click("#dForm button[type=submit]");
+    await page.waitForFunction(() => /Conferimos seus documentos/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
+    ok(`[${nome}] enviar cadastro de mão de obra`, /Conferimos seus documentos/.test(await page.textContent("#msg")), (await page.textContent("#fErr")) || "");
+    if (await page.isVisible("#dForm")) await page.click("#dForm [data-close]");
+
+    // Quero anunciar
+    await page.click('.door[data-d="emp"]');
+    await page.click('#pEmp [data-form="anunciar"]');
+    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
+    await page.fill("#xEmp", "Empresa Teste Automatizado"); await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+    await page.selectOption("#xPrin", { index: 1 });
+    for (const c of await page.$$("#dForm .aceite input[required]")) await c.check();
+    await page.click("#dForm button[type=submit]");
+    await page.waitForFunction(() => /Você está na lista/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
+    ok(`[${nome}] enviar "Quero anunciar"`, /Você está na lista/.test(await page.textContent("#msg")), (await page.textContent("#fErr")) || "");
+    if (await page.isVisible("#dForm")) await page.click("#dForm [data-close]");
+
+    // Preciso de um serviço (pedido)
+    await page.click('.door[data-d="serv"]');
+    await page.fill("#sv1", "TESTE AUTOMATIZADO: pedido de serviço"); await page.fill("#sv7", "62999990000"); await page.fill("#sv6", "TESTE AUTOMATIZADO");
+    await page.selectOption("#sv2u", "GO");
+    await page.check("#fServ .aceite input[required]");
+    await page.click("#fServ button[type=submit]");
+    await page.waitForFunction(() => /Pedido registrado/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
+    ok(`[${nome}] enviar pedido de serviço`, /Pedido registrado/.test(await page.textContent("#msg")), await page.textContent("#msg"));
+
     await page.goto(BASE + "/assinatura.html", { waitUntil: "networkidle" });
     await page.waitForSelector("#info:not([hidden])", { timeout: 15000 }).catch(() => {});
     ok(`[${nome}] Minha assinatura mostra o plano`, /Licenciado/.test((await page.textContent("#info")) || ""), ((await page.textContent("#info")) || "").slice(0, 120));
