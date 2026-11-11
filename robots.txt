@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /admin
 Disallow: /assinatura
+Disallow: /convite
 Sitemap: https://www.maptec.app.br/sitemap.xml

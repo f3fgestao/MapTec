@@ -73,7 +73,7 @@ grant usage on sequence public.maptec_faq_id_seq to authenticated;
 
 insert into public.maptec_faq (ordem, pergunta, gatilhos, resposta)
 select * from (values
- (1, 'Como funciona o MapTec?', 'como funciona,o que e,maptec,serve,usar,funciona',
+ (1, 'Como funciona o MapTec?', 'como funciona,o que e o maptec,maptec,serve,usar,funciona',
   'O MapTec é o network da energia: um mapa do Brasil com os contatos de suporte de fabricantes (inversores, módulos, relés, transformadores, equipamentos, EPI, cabos e cursos) e empresas do setor elétrico. Pesquise pelo nome, escolha a categoria ou toque no estado do mapa. Pesquisar é grátis.'),
  (2, 'Quanto custa?', 'preco,precos,valor,valores,custa,quanto,plano,planos,assinatura,mensalidade,gratis,licenciado,membro,fundador',
   'Leitor: grátis (pesquisar suporte, fornecedores e empresas). Licenciado: R$ 19,90/mês ou R$ 199/ano. Membro: R$ 39,90/mês ou R$ 399/ano. Fundador: R$ 9,90/mês vitalício para os 50 primeiros. Todos os planos pagos têm 30 dias grátis. [[form:assinar|Quero ser Licenciado ou Membro]]'),

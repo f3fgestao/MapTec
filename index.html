@@ -448,7 +448,7 @@ function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.st
  if(/^55\d{10,11}$/.test(WZ)){$("#wz").href=`https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}`;$("#wz").hidden=false;document.body.classList.add("temWz")}else WZ="";
  FAQ=faq.filter(f=>f.pergunta&&f.resposta);$("#botBtn").hidden=!FAQ.length}
 const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();
-function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=5&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
+function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
 const FORMS_OK=["sug","reclamar","assinar","disp","empresa","anunciar"];
 const botTxt=t=>esc(t).replace(/\[\[form:([a-z]+)\|([^\]]{1,60})\]\]/g,(m,f,l)=>FORMS_OK.includes(f)?`<br><button class="btn s" data-form="${f}">${l}</button>`:l).replace(/\[\[termos\|([^\]]{1,60})\]\]/g,'<br><a href="#" class="lnkTermos">$1</a>');
 function botDiz(html,quem){const d=document.createElement("div");d.className=quem;d.innerHTML=html;$("#botMsgs").appendChild(d);$("#botMsgs").scrollTop=1e6}

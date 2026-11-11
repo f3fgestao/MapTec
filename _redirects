@@ -1,2 +1,3 @@
 /admin/  /admin.html  200
 /gestao  /admin  301
+/convite/*  /convite  200

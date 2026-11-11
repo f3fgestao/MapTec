@@ -24,6 +24,9 @@ const FAKE = {
   maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "62988888888", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
   maptec_sugestoes: [{ id: "s1", status: "pendente", fabricante_nome: "TESTE", segmento: "inversores", tipo: "telefone", novo: "(11) 0000-0000", criado_em: dia(1) }],
   maptec_reclamacoes: [], maptec_assinaturas: [{ status: "trial", fundador: true }],
+  maptec_convites: [{ id: "v1", nome: "Ana Teste", nome_contato: "Ana", whatsapp: "5562999990001", origem: "TESTE A", status: "convidado", token: "aaaaaaaa-0000-4000-8000-000000000001" },
+    { id: "v2", nome: "Bruno Teste", nome_contato: "Bruno", whatsapp: "5511988880002", origem: "TESTE A", status: "lgpd_ok", token: "aaaaaaaa-0000-4000-8000-000000000002", aceito_em: dia(2), lgpd_em: dia(1) },
+    { id: "v3", nome: null, nome_contato: "Carla Contato", whatsapp: "5521977770003", origem: "TESTE B", status: "aceito", token: "aaaaaaaa-0000-4000-8000-000000000003", aceito_em: dia(1) }],
 };
 
 async function interceptar(ctx, escritas) {
@@ -163,6 +166,32 @@ async function rodada(browser, nome, contexto) {
     await page.click(".lado [data-lx]");
     await page.screenshot({ path: `${PRINTS}/admin-${nome}-etiquetas.png` });
   }
+  // Convites
+  await page.click('[data-aba="conv"]');
+  await page.waitForSelector("#cvBody tr", { timeout: 15000 });
+  const kp = await page.$$eval("#view .kpis .kpi", (k) => k.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
+  ok(`[${nome}] Convites: contadores por situação`, kp.length === 7 && /Convites 3/.test(kp[0]) && kp.some((x) => /Convidado 1/.test(x)) && kp.some((x) => /Abriu o link 1/.test(x)) && kp.some((x) => /Concluído \(LGPD\) 1/.test(x)), kp.join(" | "));
+  const orig = await page.$$eval("#cvOr tbody tr", (rs) => rs.map((r) => [...r.cells].slice(0, 2).map((c) => c.innerText.trim()).join("=")));
+  ok(`[${nome}] Convites: contadores por origem`, orig.join(",") === "TESTE A=2,TESTE B=1", orig.join(","));
+  await page.fill("#cvQ", "carla");
+  ok(`[${nome}] Convites: busca por nome`, (await page.$$("#cvBody [data-cvl]")).length === 1 && /Carla Contato/.test(await page.textContent("#cvBody")));
+  await page.fill("#cvQ", "98888");
+  ok(`[${nome}] Convites: busca por WhatsApp`, (await page.$$("#cvBody [data-cvl]")).length === 1 && /Bruno Teste/.test(await page.textContent("#cvBody")));
+  await page.fill("#cvQ", "");
+  await page.selectOption("#cvS", "convidado");
+  ok(`[${nome}] Convites: filtro por situação`, (await page.$$("#cvBody [data-cvl]")).length === 1 && /Ana Teste/.test(await page.textContent("#cvBody")));
+  await page.evaluate(() => { window.__copiado = null; const t = (x) => { window.__copiado = x; return Promise.resolve(); }; try { Object.defineProperty(navigator, "clipboard", { value: { writeText: t }, configurable: true }); } catch (_) { navigator.clipboard.writeText = t; } });
+  await page.click("#cvBody [data-cvl]");
+  await page.waitForFunction(() => window.__copiado, null, { timeout: 5000 }).catch(() => {});
+  ok(`[${nome}] Convites: "Copiar link" copia https://www.maptec.app.br/convite/<token>`, (await page.evaluate(() => window.__copiado)) === "https://www.maptec.app.br/convite/aaaaaaaa-0000-4000-8000-000000000001" && /Link copiado/.test(await page.textContent("#msg")));
+  await page.waitForFunction(() => /marcado como enviado/.test(document.querySelector("#msg").textContent), null, { timeout: 5000 }).catch(() => {});
+  const kp2 = await page.$$eval("#view .kpis .kpi", (k) => k.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
+  ok(`[${nome}] Convites: copiar o link marca "convidado" como "enviado"`, escritas.some((e) => e.t === "maptec_convites" && e.m === "PATCH" && e.corpo?.status === "enviado" && e.corpo?.enviado_em && /id=eq\.v1/.test(e.q) && /status=eq\.convidado/.test(e.q)) && kp2.some((x) => /Enviado 1/.test(x)) && kp2.some((x) => /Convidado 0/.test(x)) && /Enviado/.test(await page.textContent("#cvBody .sit")), kp2.join(" | "));
+  const antes = escritas.length;
+  await page.selectOption("#cvS", "lgpd_ok"); await page.click("#cvBody [data-cvl]"); await page.waitForTimeout(600);
+  ok(`[${nome}] Convites: copiar o link de quem já concluiu não muda a situação`, escritas.length === antes);
+  ok(`[${nome}] sem rolagem horizontal (convites)`, await semRolagem(page));
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-convites.png`, fullPage: true });
   // Atendimento
   await page.click('[data-aba="atend"]');
   await page.waitForSelector("#wzN");

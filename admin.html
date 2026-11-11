@@ -88,9 +88,9 @@ try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.document
 <div class="topo"><h1>MapTec · Gestão</h1><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
 <p class="note" id="msg" role="status"></p>
 
-<form class="card" id="login" style="max-width:420px"><b>Entrar (somente root)</b>
- <label>E-mail<input id="em" type="email" required autocomplete="username"></label>
- <label>Senha<input id="pw" type="password" required autocomplete="current-password"></label>
+<form class="card" id="login" method="post" action="#" style="max-width:420px"><b>Entrar (somente root)</b>
+ <label>E-mail<input id="em" name="username" type="email" required autocomplete="username"></label>
+ <label>Senha<input id="pw" name="password" type="password" required autocomplete="current-password"></label>
  <button class="btn">Entrar</button></form>
 
 <form class="card" id="mfa" hidden style="max-width:420px">
@@ -125,6 +125,9 @@ async function linkPrivado(path){const {data,error}=await SB.storage.from("mapte
 
 /* ===== login + 2FA ===== */
 let fator=null;
+/* O login não recarrega a página, então o navegador nem sempre percebe que a senha deu certo e não oferece para guardar.
+   Aqui o painel pede isso de forma explícita (Chrome/Edge). O código de 6 dígitos continua sendo pedido sempre. */
+function guardaSenha(){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:$("#em").value.trim(),password:$("#pw").value,name:"MapTec Gestão"})).catch(()=>{})}catch(_){}}
 async function entrar(){
  const {data:{session}}=await SB.auth.getSession();if(!session)return;
  if(!(await rpc("maptec_sou_root"))){msg("Esta conta não é root.");await SB.auth.signOut();return}
@@ -138,12 +141,12 @@ async function entrar(){
   const {data:e,error}=await SB.auth.mfa.enroll({factorType:"totp",friendlyName:"MapTec "+new Date().toISOString().slice(0,10)});if(error){msg(error.message);return}
   fator=e.id;$("#mfaImg").src=e.totp.qr_code;$("#mfaSec").textContent=e.totp.secret;$("#mfaQR").hidden=false;$("#mfaT").textContent="Ative a verificação em 2 etapas (obrigatória)"}
  $("#mfaCod").focus()}
-$("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}msg("");entrar()};
+$("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}guardaSenha();msg("");entrar()};
 $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";entrar()};
 $("#sair").onclick=async()=>{await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
 let aba="geral",GRAFS=[];
 function montar(){$("#tabs").innerHTML=ABAS.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
 function ir(k){aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
@@ -433,7 +436,7 @@ function painelEtq(D,depois){document.querySelector(".lado")?.remove();const p=d
 
 /* ===== Atendimento: WhatsApp do site + robô Tira-dúvidas ===== */
 function faqAchar(L,txt){const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();const n=" "+nz(txt)+" ";let best=null,bs=0;
- for(const f of L){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=5&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
+ for(const f of L){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
 VIEWS.atend=async v=>{const [c,q]=await Promise.all([SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle(),SB.from("maptec_faq").select("*").order("ordem")]);
  const num=String(c.data?.valor||"").replace(/\D/g,""),F=q.error?null:q.data;
  v.innerHTML=`<form class="card" id="wzF"><h2>Botão de WhatsApp no site</h2><p class="note">Número com DDD, só dígitos (o 55 do Brasil é colocado sozinho). Deixe vazio para esconder o botão. Mensagem que chega: "Olá, vim pelo MapTec".</p>
@@ -530,6 +533,48 @@ FIN.cup=async(el,aviso,cfg)=>{const {data}=await SB.from("maptec_cupons").select
  <div class="tbl"><table><thead><tr><th>Código</th><th>Benefício</th><th>Validade</th><th>Usos</th><th>Ativo</th></tr></thead><tbody>${(data||[]).map(u=>`<tr><td><b>${esc(u.codigo)}</b></td><td>${u.tipo==="pct"?u.valor+"%":u.valor+" mês(es) grátis"}</td><td>${dia(u.validade)||"—"}</td><td>${u.usos}${u.limite?"/"+u.limite:""}</td><td><input type="checkbox" data-ua="${u.id}"${u.ativo?" checked":""}></td></tr>`).join("")}</tbody></table></div>`;
  $("#uF").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_cupons").insert({codigo:$("#uC").value.trim().toUpperCase(),tipo:$("#uT").value,valor:+$("#uV").value,validade:$("#uVa").value||null,limite:+$("#uL").value||null});if(error)throw error},"Cupom criado.")};
  el.querySelectorAll("[data-ua]").forEach(c=>c.onchange=()=>SB.from("maptec_cupons").update({ativo:c.checked}).eq("id",c.dataset.ua).then(({error})=>msg(error?error.message:"Salvo.")))};
+
+/* ===== convites (link pessoal /convite/<token>) ===== */
+const CONV_LINK="https://www.maptec.app.br/convite/";
+const CONV_ST={convidado:["off","Convidado"],enviado:["off","Enviado"],aceito:["warn","Abriu o link"],lgpd_ok:["ok","Concluído (LGPD)"],recusado:["bad","Recusado"],descadastrado:["bad","Descadastrado"]};
+const zapFmt=w=>{const m=String(w||"").match(/^55(\d{2})(\d{4,5})(\d{4})$/);return m?`(${m[1]}) ${m[2]}-${m[3]}`:"+"+w};
+async function copia(t){try{await navigator.clipboard.writeText(t);return true}catch(_){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+let CV={q:"",st:"",or:"",n:100};
+VIEWS.conv=async v=>{
+ const L=await tudo(()=>SB.from("maptec_convites").select("id,nome,nome_contato,whatsapp,origem,status,token,aceito_em,lgpd_em").order("nome",{nullsFirst:false}).order("id"));
+ const sts=Object.keys(CONV_ST),ors=[...new Set(L.map(c=>c.origem))].sort();
+ const cnt=(f)=>L.filter(f).length;
+ const resumo=()=>{$("#cvK").innerHTML=`<button class="kpi" data-cst="">Convites<b>${L.length}</b><span class="note">todos</span></button>${sts.map(s=>`<button class="kpi" data-cst="${s}">${CONV_ST[s][1]}<b>${cnt(c=>c.status===s)}</b></button>`).join("")}`;
+  $("#cvOrB").innerHTML=ors.map(o=>`<tr><td>${esc(o)}</td><td><b>${cnt(c=>c.origem===o)}</b></td>${sts.map(s=>`<td>${cnt(c=>c.origem===o&&c.status===s)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${sts.length+2}" class="note">Nenhum convite.</td></tr>`};
+ v.innerHTML=`<div class="kpis" id="cvK"></div>
+ <div class="card"><h2>Por origem</h2><div class="tbl"><table id="cvOr"><thead><tr><th>Origem</th><th>Total</th>${sts.map(s=>`<th>${CONV_ST[s][1]}</th>`).join("")}</tr></thead><tbody id="cvOrB"></tbody></table></div></div>
+ <div class="card"><div class="bar"><h2>Convidados</h2><span class="note" id="cvCnt"></span></div>
+ <p class="note">O link é pessoal: ao abrir, o convidado vê só o próprio nome. Ele só entra no portal depois de aceitar os termos (LGPD).</p>
+ <div class="bar"><label style="flex:1 1 240px">Buscar (nome ou WhatsApp)<input id="cvQ" type="search" value="${esc(CV.q)}" placeholder="Ex.: Maria ou 62999"></label>
+  <label>Situação<select id="cvS"><option value="">Todas</option>${sts.map(s=>`<option value="${s}"${CV.st===s?" selected":""}>${CONV_ST[s][1]}</option>`).join("")}</select></label>
+  <label>Origem<select id="cvO" style="max-width:260px"><option value="">Todas</option>${ors.map(o=>`<option${CV.or===o?" selected":""}>${esc(o)}</option>`).join("")}</select></label></div>
+ <div class="tbl"><table class="resp"><thead><tr><th>Nome</th><th>WhatsApp</th><th>Origem</th><th>Situação</th><th></th></tr></thead><tbody id="cvBody"></tbody></table></div>
+ <button class="btn g" id="cvMais" hidden>Mostrar mais</button></div>`;
+ const desenha=()=>{const q=semAc(CV.q.trim()),qd=CV.q.replace(/\D/g,"");
+  const F=L.filter(c=>(!CV.st||c.status===CV.st)&&(!CV.or||c.origem===CV.or)&&(!q||semAc(c.nome).includes(q)||semAc(c.nome_contato).includes(q)||(qd.length>=3&&c.whatsapp.includes(qd))));
+  $("#cvCnt").textContent=`${F.length} de ${L.length}`;
+  $("#cvBody").innerHTML=F.slice(0,CV.n).map(c=>{const [k,t]=CONV_ST[c.status]||["off",c.status],nm=c.nome||c.nome_contato||"(sem nome)";
+   return `<tr><td data-l="Nome"><b>${esc(nm)}</b>${c.nome&&c.nome_contato&&c.nome_contato!==c.nome?`<br><span class="note">${esc(c.nome_contato)}</span>`:""}</td><td data-l="WhatsApp">${esc(zapFmt(c.whatsapp))}</td><td data-l="Origem">${esc(c.origem)}</td><td><span class="sit ${k}">${t}</span>${c.lgpd_em?`<br><span class="note">${fmt(c.lgpd_em)}</span>`:c.aceito_em?`<br><span class="note">${fmt(c.aceito_em)}</span>`:""}</td><td><button class="btn g s" data-cvl="${esc(c.token)}" aria-label="Copiar link de ${esc(nm)}">Copiar link</button></td></tr>`}).join("")||'<tr><td colspan="5" class="note">Nada encontrado.</td></tr>';
+  $("#cvMais").hidden=F.length<=CV.n;$("#cvMais").textContent=`Mostrar mais (${Math.max(0,F.length-CV.n)} restantes)`};
+ resumo();desenha();
+ $("#cvQ").oninput=e=>{CV.q=e.target.value;CV.n=100;desenha()};
+ $("#cvS").onchange=e=>{CV.st=e.target.value;CV.n=100;desenha()};
+ $("#cvO").onchange=e=>{CV.or=e.target.value;CV.n=100;desenha()};
+ $("#cvMais").onclick=()=>{CV.n+=200;desenha()};
+ v.querySelector(".kpis").onclick=e=>{const b=e.target.closest("[data-cst]");if(!b)return;CV.st=b.dataset.cst;CV.n=100;$("#cvS").value=CV.st;desenha();$("#cvQ").scrollIntoView({block:"center"})};
+ $("#cvBody").onclick=async e=>{const b=e.target.closest("[data-cvl]");if(!b)return;const ok=await copia(CONV_LINK+b.dataset.cvl);msg(ok?"Link copiado ✓":"Não consegui copiar. Copie à mão: "+CONV_LINK+b.dataset.cvl);if(!ok)return;
+  b.textContent="Copiado ✓";setTimeout(()=>{if(b.isConnected)b.textContent="Copiar link"},2000);
+  /* quem ainda estava só "convidado" passa a "enviado" ao copiar o link (quem já abriu ou concluiu não muda) */
+  const c=L.find(x=>x.token===b.dataset.cvl);if(!c||c.status!=="convidado")return;
+  const {error}=await SB.from("maptec_convites").update({status:"enviado",enviado_em:new Date().toISOString(),atualizado_em:new Date().toISOString()}).eq("id",c.id).eq("status","convidado");
+  if(error){msg("Link copiado ✓ (não consegui marcar como enviado: "+error.message+")");return}
+  c.status="enviado";msg("Link copiado ✓ · marcado como enviado");const s=b.closest("tr").querySelector(".sit");if(s){s.className="sit "+CONV_ST.enviado[0];s.textContent=CONV_ST.enviado[1]}resumo()};
+};
 
 /* ===== 10. termos e LGPD ===== */
 VIEWS.lgpd=async v=>{const [c,p]=await Promise.all([SB.from("maptec_cadastros").select("*").eq("tipo","lgpd").order("criado_em",{ascending:false}),tudo(()=>SB.from("maptec_pessoas").select("nome,termos,termos_em"))]);
