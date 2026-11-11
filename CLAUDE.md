@@ -7,3 +7,8 @@
 
 - As decisões e a gestão do MapTec estão em `C:\@\_SegundoCerebro-FC\Prancheta\MapTec.md` e `C:\@\_SegundoCerebro-FC\Prancheta\MapTec - Gestão do portal.md`. Leia os dois antes de qualquer tarefa grande.
 - Nunca altere nada no segundo cérebro (`C:\@\_SegundoCerebro-FC`) sem pedido explícito do usuário.
+
+## Estrutura de pastas
+
+- App na raiz; código auxiliar em `scripts/`, `supabase/`, `cloudflare/` e `tests/`; base filtrada em `cnpj/`. Detalhes em COMECE_AQUI.md ("Estrutura de pastas").
+- `_arquivo/AAAA-MM-DD/` guarda o que saiu nas faxinas, e `_dados/` guarda as bases pesadas. Os dois ficam no .gitignore: nunca vão ao git nem ao site, e nada do app pode depender deles.
