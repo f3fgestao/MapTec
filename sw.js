@@ -1,6 +1,6 @@
 // Service worker do MapTec: funciona sem sinal (telhado, roça) com a última lista baixada.
 const VERSAO = 'maptec-v3';
-const ARQUIVOS = ['/', '/index.html', '/config.js', '/mapa-brasil.svg', '/icon.svg', '/manifest.webmanifest', '/privacidade.html', '/empresas.json'];
+const ARQUIVOS = ['/', '/index.html', '/config.js', '/mapa-brasil.svg', '/icon.svg', '/manifest.webmanifest', '/privacidade.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

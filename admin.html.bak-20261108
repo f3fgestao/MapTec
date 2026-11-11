@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MapTec – Gestão</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+/* Painel do root: login + 2FA obrigatório; filas, empresas/BASE, fabricantes, etiquetas, leads, anúncios, financeiro, LGPD e auditoria. */
+:root{--bg:#0B1030;--panel:#121a44;--panel2:#18225a;--fg:#F8FAFC;--mut:#CBD5E1;--dim:#8e9bc0;--line:#26326e;--gold:#F5B301;--red:#f43f5e;--fd:"Barlow Condensed",system-ui,sans-serif;--fb:"Barlow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);padding:16px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:14px}h1,h2{font-family:var(--fd);margin:0}h2{font-size:1.4rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;min-width:0}
+input,select,textarea{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+label{display:grid;gap:3px;font-size:.78rem;color:var(--mut)}
+.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:#1a1200;cursor:pointer}
+.btn.g{background:transparent;color:var(--fg);border-color:var(--line)}.btn.s{padding:5px 10px;font-size:.85rem}.btn.r{background:transparent;color:var(--red);border-color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tab{flex:0 0 auto}.tab.on{border-color:var(--gold);color:var(--gold)}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2);display:grid;gap:4px;min-width:0}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--mut)}.tag.ok{border-color:var(--gold);color:var(--gold)}.tag.no{border-color:var(--red);color:var(--red)}
+.note{color:var(--mut);font-size:.85rem;margin:0}pre{white-space:pre-wrap;font-size:.8rem;color:var(--mut);margin:0;word-break:break-word}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}.kpi b{display:block;font-family:var(--fd);font-size:1.6rem;color:var(--gold)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.barra{height:10px;background:var(--gold);border-radius:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+a{color:var(--gold)}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+</head><body><div class="wrap">
+<div class="bar" style="justify-content:space-between;align-items:center"><h1>MapTec · Gestão</h1><button class="btn g s" id="sair" hidden>Sair</button></div>
+<p class="note" id="msg" role="status"></p>
+
+<form class="card" id="login" style="max-width:420px"><b>Entrar (somente root)</b>
+ <label>E-mail<input id="em" type="email" required autocomplete="username"></label>
+ <label>Senha<input id="pw" type="password" required autocomplete="current-password"></label>
+ <button class="btn">Entrar</button></form>
+
+<form class="card" id="mfa" hidden style="max-width:420px">
+ <b id="mfaT">Verificação em 2 etapas</b>
+ <div id="mfaQR" hidden style="display:grid;gap:6px"><p class="note">Primeiro acesso: no app autenticador (Google Authenticator, Microsoft Authenticator, Authy…), adicione uma conta lendo este QR Code.</p><img id="mfaImg" alt="QR Code do autenticador" style="background:#fff;padding:8px;border-radius:8px;width:200px"><p class="note">Ou digite a chave: <code id="mfaSec"></code></p></div>
+ <label>Código de 6 dígitos do app<input id="mfaCod" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+ <button class="btn">Confirmar</button></form>
+
+<div id="app" hidden style="display:grid;gap:12px">
+ <nav class="tabs" id="tabs"></nav>
+ <section id="view" style="display:grid;gap:12px"></section>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SB=supabase.createClient(MAPTEC.url,MAPTEC.key);
+const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos";
+const msg=t=>{$("#msg").textContent=t||""};
+const fmt=d=>d?new Date(d).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
+const dia=d=>d?new Date(d.length===10?d+"T12:00:00":d).toLocaleDateString("pt-BR"):"";
+const brl=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const ufOpts=(sel="",todos="Todos")=>`<option value="">${todos}</option>`+UFS.map(u=>`<option${u===sel?" selected":""}>${u}</option>`).join("");
+const TIPO={empresa:"Empresa",mao_de_obra:"Mão de obra",plano:"Licenciado/Membro",anunciar:"Anúncio",pedido:"Pedido de serviço",reclamacao:"Reclamação (antiga)",contato:"Contato/correção",lgpd:"Pedido LGPD"};
+const okTag=(s,ok=["aprovada","paga","ativa","trial","publicada","resolvida","enviado"],no=["recusada","vencida","cancelada","estornada","inadimplente","expirada","nao_resolvida","erro"])=>`<span class="tag ${ok.includes(s)?"ok":no.includes(s)?"no":""}">${esc(s)}</span>`;
+function csv(nome,linhas){const b=new Blob(["﻿"+linhas.map(x=>x.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click()}
+async function rpc(f,p){const {data,error}=await SB.rpc(f,p);if(error)throw error;return data}
+async function fn(corpo){const {data:{session}}=await SB.auth.getSession();const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:MAPTEC.key,Authorization:"Bearer "+session.access_token},body:JSON.stringify(corpo)});const j=await r.json();if(!r.ok)throw new Error(j.erro||"erro");return j}
+async function tudo(q){let out=[];for(let i=0;i<50;i++){const {data,error}=await q().range(i*1000,i*1000+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}return out}
+const acao=async(f,ok="Feito.")=>{try{const x=await f();msg(typeof x==="string"?x:ok);render()}catch(e){msg("Erro: "+(e.message||e))}};
+async function linkPrivado(path){const {data,error}=await SB.storage.from("maptec-privado").createSignedUrl(path,300);if(error){msg("Erro: "+error.message);return}window.open(data.signedUrl,"_blank","noopener")}
+
+/* ===== login + 2FA ===== */
+let fator=null;
+async function entrar(){
+ const {data:{session}}=await SB.auth.getSession();if(!session)return;
+ if(!(await rpc("maptec_sou_root"))){msg("Esta conta não é root.");await SB.auth.signOut();return}
+ $("#login").hidden=true;$("#sair").hidden=false;
+ const {data:aal}=await SB.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(aal.currentLevel==="aal2"){$("#mfa").hidden=true;$("#app").hidden=false;montar();return}
+ const {data:f}=await SB.auth.mfa.listFactors();const ok=(f.totp||[]).find(x=>x.status==="verified");
+ $("#mfa").hidden=false;
+ if(ok){fator=ok.id;$("#mfaQR").hidden=true;$("#mfaT").textContent="Digite o código do app autenticador"}
+ else{(f.all||[]).filter(x=>x.status!=="verified").forEach(x=>SB.auth.mfa.unenroll({factorId:x.id}));
+  const {data:e,error}=await SB.auth.mfa.enroll({factorType:"totp",friendlyName:"MapTec "+new Date().toISOString().slice(0,10)});if(error){msg(error.message);return}
+  fator=e.id;$("#mfaImg").src=e.totp.qr_code;$("#mfaSec").textContent=e.totp.secret;$("#mfaQR").hidden=false;$("#mfaT").textContent="Ative a verificação em 2 etapas (obrigatória)"}
+ $("#mfaCod").focus()}
+$("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}msg("");entrar()};
+$("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";entrar()};
+$("#sair").onclick=async()=>{await SB.auth.signOut();location.reload()};
+
+/* ===== abas ===== */
+const ABAS=[["geral","Visão geral"],["filas","Filas"],["recl","Reclamações"],["emp","Empresas e BASE"],["fab","Fabricantes"],["etq","Etiquetas"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
+let aba="geral";
+function montar(){$("#tabs").innerHTML=ABAS.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(!b)return;aba=b.dataset.aba;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));render()});
+async function render(){const v=$("#view");v.innerHTML='<p class="note">Carregando…</p>';try{await VIEWS[aba](v)}catch(e){v.innerHTML=`<p class="note">Erro: ${esc(e.message||e)}</p>`}}
+
+const VIEWS={};
+/* ===== 1. visão geral ===== */
+VIEWS.geral=async v=>{
+ const [cad,sug,rec,emp,ass]=await Promise.all([
+  SB.from("maptec_cadastros").select("tipo,status,criado_em").eq("status","pendente"),
+  SB.from("maptec_sugestoes").select("id,criado_em").eq("status","pendente"),
+  SB.from("maptec_reclamacoes").select("id,status,criado_em").in("status",["recebida","em_moderacao"]),
+  tudo(()=>SB.from("maptec_empresas").select("uf,status,ativo")),
+  SB.from("maptec_assinaturas").select("status,fundador")]);
+ const atras=(l,d)=>l.filter(x=>Date.now()-new Date(x.criado_em)>d*864e5).length;
+ const porTipo={};(cad.data||[]).forEach(c=>porTipo[c.tipo]=(porTipo[c.tipo]||0)+1);
+ const porUF={};emp.filter(e=>e.status==="aprovada"&&e.ativo).forEach(e=>porUF[e.uf]=(porUF[e.uf]||0)+1);const mx=Math.max(1,...Object.values(porUF));
+ const A=ass.data||[];
+ v.innerHTML=`<div class="kpis">
+  ${Object.entries(TIPO).map(([k,n])=>`<div class="kpi">${n}<b>${porTipo[k]||0}</b><span class="note">pendente(s)</span></div>`).join("")}
+  <div class="kpi">Correções de fabricantes<b>${(sug.data||[]).length}</b><span class="note">${atras(sug.data||[],2)} atrasada(s) (+2 dias)</span></div>
+  <div class="kpi">Reclamações em moderação<b>${(rec.data||[]).length}</b><span class="note">${atras(rec.data||[],2)} atrasada(s)</span></div>
+  <div class="kpi">Cadastros atrasados (+3 dias)<b>${atras(cad.data||[],3)}</b></div>
+  <div class="kpi">Empresas no app<b>${Object.values(porUF).reduce((a,b)=>a+b,0)}</b><span class="note">de ${emp.length} na BASE</span></div>
+  <div class="kpi">Assinantes ativos<b>${A.filter(a=>["ativa","trial"].includes(a.status)).length}</b><span class="note">${A.filter(a=>a.fundador&&["ativa","trial","aguardando_pagamento"].includes(a.status)).length}/50 Fundadores</span></div>
+ </div>
+ <div class="card"><h2>Empresas publicadas por estado</h2><div class="tbl"><table>${UFS.map(u=>`<tr><td style="width:40px">${u}</td><td><div class="barra" style="width:${(porUF[u]||0)/mx*100}%"></div></td><td style="width:50px">${porUF[u]||0}</td></tr>`).join("")}</table></div></div>`};
+
+/* ===== 2. filas de cadastro e correções ===== */
+let filaTipo="",filaSt="pendente";
+VIEWS.filas=async v=>{
+ const [a,b]=await Promise.all([SB.from("maptec_cadastros").select("*").order("criado_em",{ascending:false}).limit(1000),SB.from("maptec_sugestoes").select("*,maptec_tecnicos(nome,whatsapp)").order("criado_em",{ascending:false}).limit(300)]);
+ if(a.error)throw a.error;
+ const R=(a.data||[]).filter(c=>(filaSt==="pendente"?c.status==="pendente":c.status!=="pendente")&&(!filaTipo||c.tipo===filaTipo));
+ const S=(b.data||[]).filter(s=>filaTipo===""||filaTipo==="sug").filter(s=>filaSt==="pendente"?s.status==="pendente":s.status!=="pendente");
+ v.innerHTML=`<div class="bar"><label>Fila<select id="fT"><option value="">Todas</option>${Object.entries(TIPO).map(([k,n])=>`<option value="${k}"${k===filaTipo?" selected":""}>${n}</option>`).join("")}<option value="sug"${filaTipo==="sug"?" selected":""}>Correções de fabricantes</option></select></label><label>Situação<select id="fS"><option value="pendente">Pendentes</option><option value="hist"${filaSt!=="pendente"?" selected":""}>Histórico</option></select></label></div>
+ <div id="fl" style="display:grid;gap:8px">${filaTipo!=="sug"?R.map(cadItem).join(""):""}${S.map(sugItem).join("")||(!R.length?'<p class="note">Nada por aqui.</p>':"")}</div>`;
+ $("#fT").onchange=e=>{filaTipo=e.target.value;render()};$("#fS").onchange=e=>{filaSt=e.target.value;render()}};
+function cadItem(c){const d=c.dados||{};const docs=d.docs||{};
+ return `<div class="it"><div class="bar" style="justify-content:space-between"><b>${esc(d.empresa||c.nome)}</b><span><span class="tag">${TIPO[c.tipo]||c.tipo}</span> ${c.status!=="pendente"?okTag(c.status):""}</span></div>
+ ${d.segmento_principal?`<span class="note">Principal: ${esc(d.segmento_principal)}${d.segmentos?" · Outros: "+esc(d.segmentos):""}</span>`:""}
+ ${c.tipo==="mao_de_obra"?`<span>${esc(d.conselho||"")} ${d.registro?"· Reg. "+esc(d.registro):""} ${d.codigo_certidao?"· Cód. certidão "+esc(d.codigo_certidao):""} ${d.link_validacao?`· <a href="${esc(d.link_validacao)}" target="_blank" rel="noopener">validar no conselho</a>`:""}</span><span class="note">NRs: ${esc((d.nrs||[]).join(", "))} · ${esc(d.disponibilidade||"")} · raio ${esc(d.raio||"")} · ${esc(d.hora_homem||"")}/h</span><div class="bar">${Object.entries(docs).map(([k,p])=>`<button class="btn g s" data-doc="${esc(p)}">Ver ${k.toUpperCase()}</button>`).join("")}</div>`:""}
+ ${c.tipo==="pedido"?`<span>${esc(d.descricao||"")} · ${esc(d.urgencia||"")}</span>`:""}
+ <span class="note">por ${esc(c.nome)} · <a href="https://wa.me/55${esc(c.whatsapp)}" target="_blank" rel="noopener">${esc(c.whatsapp)}</a> ${d.email?"· "+esc(d.email):""} · ${esc([c.cidade,c.uf].filter(Boolean).join("/"))} · ${fmt(c.criado_em)} · termos ${esc(c.termos)}${c.documento?" · doc. "+esc(c.documento.length===14?"CNPJ":"CPF")+" "+esc(c.documento):""}</span>
+ <details><summary class="note">Ver tudo</summary><pre>${esc(JSON.stringify(d,null,1))}</pre></details>
+ ${c.status==="pendente"?`<div class="bar">${c.tipo==="empresa"?`<button class="btn s" data-c="${c.id}" data-a="publicar">Aprovar e publicar no mapa</button>`:`<button class="btn s" data-c="${c.id}" data-a="aprovar">Aprovar</button><button class="btn g s" data-c="${c.id}" data-a="vista">Marcar como visto</button>`}<button class="btn r s" data-c="${c.id}" data-a="recusar">Recusar</button></div>`:""}</div>`}
+function sugItem(s){return `<div class="it"><b>${esc(s.fabricante_nome)} <span class="tag">${esc(s.segmento)}</span> <span class="tag">correção de contato</span> ${s.status!=="pendente"?okTag(s.status):""}</b>${s.substitui?`<s class="note">${esc(s.substitui)}</s>`:""}<span>${esc(s.tipo)}: <b>${esc(s.novo)}</b></span><span class="note">${esc(s.maptec_tecnicos?.nome||"")} ${esc(s.maptec_tecnicos?.whatsapp||"")} · ${fmt(s.criado_em)}</span>${s.status==="pendente"?`<div class="bar"><button class="btn s" data-s="${s.id}" data-a="substituir">Aprovar (substituir)</button><button class="btn g s" data-s="${s.id}" data-a="adicionar">Aprovar (adicionar)</button><button class="btn r s" data-s="${s.id}" data-a="recusar">Recusar</button></div>`:""}</div>`}
+
+/* ===== 3. reclamações (seção 14) ===== */
+const REC_ST=["recebida","em_moderacao","ajuste_pedido","recusada","empresa_notificada","respondida","resolvida","nao_resolvida","publicada"];
+VIEWS.recl=async v=>{
+ const {data,error}=await SB.from("maptec_reclamacoes").select("*,maptec_provas(caminho),maptec_reclamacao_eventos(de,para,motivo,em)").order("criado_em",{ascending:false});if(error)throw error;
+ const res=data.filter(r=>["resolvida","nao_resolvida","publicada"].includes(r.status));
+ v.innerHTML=`<p class="note">Publicação pública desligada até a revisão do advogado (FEATURE_RECLAMACOES). Moderação: 2 dias; empresa responde em 10 dias.</p>
+ <div class="kpis"><div class="kpi">Total<b>${data.length}</b></div><div class="kpi">% resolvidas<b>${res.length?Math.round(100*res.filter(r=>r.status==="resolvida").length/res.length):0}%</b></div></div>
+ ${data.map(r=>`<div class="it"><div class="bar" style="justify-content:space-between"><b>${esc(r.empresa_nome)} · CNPJ ${esc(r.empresa_cnpj)}</b>${okTag(r.status)}</div>
+  <span class="note">Protocolo ${esc(r.protocolo)} · ${esc([r.cidade,r.uf].filter(Boolean).join("/"))} · ${esc(r.tipo_servico||"")} · ${fmt(r.criado_em)}${r.prejuizo?" · prejuízo "+brl(r.prejuizo):""}</span>
+  <p style="margin:0">${esc(r.relato)}</p>
+  <span class="note">Reclamante: ${esc(r.reclamante_nome)} · ${esc(r.reclamante_whatsapp)} ${esc(r.reclamante_email||"")}</span>
+  <div class="bar">${r.maptec_provas.map((p,i)=>`<button class="btn g s" data-doc="${esc(p.caminho)}">Prova ${i+1}</button>`).join("")}</div>
+  <details><summary class="note">Histórico de status</summary><pre>${esc(r.maptec_reclamacao_eventos.map(e=>`${fmt(e.em)}: ${e.de||"—"} → ${e.para}${e.motivo?" ("+e.motivo+")":""}`).join("\n"))}</pre></details>
+  <div class="bar"><select data-rs="${r.id}">${REC_ST.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}</select><input data-rm="${r.id}" placeholder="Motivo (obrigatório para recusar ou pedir ajuste)"><button class="btn s" data-rec="${r.id}">Mudar status</button></div></div>`).join("")||'<p class="note">Nenhuma reclamação.</p>'}`};
+
+/* ===== 4. empresas e BASE ===== */
+let EF={q:"",uf:"",st:"",lista:""};
+VIEWS.emp=async v=>{
+ let q=SB.from("maptec_empresas").select("id,nome,razao,cnpj,uf,cidade,grupo,telefones,email,status,lista,ativo,pontuacao,selo_docs,selo_qualidade,origem").order("pontuacao",{ascending:false,nullsFirst:false}).limit(300);
+ if(EF.uf)q=q.eq("uf",EF.uf);if(EF.st)q=q.eq("status",EF.st);if(EF.lista)q=q.eq("lista",EF.lista);if(EF.q)q=q.or(`nome.ilike.%${EF.q.replace(/[,()%]/g," ")}%,cnpj.ilike.%${EF.q.replace(/[,()%]/g," ")}%`);
+ const {data,error}=await q;if(error)throw error;
+ v.innerHTML=`<div class="card"><div class="bar"><label>Buscar nome ou CNPJ<input id="eQ" value="${esc(EF.q)}"></label><label>Estado<select id="eU">${ufOpts(EF.uf)}</select></label><label>Situação<select id="eS"><option value="">Todas</option>${["pre_selecionada","aprovada","recusada"].map(s=>`<option${s===EF.st?" selected":""}>${s}</option>`).join("")}</select></label><label>Lista<select id="eL"><option value="">Todas</option>${["principal","reserva","base"].map(s=>`<option${s===EF.lista?" selected":""}>${s}</option>`).join("")}</select></label><button class="btn g s" id="eF">Filtrar</button></div>
+ <div class="bar"><button class="btn s" data-lote="aprovar">Aprovar marcadas</button><button class="btn r s" data-lote="recusar">Recusar marcadas (sobe a reserva)</button><button class="btn g s" data-lote="ocultar">Ocultar</button><button class="btn g s" data-lote="exibir">Reexibir</button><span class="note">${data.length} mostradas (até 300). Origem dos dados: BASE.</span></div>
+ <div class="tbl"><table><thead><tr><th><input type="checkbox" id="eAll" aria-label="Marcar todas"></th><th>Empresa</th><th>UF/Cidade</th><th>Contato</th><th>Situação</th><th>Selos</th></tr></thead><tbody>${data.map(e=>`<tr><td><input type="checkbox" class="eSel" value="${e.id}"></td><td><b>${esc(e.nome)}</b><br><span class="note">${esc(e.cnpj||"")} · ${esc(e.grupo||"")}</span></td><td>${esc(e.uf)} · ${esc(e.cidade||"")}</td><td class="note">${esc((e.telefones||[]).join(", "))}<br>${esc(e.email||"")}</td><td>${okTag(e.status)} <span class="tag">${esc(e.lista)}</span>${e.ativo?"":' <span class="tag no">oculta</span>'}<br><span class="note">pont. ${e.pontuacao??"—"}</span></td><td><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-selo="selo_docs" data-id="${e.id}"${e.selo_docs?" checked":""}>Documentos verificados</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-selo="selo_qualidade" data-id="${e.id}"${e.selo_qualidade?" checked":""}>Selo de Qualidade</label><button class="btn g s" data-eed="${e.id}">Editar</button></td></tr>`).join("")}</tbody></table></div></div>
+ <div class="card"><h2>Importar a BASE</h2><p class="note">Arquivo CSV separado por ponto e vírgula (colunas uf;cidade;grupo;fantasia;razao;cnpj;inicio;anos;cnae;cnaes;capital;porte;tel;tel2;email;score). Empresas novas entram como pré-selecionadas; quem já existe só tem os dados atualizados (a situação decidida não muda).</p><input type="file" id="eCsv" accept=".csv,text/csv"><button class="btn s" id="eImp">Importar</button><p class="note" id="eImpMsg"></p></div>`;
+ $("#eF").onclick=()=>{EF={q:$("#eQ").value.trim(),uf:$("#eU").value,st:$("#eS").value,lista:$("#eL").value};render()};
+ $("#eAll").onchange=e=>document.querySelectorAll(".eSel").forEach(x=>x.checked=e.target.checked);
+ $("#eImp").onclick=importarBase};
+const fone=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:null};
+const tit=s=>String(s||"").toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E|Em)\s/g,m=>m.toLowerCase()).replace(/\b(Ltda|Me|Epp|Eireli)\b/g,m=>m.toUpperCase());
+async function importarBase(){const f=$("#eCsv").files[0];if(!f)return msg("Escolha o arquivo.");const txt=(await f.text()).replace(/^﻿/,"");const [cab,...ls]=txt.split(/\r?\n/).filter(Boolean);const h=cab.split(";");
+ const rows=ls.map(l=>{const c=l.split(";"),o=Object.fromEntries(h.map((k,i)=>[k,c[i]||""]));return {cnpj:o.cnpj,razao:o.razao,fantasia:tit(o.fantasia||o.razao),telefones:[fone(o.tel),fone(o.tel2)].filter(Boolean),email:(o.email||"").toLowerCase()||null,uf:o.uf,cidade:tit(o.cidade),grupo:o.grupo,ano:(o.inicio||"").slice(-4)||null,porte:o.porte,capital:o.capital||null,cnae:o.cnae,cnaes:o.cnaes,pontuacao:o.score||null}}).filter(r=>r.cnpj&&r.uf);
+ let n=0;try{for(let i=0;i<rows.length;i+=1000){n+=await rpc("maptec_importar_base",{p_linhas:rows.slice(i,i+1000)});$("#eImpMsg").textContent=`${Math.min(i+1000,rows.length)}/${rows.length}…`}$("#eImpMsg").textContent=`Pronto: ${n} empresas importadas/atualizadas.`}catch(e){$("#eImpMsg").textContent="Erro: "+e.message}}
+
+/* ===== 5. fabricantes / suporte ===== */
+const SEGS=["inversores","modulos","reles","transformadores","equipamentos","epi","ferramentas","fios_cabos","cursos"];let fabSeg="inversores";
+VIEWS.fab=async v=>{const {data,error}=await SB.from("maptec_fabricantes").select("*").eq("segmento",fabSeg).order("nome");if(error)throw error;
+ v.innerHTML=`<div class="bar"><label>Categoria<select id="fSeg">${SEGS.map(s=>`<option${s===fabSeg?" selected":""}>${s}</option>`).join("")}</select></label><button class="btn s" data-fed="novo">Novo fabricante</button></div>
+ <div class="tbl"><table><thead><tr><th>Nome</th><th>Telefones</th><th>E-mail</th><th>Estados</th><th></th></tr></thead><tbody>${data.map(f=>`<tr><td><b>${esc(f.nome)}</b>${f.ativo?"":' <span class="tag no">inativo</span>'}</td><td>${esc((f.telefones||[]).join(", "))}</td><td>${esc(f.email||"")}</td><td>${esc((f.ufs||[]).join(" "))}${f.uf_sede?` <span class="note">sede ${esc(f.uf_sede)}</span>`:""}</td><td><button class="btn g s" data-fed="${f.id}">Editar</button></td></tr>`).join("")}</tbody></table></div><div id="fForm"></div>`;
+ $("#fSeg").onchange=e=>{fabSeg=e.target.value;render()};
+ v.querySelectorAll("[data-fed]").forEach(b=>b.onclick=()=>{const f=data.find(x=>x.id===b.dataset.fed)||{nome:"",telefones:[],email:"",uf_sede:"",ativo:true};
+  $("#fForm").innerHTML=`<form class="card" id="fF"><h2>${f.id?"Editar":"Novo"} fabricante</h2><label>Nome<input id="fN" required value="${esc(f.nome)}"></label><label>Telefones (um por linha)<textarea id="fT" rows="3">${esc((f.telefones||[]).join("\n"))}</textarea></label><label>E-mail<input id="fE" value="${esc(f.email||"")}"></label><label>Representante (empresa)<input id="fR" value="${esc(f.representante||"")}"></label><label>Contato (pessoa)<input id="fC" value="${esc(f.contato_nome||"")}"></label><label>Celular<input id="fL" value="${esc(f.celular||"")}"></label><label>Endereço<input id="fD" value="${esc(f.endereco||"")}"></label><label>Cidade<input id="fY" value="${esc(f.cidade||"")}"></label><label>Estado da sede (para 0800/4004)<select id="fU">${ufOpts(f.uf_sede||"","—")}</select></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fA"${f.ativo?" checked":""}>Ativo</label><div class="bar"><button class="btn">Salvar</button>${f.id?'<button type="button" class="btn r" id="fDel">Excluir</button>':""}</div></form>`;
+  $("#fF").onsubmit=e=>{e.preventDefault();const row={nome:$("#fN").value.trim(),segmento:fabSeg,telefones:$("#fT").value.split("\n").map(x=>x.trim()).filter(Boolean),email:$("#fE").value.trim()||null,representante:$("#fR").value.trim()||null,contato_nome:$("#fC").value.trim()||null,celular:$("#fL").value.trim()||null,endereco:$("#fD").value.trim()||null,cidade:$("#fY").value.trim()||null,uf_sede:$("#fU").value||null,ativo:$("#fA").checked};acao(async()=>{const {error}=f.id?await SB.from("maptec_fabricantes").update(row).eq("id",f.id):await SB.from("maptec_fabricantes").insert(row);if(error)throw error})};
+  if(f.id)$("#fDel").onclick=()=>{if(confirm("Excluir "+f.nome+"?"))acao(async()=>{const {error}=await SB.from("maptec_fabricantes").delete().eq("id",f.id);if(error)throw error})}})};
+
+/* ===== 6. etiquetas ===== */
+VIEWS.etq=async v=>{const {data,error}=await SB.from("maptec_etiquetas").select("*").order("ordem");if(error)throw error;
+ v.innerHTML=`<form class="card bar" id="tN"><label>Grupo<input id="tG" list="tGs" required></label><datalist id="tGs">${[...new Set(data.map(t=>t.grupo))].map(g=>`<option value="${esc(g)}">`).join("")}</datalist><label>Etiqueta<input id="tE" required></label><button class="btn s">Adicionar</button></form>
+ <div class="tbl"><table><thead><tr><th>Grupo</th><th>Etiqueta</th><th>Ordem</th><th>Ativa</th><th>Fora do match</th></tr></thead><tbody>${data.map(t=>`<tr><td>${esc(t.grupo)}</td><td><input data-tn="${t.id}" value="${esc(t.nome)}"></td><td><input data-to="${t.id}" type="number" value="${t.ordem}" style="width:70px"></td><td><input type="checkbox" data-ta="${t.id}"${t.ativo?" checked":""}></td><td><input type="checkbox" data-tf="${t.id}"${t.fora_match?" checked":""}></td></tr>`).join("")}</tbody></table></div>`;
+ $("#tN").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_etiquetas").insert({grupo:$("#tG").value.trim(),nome:$("#tE").value.trim(),ordem:Math.max(0,...data.map(t=>t.ordem))+1});if(error)throw error})};
+ v.addEventListener("change",e=>{const t=e.target,id=t.dataset.tn||t.dataset.to||t.dataset.ta||t.dataset.tf;if(!id)return;const up=t.dataset.tn?{nome:t.value}:t.dataset.to?{ordem:+t.value}:t.dataset.ta?{ativo:t.checked}:{fora_match:t.checked};SB.from("maptec_etiquetas").update(up).eq("id",id).then(({error})=>msg(error?"Erro: "+error.message:"Etiqueta salva."))})};
+
+/* ===== 7. contatos (leads) ===== */
+VIEWS.leads=async v=>{const [c,t,p]=await Promise.all([tudo(()=>SB.from("maptec_cadastros").select("nome,whatsapp,uf,cidade,tipo,dados")),tudo(()=>SB.from("maptec_tecnicos").select("nome,whatsapp,empresa,cidade,opt_in,contribuicoes")),tudo(()=>SB.from("maptec_pessoas").select("nome,whatsapp,email,uf,cidade,perfil"))]);
+ const m=new Map();const add=(z,o)=>{if(!z)return;const x=m.get(z)||{whatsapp:z,nome:o.nome,email:"",uf:"",cidade:"",empresa:"",perfil:"leitor",origens:new Set(),opt:false,n:0};x.n++;x.email=x.email||o.email||"";x.uf=x.uf||o.uf||"";x.cidade=x.cidade||o.cidade||"";x.empresa=x.empresa||o.empresa||"";if(o.perfil)x.perfil=o.perfil;if(o.opt)x.opt=true;x.origens.add(o.origem);m.set(z,x)};
+ c.forEach(r=>add(r.whatsapp,{nome:r.nome,email:r.dados?.email,uf:r.uf,cidade:r.cidade,empresa:r.dados?.empresa,opt:r.dados?.opt_in,origem:TIPO[r.tipo]}));
+ t.forEach(r=>add(r.whatsapp,{nome:r.nome,cidade:r.cidade,empresa:r.empresa,opt:r.opt_in,origem:"Sugestão de contato"}));
+ p.forEach(r=>add(r.whatsapp,{nome:r.nome,email:r.email,uf:r.uf,cidade:r.cidade,perfil:r.perfil,origem:"Cadastro único"}));
+ const L=[...m.values()];
+ v.innerHTML=`<div class="bar"><button class="btn s" id="lCsv">Exportar CSV (CRM Sol)</button><span class="note">${L.length} contato(s) únicos por WhatsApp · ${L.filter(x=>x.opt).length} aceitam novidades</span></div>
+ <div class="tbl"><table><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>UF/Cidade</th><th>Perfil</th><th>Origem</th><th>Novidades</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nome)}</td><td><a href="https://wa.me/55${esc(x.whatsapp)}" target="_blank" rel="noopener">${esc(x.whatsapp)}</a></td><td>${esc(x.email)}</td><td>${esc([x.uf,x.cidade].filter(Boolean).join(" · "))}</td><td>${esc(x.perfil)}</td><td class="note">${esc([...x.origens].join(", "))} (${x.n})</td><td>${x.opt?"sim":"não"}</td></tr>`).join("")}</tbody></table></div>`;
+ $("#lCsv").onclick=()=>csv("maptec_contatos.csv",[["nome","whatsapp","email","uf","cidade","empresa","perfil","origens","contribuicoes","opt_in"],...L.map(x=>[x.nome,x.whatsapp,x.email,x.uf,x.cidade,x.empresa,x.perfil,[...x.origens].join("|"),x.n,x.opt?"sim":"nao"])])};
+
+/* ===== 8. anúncios ===== */
+VIEWS.anu=async v=>{const {data,error}=await SB.from("maptec_anuncios").select("*").order("criado_em",{ascending:false});if(error)throw error;
+ v.innerHTML=`<form class="card" id="aF"><h2>Novo anúncio</h2><div class="grid2"><label>Anunciante<input id="aN" required></label><label>Categoria<select id="aC"><option value="">Todas</option>${["Localizar empresa","Inversores","Módulos","Relés e proteção","Transformadores","Equipamentos","EPI"].map(c=>`<option>${c}</option>`).join("")}</select></label><label>Estado<select id="aU">${ufOpts("","Todos")}</select></label><label>Início<input id="aI" type="date" required value="${new Date().toISOString().slice(0,10)}"></label><label>Fim<input id="aE" type="date"></label><label>Link<input id="aL" type="url"></label><label>Imagem (URL)<input id="aM" type="url"></label><label>Texto curto<input id="aT" maxlength="120"></label></div><button class="btn s">Salvar anúncio</button></form>
+ <div class="tbl"><table><thead><tr><th>Anunciante</th><th>Onde</th><th>Período</th><th>Visualizações</th><th>Cliques</th><th>CTR</th><th>Ativo</th></tr></thead><tbody>${data.map(a=>`<tr><td><b>${esc(a.anunciante)}</b><br><span class="note">${esc(a.texto||"")}</span></td><td>${esc(a.categoria||"Todas")} · ${esc(a.uf||"Brasil")}</td><td>${dia(a.inicio)} – ${dia(a.fim)||"sem fim"}</td><td>${a.visualizacoes}</td><td>${a.cliques}</td><td>${a.visualizacoes?(100*a.cliques/a.visualizacoes).toFixed(1)+"%":"—"}</td><td><input type="checkbox" data-aa="${a.id}"${a.ativo?" checked":""}></td></tr>`).join("")}</tbody></table></div>`;
+ $("#aF").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_anuncios").insert({anunciante:$("#aN").value.trim(),categoria:$("#aC").value||null,uf:$("#aU").value||null,inicio:$("#aI").value,fim:$("#aE").value||null,link:$("#aL").value||null,imagem_url:$("#aM").value||null,texto:$("#aT").value||null});if(error)throw error})};
+ v.querySelectorAll("[data-aa]").forEach(c=>c.onchange=()=>SB.from("maptec_anuncios").update({ativo:c.checked}).eq("id",c.dataset.aa).then(({error})=>msg(error?error.message:"Salvo.")))};
+
+/* ===== 9. financeiro (seção 18) ===== */
+let finAba="visao",CF={st:"",prod:"",uf:"",de:"",ate:""};
+VIEWS.fin=async v=>{
+ const sub=[["visao","Visão financeira"],["aut","Autorizações Pix Automático"],["cob","Cobranças"],["planos","Planos e produtos"],["regua","Régua de cobrança"],["caixa","Caixa"],["nf","Notas fiscais"],["cup","Cupons"]];
+ v.innerHTML=`<div class="tabs">${sub.map(([k,n])=>`<button class="btn g s tab${k===finAba?" on":""}" data-fin="${k}">${n}</button>`).join("")}</div><div id="fv" style="display:grid;gap:10px"><p class="note">Carregando…</p></div>`;
+ v.querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{finAba=b.dataset.fin;render()});
+ const cfg=Object.fromEntries(((await SB.from("maptec_config").select("chave,valor")).data||[]).map(x=>[x.chave,x.valor]));
+ SIM=cfg.gateway==="simulado";
+ const aviso=`<p class="note">Gateway: <b>${esc(cfg.gateway)}</b> · Pagamentos no site: <b>${cfg.FEATURE_PAGAMENTOS?"ligados":"desligados (sandbox)"}</b>.</p>`;
+ await FIN[finAba]($("#fv"),aviso,cfg)};
+const FIN={};
+FIN.visao=async(el,aviso)=>{const mes=FIN.mes||new Date().toISOString().slice(0,7);const r=await rpc("maptec_fin_resumo",{p_mes:mes+"-01"});
+ const bar=o=>{const e=Object.entries(o||{});const mx=Math.max(1,...e.map(x=>+x[1]));return e.length?`<table>${e.sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<tr><td style="width:150px">${esc(k)}</td><td><div class="barra" style="width:${n/mx*100}%"></div></td><td style="width:110px">${brl(n)}</td></tr>`).join("")}</table>`:'<p class="note">Sem pagamentos no mês.</p>'};
+ el.innerHTML=aviso+`<div class="bar"><label>Mês<input type="month" id="fMes" value="${mes}"></label></div><div class="kpis">
+  <div class="kpi">Recebido<b>${brl(r.recebido)}</b></div><div class="kpi">Previsto no mês<b>${brl(r.previsto)}</b></div><div class="kpi">Taxas do gateway<b>${brl(r.taxas)}</b></div><div class="kpi">Estornado<b>${brl(r.estornado)}</b></div><div class="kpi">Líquido<b>${brl(r.liquido)}</b></div>
+  <div class="kpi">MRR (recorrente mensal)<b>${brl(r.mrr)}</b></div><div class="kpi">ARR (anual)<b>${brl(r.arr)}</b></div><div class="kpi">Assinantes ativos<b>${r.ativos}</b></div><div class="kpi">Novos no mês<b>${r.novos}</b></div><div class="kpi">Cancelados (churn)<b>${r.cancelados} · ${r.churn_pct}%</b></div><div class="kpi">Fundadores<b>${r.fundadores}/50</b></div><div class="kpi">Despesas do caixa<b>${brl(r.despesas)}</b></div></div>
+  <div class="grid2"><div class="card"><h2>Receita por produto</h2>${bar(r.por_produto)}</div><div class="card"><h2>Receita por estado</h2>${bar(r.por_estado)}</div></div>`;
+ $("#fMes").onchange=e=>{FIN.mes=e.target.value;render()}};
+FIN.aut=async(el,aviso)=>{const {data,error}=await SB.from("maptec_autorizacoes_pix").select("*,maptec_assinaturas(id,produto_id,status,pessoa_id,maptec_pessoas(nome,email,whatsapp))").order("criado_em",{ascending:false}).limit(500);if(error)throw error;
+ el.innerHTML=aviso+`<div class="tbl"><table><thead><tr><th>Pessoa</th><th>Plano</th><th>Valor</th><th>Dia</th><th>Status</th><th>Criada</th><th>Ações</th></tr></thead><tbody>${data.map(z=>{const a=z.maptec_assinaturas,p=a?.maptec_pessoas||{};return `<tr><td>${esc(p.nome)}<br><span class="note">${esc(p.email||"")}</span></td><td>${esc(a?.produto_id)}</td><td>${brl(z.valor)}</td><td>${z.dia_cobranca||""}</td><td>${okTag(z.status,["aprovada"],["recusada","cancelada","expirada"])}</td><td>${fmt(z.criado_em)}</td><td class="bar">${z.status==="aguardando"?`<button class="btn g s" data-cp="${esc(z.qr_payload)}">Copiar QR</button><a class="btn g s" target="_blank" rel="noopener" href="https://wa.me/55${esc(p.whatsapp)}?text=${encodeURIComponent("Autorize seu Pix Automático MapTec: "+z.qr_payload)}">WhatsApp</a>`:""}${cfgSim()?`<button class="btn g s" data-sim="autorizacao_aprovada" data-ref="${esc(z.gateway_id)}">Simular aprovação</button><button class="btn g s" data-sim="autorizacao_cancelada" data-ref="${esc(z.gateway_id)}">Simular cancelamento</button>`:""}<button class="btn r s" data-fcanc="${a?.id}">Cancelar plano</button></td></tr>`}).join("")||'<tr><td colspan="7" class="note">Nenhuma autorização ainda.</td></tr>'}</tbody></table></div><p class="note">Trocar de plano: cancele o atual e a pessoa contrata o novo pelo site (gera nova autorização).</p>`};
+let SIM=false;const cfgSim=()=>SIM;
+FIN.cob=async(el,aviso,cfg)=>{
+ let q=SB.from("maptec_cobrancas").select("*,maptec_pessoas(nome,email,whatsapp)").order("criado_em",{ascending:false}).limit(1000);
+ if(CF.st)q=q.eq("status",CF.st);if(CF.prod)q=q.eq("produto_id",CF.prod);if(CF.uf)q=q.eq("uf",CF.uf);if(CF.de)q=q.gte("criado_em",CF.de);if(CF.ate)q=q.lte("criado_em",CF.ate+"T23:59:59");
+ const {data,error}=await q;if(error)throw error;const prods=(await SB.from("maptec_produtos").select("id,nome")).data||[];
+ el.innerHTML=aviso+`<div class="card"><div class="bar"><label>Status<select id="cS"><option value="">Todos</option>${["pendente","paga","vencida","cancelada","estornada"].map(s=>`<option${s===CF.st?" selected":""}>${s}</option>`).join("")}</select></label><label>Produto<select id="cP"><option value="">Todos</option>${prods.map(p=>`<option value="${p.id}"${p.id===CF.prod?" selected":""}>${esc(p.nome)}</option>`).join("")}</select></label><label>Estado<select id="cU">${ufOpts(CF.uf)}</select></label><label>De<input type="date" id="cD" value="${CF.de}"></label><label>Até<input type="date" id="cA" value="${CF.ate}"></label><button class="btn g s" id="cF">Filtrar</button></div>
+ <div class="tbl"><table><thead><tr><th>Pessoa</th><th>Descrição</th><th>Valor</th><th>Venc./expira</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(c=>{const p=c.maptec_pessoas||{};return `<tr><td>${esc(p.nome)}<br><span class="note">${esc(p.email||"")} ${esc(c.uf||"")}</span></td><td>${esc(c.descricao)}<br><span class="note">${esc(c.tipo)} · ${esc(c.provedor||"")}${c.baixa_manual?" · baixa manual: "+esc(c.baixa_motivo):""}${c.estorno_motivo?" · estorno: "+esc(c.estorno_motivo):""}</span></td><td>${brl(c.valor)}</td><td>${dia(c.vencimento)||fmt(c.expira_em)}</td><td>${okTag(c.status)}${c.pago_em?"<br><span class=note>"+fmt(c.pago_em)+"</span>":""}</td><td class="bar">${["pendente","vencida"].includes(c.status)?`${c.qr_payload?`<button class="btn g s" data-cp="${esc(c.qr_payload)}">Copiar Pix</button>`:""}<button class="btn g s" data-reenv="${c.id}">Reenviar e-mail</button><a class="btn g s" target="_blank" rel="noopener" href="https://wa.me/55${esc(p.whatsapp)}?text=${encodeURIComponent("Cobrança MapTec "+brl(c.valor)+". Pix copia e cola: "+(c.qr_payload||""))}">WhatsApp</a><button class="btn g s" data-novoqr="${c.id}">Novo QR</button><button class="btn s" data-baixa="${c.id}">Baixa manual</button>${SIM&&c.gateway_id?`<button class="btn g s" data-sim="cobranca_paga" data-ref="${esc(c.gateway_id)}">Simular pagamento</button>`:""}`:""}${c.status==="paga"?`<button class="btn r s" data-estorno="${c.id}">Estornar</button>`:""}</td></tr>`}).join("")||'<tr><td colspan="6" class="note">Nenhuma cobrança.</td></tr>'}</tbody></table></div>
+ <p class="note">Soma das pagas na lista: <b>${brl(data.filter(c=>c.status==="paga").reduce((s,c)=>s+ +c.valor,0))}</b></p></div>
+ <form class="card" id="cNova"><h2>Nova cobrança avulsa (ex.: anunciante)</h2><div class="grid2"><label>Nome<input id="nN" required></label><label>E-mail<input id="nE" type="email"></label><label>WhatsApp<input id="nW"></label><label>CPF/CNPJ<input id="nD"></label><label>Descrição<input id="nDe" required value="Anúncio MapTec"></label><label>Valor (R$)<input id="nV" type="number" step="0.01" min="1" required></label><label>Vencimento (vazio = Pix imediato de 30 min)<input id="nVe" type="date"></label></div><button class="btn s">Gerar cobrança com QR</button><div id="nQR"></div></form>`;
+ $("#cF").onclick=()=>{CF={st:$("#cS").value,prod:$("#cP").value,uf:$("#cU").value,de:$("#cD").value,ate:$("#cA").value};render()};
+ $("#cNova").onsubmit=async e=>{e.preventDefault();try{const r=await fn({acao:"avulsa",nome:$("#nN").value,email:$("#nE").value,whatsapp:$("#nW").value,documento:$("#nD").value,descricao:$("#nDe").value,valor:$("#nV").value,vencimento:$("#nVe").value});$("#nQR").innerHTML=`<p class="note">Cobrança criada. Pix copia e cola:</p><textarea rows="3" readonly style="width:100%">${esc(r.qr)}</textarea><div id="nQRi" style="background:#fff;padding:8px;width:max-content;border-radius:8px"></div>`;new QRCode($("#nQRi"),{text:r.qr,width:180,height:180});msg("Cobrança gerada.")}catch(x){msg("Erro: "+x.message)}}};
+FIN.planos=async(el,aviso)=>{const [p,a]=await Promise.all([SB.from("maptec_produtos").select("*").order("ordem"),SB.from("maptec_assinaturas").select("*,maptec_pessoas(nome,email,whatsapp,perfil)").order("criado_em",{ascending:false}).limit(500)]);
+ el.innerHTML=aviso+`<div class="card"><h2>Produtos e preços</h2><div class="tbl"><table><thead><tr><th>Produto</th><th>Preço (R$)</th><th>Período</th><th>Ativo</th></tr></thead><tbody>${p.data.map(x=>`<tr><td>${esc(x.nome)}</td><td><input type="number" step="0.01" data-pp="${x.id}" value="${x.preco}" style="width:110px"></td><td>${esc(x.periodo)}</td><td><input type="checkbox" data-pa="${x.id}"${x.ativo?" checked":""}></td></tr>`).join("")}</tbody></table></div></div>
+ <div class="card"><h2>Licenciados, Membros e Fundadores</h2><div class="tbl"><table><thead><tr><th>Pessoa</th><th>Plano</th><th>Status</th><th>Valor</th><th>Fim do período</th><th></th></tr></thead><tbody>${a.data.map(s=>`<tr><td>${esc(s.maptec_pessoas?.nome)}<br><span class="note">${esc(s.maptec_pessoas?.email||"")} · perfil ${esc(s.maptec_pessoas?.perfil)}</span></td><td>${esc(s.produto_id)}${s.fundador?' <span class="tag ok">Fundador</span>':""}${s.reembolso_solicitado?' <span class="tag no">reembolso pedido (CDC)</span>':""}</td><td>${okTag(s.status)}${s.cancelar_no_fim?' <span class="tag">cancela no fim</span>':""}</td><td>${brl(s.valor)}</td><td>${dia(s.periodo_fim||s.trial_fim)}</td><td>${["ativa","trial","aguardando_pagamento","inadimplente"].includes(s.status)?`<button class="btn r s" data-fcanc="${s.id}">Cancelar</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
+ el.querySelectorAll("[data-pp],[data-pa]").forEach(i=>i.onchange=()=>SB.from("maptec_produtos").update(i.dataset.pp?{preco:+i.value}:{ativo:i.checked}).eq("id",i.dataset.pp||i.dataset.pa).then(({error})=>msg(error?error.message:"Produto salvo.")))};
+FIN.regua=async(el,aviso,cfg)=>{const {data}=await SB.from("maptec_regua").select("*").order("dias");
+ el.innerHTML=aviso+`<p class="note">Lembretes automáticos por e-mail (rotina diária). Depois de ${cfg.carencia_dias} dias de carência, o perfil volta para Leitor sem apagar dados e reativa sozinho ao pagar. Variáveis: {nome} {valor} {vencimento} {pix}.</p>${data.map(r=>`<form class="card" data-rg="${r.etapa}"><b>${esc(r.etapa)}</b><label>Dias em relação ao vencimento<input name="dias" type="number" value="${r.dias}"></label><label>Assunto<input name="assunto" value="${esc(r.assunto)}"></label><label>Texto<textarea name="texto" rows="3">${esc(r.texto)}</textarea></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="ativo"${r.ativo?" checked":""}>Ativo</label><button class="btn s">Salvar</button></form>`).join("")}
+ <form class="card" id="rgCar"><label>Carência (dias)<input id="rgC" type="number" min="0" value="${cfg.carencia_dias}"></label><button class="btn s">Salvar carência</button><button type="button" class="btn g s" id="rgRun">Rodar a régua agora</button></form>`;
+ el.querySelectorAll("[data-rg]").forEach(f=>f.onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_regua").update({dias:+f.dias.value,assunto:f.assunto.value,texto:f.texto.value,ativo:f.ativo.checked}).eq("etapa",f.dataset.rg);if(error)throw error},"Régua salva.")});
+ $("#rgCar").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_config").update({valor:+$("#rgC").value}).eq("chave","carencia_dias");if(error)throw error})};
+ $("#rgRun").onclick=()=>acao(async()=>"Régua: "+JSON.stringify(await rpc("maptec_fin_regua",{})))};
+const CATS=["hospedagem","dominio","divulgacao","advogado","contador","gateway","outros"];
+FIN.caixa=async(el,aviso)=>{const mes=FIN.mes||new Date().toISOString().slice(0,7);const ini=mes+"-01",fim=new Date(new Date(ini+"T12:00:00").setMonth(new Date(ini+"T12:00:00").getMonth()+1)).toISOString().slice(0,10);
+ const [l,c]=await Promise.all([SB.from("maptec_lancamentos").select("*").gte("data",ini).lt("data",fim).order("data"),SB.from("maptec_cobrancas").select("pago_em,descricao,valor,taxa_gateway,maptec_pessoas(nome)").eq("status","paga").gte("pago_em",ini).lt("pago_em",fim)]);
+ const linhas=[...l.data.map(x=>[x.data,x.tipo,x.categoria,x.descricao||"",x.valor]),...c.data.map(x=>[x.pago_em.slice(0,10),"receita","assinaturas/anúncios",x.descricao+" — "+(x.maptec_pessoas?.nome||""),x.valor]),...c.data.filter(x=>+x.taxa_gateway).map(x=>[x.pago_em.slice(0,10),"despesa","gateway","Taxa do gateway",x.taxa_gateway])].sort();
+ const tot=t=>linhas.filter(x=>x[1]===t).reduce((s,x)=>s+ +x[4],0);
+ el.innerHTML=aviso+`<div class="bar"><label>Mês<input type="month" id="kMes" value="${mes}"></label><button class="btn s" id="kCsv">Exportar CSV do mês (contador)</button></div>
+ <form class="card" id="kF"><h2>Novo lançamento</h2><div class="grid2"><label>Data<input id="kD" type="date" required value="${new Date().toISOString().slice(0,10)}"></label><label>Tipo<select id="kT"><option>despesa</option><option>receita</option></select></label><label>Categoria<select id="kC">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Descrição<input id="kDe"></label><label>Valor (R$)<input id="kV" type="number" step="0.01" min="0.01" required></label></div><button class="btn s">Lançar</button></form>
+ <div class="kpis"><div class="kpi">Receitas<b>${brl(tot("receita"))}</b></div><div class="kpi">Despesas<b>${brl(tot("despesa"))}</b></div><div class="kpi">Resultado<b>${brl(tot("receita")-tot("despesa"))}</b></div></div>
+ <div class="tbl"><table><thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>${linhas.map(x=>`<tr><td>${dia(x[0])}</td><td>${x[1]}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${brl(x[4])}</td></tr>`).join("")}</tbody></table></div>`;
+ $("#kMes").onchange=e=>{FIN.mes=e.target.value;render()};
+ $("#kCsv").onclick=()=>csv(`maptec_caixa_${mes}.csv`,[["data","tipo","categoria","descricao","valor"],...linhas.map(x=>[x[0],x[1],x[2],x[3],String(x[4]).replace(".",",")])]);
+ $("#kF").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_lancamentos").insert({data:$("#kD").value,tipo:$("#kT").value,categoria:$("#kC").value,descricao:$("#kDe").value||null,valor:+$("#kV").value});if(error)throw error},"Lançado.")}};
+FIN.nf=async(el,aviso,cfg)=>{const {data}=await SB.from("maptec_notas_fiscais").select("*").order("criado_em",{ascending:false});
+ el.innerHTML=aviso+`<p class="note">Emissão de NFS-e: <b>${cfg.FEATURE_NFSE?"ligada":"desligada até o CNPJ do responsável legal ser definido"}</b>. Sem emissão automática pelo gateway, use a lista mensal de cobranças pagas (aba Caixa → CSV) para o contador ou o Emissor Nacional.</p><div class="tbl"><table><thead><tr><th>Número</th><th>Status</th><th>Emitida</th></tr></thead><tbody>${(data||[]).map(n=>`<tr><td>${esc(n.numero||"—")}</td><td>${okTag(n.status,["emitida"],["erro","cancelada"])}</td><td>${fmt(n.emitida_em)}</td></tr>`).join("")||'<tr><td colspan="3" class="note">Nenhuma nota.</td></tr>'}</tbody></table></div>`};
+FIN.cup=async(el,aviso,cfg)=>{const {data}=await SB.from("maptec_cupons").select("*").order("criado_em",{ascending:false});
+ el.innerHTML=aviso+`<form class="card" id="uF"><h2>Novo cupom</h2><div class="grid2"><label>Código<input id="uC" required style="text-transform:uppercase"></label><label>Tipo<select id="uT"><option value="pct">% de desconto</option><option value="meses">meses grátis</option></select></label><label>Valor<input id="uV" type="number" min="1" required></label><label>Validade<input id="uVa" type="date"></label><label>Limite de usos<input id="uL" type="number" min="1"></label></div><button class="btn s">Criar cupom</button></form>
+ <p class="note">Indicação: ${cfg.indicacao_meta} colegas pagantes = 1 mês grátis para quem indicou (automático, pelo código de indicação de cada pessoa).</p>
+ <div class="tbl"><table><thead><tr><th>Código</th><th>Benefício</th><th>Validade</th><th>Usos</th><th>Ativo</th></tr></thead><tbody>${(data||[]).map(u=>`<tr><td><b>${esc(u.codigo)}</b></td><td>${u.tipo==="pct"?u.valor+"%":u.valor+" mês(es) grátis"}</td><td>${dia(u.validade)||"—"}</td><td>${u.usos}${u.limite?"/"+u.limite:""}</td><td><input type="checkbox" data-ua="${u.id}"${u.ativo?" checked":""}></td></tr>`).join("")}</tbody></table></div>`;
+ $("#uF").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_cupons").insert({codigo:$("#uC").value.trim().toUpperCase(),tipo:$("#uT").value,valor:+$("#uV").value,validade:$("#uVa").value||null,limite:+$("#uL").value||null});if(error)throw error},"Cupom criado.")};
+ el.querySelectorAll("[data-ua]").forEach(c=>c.onchange=()=>SB.from("maptec_cupons").update({ativo:c.checked}).eq("id",c.dataset.ua).then(({error})=>msg(error?error.message:"Salvo.")))};
+
+/* ===== 10. termos e LGPD ===== */
+VIEWS.lgpd=async v=>{const [c,p]=await Promise.all([SB.from("maptec_cadastros").select("*").eq("tipo","lgpd").order("criado_em",{ascending:false}),tudo(()=>SB.from("maptec_pessoas").select("nome,termos,termos_em"))]);
+ const ver={};p.forEach(x=>ver[x.termos||"sem registro"]=(ver[x.termos||"sem registro"]||0)+1);
+ v.innerHTML=`<div class="card"><h2>Versão dos termos aceita</h2><table>${Object.entries(ver).map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n} cadastro(s)</td></tr>`).join("")}</table><p class="note">Cada cadastro, pedido e reclamação guarda a versão aceita (campo "termos").</p></div>
+ <div class="card"><h2>Pedidos do titular (prazo: 15 dias)</h2>${(c.data||[]).map(cadItem).join("")||'<p class="note">Nenhum pedido. Pedidos chegam por contato@maptec.app.br; registre aqui pelo cadastro do tipo LGPD.</p>'}</div>`};
+
+/* ===== 11. auditoria ===== */
+VIEWS.aud=async v=>{const {data,error}=await SB.from("maptec_auditoria").select("*").order("em",{ascending:false}).limit(500);if(error)throw error;
+ v.innerHTML=`<div class="tbl"><table><thead><tr><th>Quando</th><th>Ação</th><th>Tabela</th><th>Registro</th><th>Detalhes</th></tr></thead><tbody>${data.map(a=>`<tr><td>${fmt(a.em)}</td><td>${esc(a.acao)}</td><td>${esc(a.tabela||"")}</td><td class="note">${esc(a.registro||"")}</td><td><details><summary class="note">ver</summary><pre>${esc(JSON.stringify(a.detalhes,null,1))}</pre></details></td></tr>`).join("")}</tbody></table></div>`};
+
+/* ===== 12. configurações ===== */
+VIEWS.cfg=async v=>{const {data}=await SB.from("maptec_config").select("*").order("chave");const C=Object.fromEntries(data.map(x=>[x.chave,x.valor]));const rl=C.responsavel_legal||{};
+ const flag=(k,t)=>`<label style="display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--fg)"><input type="checkbox" data-flag="${k}"${C[k]?" checked":""}>${t}</label>`;
+ v.innerHTML=`<div class="card"><h2>Funções</h2>${flag("FEATURE_PAGAMENTOS","Pagamentos no site (Pix) — manter desligado até gateway e CNPJ")}${flag("FEATURE_RECLAMACOES","Publicar reclamações — só após revisão do advogado")}${flag("FEATURE_MATCH","Deu match (fase 2)")}${flag("FEATURE_NFSE","Emissão de NFS-e")}</div>
+ <form class="card" id="cRL"><h2>Responsável legal (termos/LGPD/CDC)</h2><label>Razão social<input id="rlR" value="${esc(rl.razao_social||"")}"></label><label>CNPJ<input id="rlC" value="${esc(rl.cnpj||"")}"></label><button class="btn s">Salvar</button></form>
+ <form class="card" id="cGW"><h2>Gateway de pagamento</h2><label>Gateway ativo<select id="gw">${["simulado","asaas","efi","banco"].map(g=>`<option${g===C.gateway?" selected":""}>${g}</option>`).join("")}</select></label><p class="note">As chaves do gateway ficam só nos secrets das Edge Functions (painel do Supabase), nunca aqui.</p><button class="btn s">Salvar</button></form>
+ <form class="card" id="cTV"><h2>Versão dos termos</h2><input id="tv" value="${esc(C.termos_versao||"")}"><button class="btn s">Salvar</button></form>`;
+ v.querySelectorAll("[data-flag]").forEach(c=>c.onchange=()=>{if(!confirm((c.checked?"Ligar ":"Desligar ")+c.dataset.flag+"?")){c.checked=!c.checked;return}acao(async()=>{const {error}=await SB.from("maptec_config").update({valor:c.checked}).eq("chave",c.dataset.flag);if(error)throw error})});
+ const salva=(k,val)=>acao(async()=>{const {error}=await SB.from("maptec_config").update({valor:val}).eq("chave",k);if(error)throw error},"Salvo.");
+ $("#cRL").onsubmit=e=>{e.preventDefault();salva("responsavel_legal",{razao_social:$("#rlR").value.trim(),cnpj:$("#rlC").value.trim()})};
+ $("#cGW").onsubmit=e=>{e.preventDefault();salva("gateway",$("#gw").value)};
+ $("#cTV").onsubmit=e=>{e.preventDefault();salva("termos_versao",$("#tv").value.trim())}};
+
+/* ===== ações comuns ===== */
+let EDT=null;
+document.addEventListener("click",async e=>{const t=e.target;
+ const c=t.closest("[data-c]");if(c){acao(()=>rpc("maptec_decidir_cadastro",{p_id:c.dataset.c,p_acao:c.dataset.a}));return}
+ const s=t.closest("[data-s]");if(s){acao(()=>rpc("maptec_decidir",{p_id:s.dataset.s,p_acao:s.dataset.a}));return}
+ const d=t.closest("[data-doc]");if(d){linkPrivado(d.dataset.doc);return}
+ const r=t.closest("[data-rec]");if(r){acao(()=>rpc("maptec_mover_reclamacao",{p_id:r.dataset.rec,p_status:document.querySelector(`[data-rs="${r.dataset.rec}"]`).value,p_motivo:document.querySelector(`[data-rm="${r.dataset.rec}"]`).value||null}));return}
+ const l=t.closest("[data-lote]");if(l){const ids=[...document.querySelectorAll(".eSel:checked")].map(x=>x.value);if(!ids.length)return msg("Marque ao menos uma empresa.");acao(async()=>{const n=await rpc("maptec_decidir_empresas",{p_ids:ids,p_acao:l.dataset.lote});return n+" empresa(s): "+l.dataset.lote});return}
+ const ed=t.closest("[data-eed]");if(ed){const tel=prompt("Telefones (separados por vírgula):",ed.closest("tr").children[3].firstChild.textContent||"");if(tel===null)return;const em=prompt("E-mail:",ed.closest("tr").children[3].lastChild.textContent||"");acao(async()=>{const {error}=await SB.from("maptec_empresas").update({telefones:tel.split(",").map(x=>x.trim()).filter(Boolean),email:(em||"").trim()||null,atualizado_em:new Date().toISOString()}).eq("id",ed.dataset.eed);if(error)throw error},"Empresa salva.");return}
+ const cp=t.closest("[data-cp]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.cp);msg("Copiado.")}catch(_){prompt("Copie:",cp.dataset.cp)}return}
+ const rv=t.closest("[data-reenv]");if(rv){acao(()=>fn({acao:"reenviar",cobranca:rv.dataset.reenv}),"E-mail na fila.");return}
+ const nq=t.closest("[data-novoqr]");if(nq){acao(()=>fn({acao:"novo_qr",cobranca:nq.dataset.novoqr}),"Novo QR gerado.");return}
+ const bx=t.closest("[data-baixa]");if(bx){const m=prompt("Motivo da baixa manual (obrigatório):");if(!m)return;const comp=prompt("Comprovante (link ou nº da transação):")||null;acao(()=>rpc("maptec_fin_baixa_manual",{p_cobranca:bx.dataset.baixa,p_motivo:m,p_comprovante:comp}),"Baixa registrada.");return}
+ const es=t.closest("[data-estorno]");if(es){const m=prompt("Motivo do estorno (obrigatório). Até 7 dias da contratação = reembolso integral (CDC art. 49):");if(!m)return;acao(()=>rpc("maptec_fin_estornar",{p_cobranca:es.dataset.estorno,p_motivo:m}),"Estorno registrado. Faça a devolução no gateway.");return}
+ const fc=t.closest("[data-fcanc]");if(fc){const m=prompt("Motivo do cancelamento:");if(!m)return;const imed=confirm("Cancelar já (OK) ou só no fim do período pago (Cancelar)?");acao(()=>rpc("maptec_fin_cancelar",{p_assinatura:fc.dataset.fcanc,p_motivo:m,p_imediato:imed}));return}
+ const sm=t.closest("[data-sim]");if(sm){acao(async()=>"Webhook simulado: "+JSON.stringify((await fn({acao:"simular",tipo:sm.dataset.sim,ref:sm.dataset.ref,dados:{}})).resposta));return}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.selo){SB.from("maptec_empresas").update({[t.dataset.selo]:t.checked}).eq("id",t.dataset.id).then(({error})=>msg(error?"Erro: "+error.message:"Selo atualizado."))}});
+SB.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")location.reload()});
+entrar();
+</script></body></html>

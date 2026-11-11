@@ -5,33 +5,87 @@
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
-/* Painel do root: login + 2FA obrigatório; filas, empresas/BASE, fabricantes, etiquetas, leads, anúncios, financeiro, LGPD e auditoria. */
-:root{--bg:#0B1030;--panel:#121a44;--panel2:#18225a;--fg:#F8FAFC;--mut:#CBD5E1;--dim:#8e9bc0;--line:#26326e;--gold:#F5B301;--red:#f43f5e;--fd:"Barlow Condensed",system-ui,sans-serif;--fb:"Barlow",system-ui,sans-serif;color-scheme:dark}
+/* Painel do root: login + 2FA obrigatório. Legível: fonte base 18px (mín. 16px), alto contraste, alvos de 44px, A−/A+ e tema claro. */
+:root{--fs:18px;--bg:#0B1030;--panel:#131b47;--panel2:#1b2560;--fg:#FFFFFF;--mut:#E2E8F0;--dim:#C3CCE6;--line:#45539e;--gold:#F5B301;--goldfg:#1a1200;--acc:#FFC933;--red:#ff7088;--ok:#16a34a;--okbg:#dcfce7;--okfg:#14532d;--warnbg:#fef9c3;--warnfg:#713f12;--bad:#dc2626;--badbg:#fee2e2;--badfg:#7f1d1d;--offbg:#e5e7eb;--offfg:#374151;--fd:"Barlow Condensed",system-ui,sans-serif;--fb:"Barlow",system-ui,sans-serif;color-scheme:dark}
+:root[data-theme=light]{--bg:#F3F5FA;--panel:#FFFFFF;--panel2:#EEF1F8;--fg:#0B1030;--mut:#1F2937;--dim:#374151;--line:#8E9AB8;--acc:#7A4A00;--red:#B4152B;color-scheme:light}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);padding:16px}
-.wrap{max-width:1180px;margin:0 auto;display:grid;gap:14px}h1,h2{font-family:var(--fd);margin:0}h2{font-size:1.4rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;min-width:0}
-input,select,textarea{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);min-width:0}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-label{display:grid;gap:3px;font-size:.78rem;color:var(--mut)}
-.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:#1a1200;cursor:pointer}
-.btn.g{background:transparent;color:var(--fg);border-color:var(--line)}.btn.s{padding:5px 10px;font-size:.85rem}.btn.r{background:transparent;color:var(--red);border-color:var(--red)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tab{flex:0 0 auto}.tab.on{border-color:var(--gold);color:var(--gold)}
-.it{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2);display:grid;gap:4px;min-width:0}
-.tag{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--mut)}.tag.ok{border-color:var(--gold);color:var(--gold)}.tag.no{border-color:var(--red);color:var(--red)}
-.note{color:var(--mut);font-size:.85rem;margin:0}pre{white-space:pre-wrap;font-size:.8rem;color:var(--mut);margin:0;word-break:break-word}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}.kpi b{display:block;font-family:var(--fd);font-size:1.6rem;color:var(--gold)}
-.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
-.barra{height:10px;background:var(--gold);border-radius:4px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-a{color:var(--gold)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.45;padding:12px max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:14px;min-width:0}h1,h2,h3{font-family:var(--fd);margin:0}h1{font-size:1.8rem}h2{font-size:1.5rem}h3{font-size:1.25rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;min-width:0}
+input,select,textarea{font:inherit;font-size:1rem;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--fg);min-width:0;max-width:100%}
+textarea{line-height:1.4}
+input[type=checkbox],input[type=radio]{min-height:0;width:24px;height:24px;accent-color:var(--gold);flex:0 0 auto}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:grid;gap:4px;font-size:max(16px,.92rem);color:var(--mut);font-weight:600}
+.btn{font:inherit;font-weight:700;font-size:1rem;min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:var(--goldfg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.g{background:transparent;color:var(--fg);border-color:var(--line)}.btn.s{padding:6px 12px}.btn.r{background:transparent;color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.tab{flex:0 0 auto}.tab.on{border-color:var(--gold);color:var(--acc);background:var(--panel2)}
+.it{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:grid;gap:6px;min-width:0}
+.tag{font-size:max(16px,.85rem);border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--mut);display:inline-block}.tag.ok{border-color:var(--gold);color:var(--acc)}.tag.no{border-color:var(--red);color:var(--red)}
+.note{color:var(--dim);font-size:max(16px,.9rem);margin:0}pre{white-space:pre-wrap;font-size:max(16px,.85rem);color:var(--mut);margin:0;word-break:break-word}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:600;color:var(--mut);font:inherit;text-align:left}.kpi b{display:block;font-family:var(--fd);font-size:2.2rem;line-height:1.1;color:var(--acc)}
+button.kpi{cursor:pointer;font-weight:600;color:var(--mut)}button.kpi:hover{border-color:var(--gold)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:1rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:700}
+.barra{height:12px;background:var(--gold);border-radius:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+a{color:var(--acc)}
 [hidden]{display:none!important}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+#msg{position:sticky;top:0;z-index:30}#msg:not(:empty){background:var(--panel2);border:2px solid var(--gold);border-radius:10px;padding:8px 12px;color:var(--fg)}
+/* situação colorida */
+.sit{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:max(16px,.9rem);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.sit.ok{background:var(--okbg);color:var(--okfg)}.sit.warn{background:var(--warnbg);color:var(--warnfg)}.sit.bad{background:var(--badbg);color:var(--badfg)}.sit.off{background:var(--offbg);color:var(--offfg)}
+.sit::before{content:"";width:12px;height:12px;border-radius:50%}
+.sit.ok::before{background:var(--ok)}.sit.warn::before{background:#ca8a04}.sit.bad::before{background:var(--bad)}.sit.off::before{background:#6b7280}
+/* chips de filtro e de UF */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;font-size:1rem;min-height:44px;min-width:56px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--goldfg)}
+.chip.fixo{border-style:dashed;cursor:default}
+/* ficha grande (diálogo) */
+dialog.ficha{width:min(820px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);border:2px solid var(--gold);border-radius:16px;background:var(--panel);color:var(--fg);padding:0}
+dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
+.ficha form{display:grid;gap:14px;padding:18px}
+.ficha .cab{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.salvo{font-weight:700;color:var(--okfg);background:var(--okbg);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.salvo.ando{color:var(--warnfg);background:var(--warnbg)}.salvo.erro{color:var(--badfg);background:var(--badbg)}
+/* tabela de fabricantes vira cartões no celular */
+@media(max-width:760px){
+ .resp thead{display:none}.resp tr{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--panel2)}
+ .resp td{border:0;padding:2px 0}.resp td[data-l]::before{content:attr(data-l) ": ";color:var(--dim);font-weight:600}
+ h1{font-size:1.5rem}
+}
+/* gráficos */
+.graf{position:relative;height:340px}
+#mapaUF svg{width:100%;height:auto;max-height:480px;display:block}#mapaUF path{stroke:var(--bg);stroke-width:1;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:max(16px,.85rem);color:var(--dim)}.leg i{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.todo{display:grid;gap:8px;margin:0;padding:0;list-style:none}.todo li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:10px;padding:10px 12px}
+.todo li.bad{border-left-color:var(--bad)}.todo li.warn{border-left-color:#ca8a04}.todo li.ok{border-left-color:var(--ok)}
+/* matriz Empresas × Etiquetas */
+.mx{overflow:auto;max-height:calc(100dvh - 220px);border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.mx table{border-collapse:separate;border-spacing:0;min-width:1200px}
+.mx th,.mx td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;background:var(--panel)}
+.mx thead th{position:sticky;top:0;z-index:3;background:var(--panel2)}
+.mx .c1{position:sticky;left:0;z-index:2;background:var(--panel2);min-width:200px;max-width:240px}
+.mx thead .c1{z-index:4}
+.mx td.cel{cursor:pointer;min-width:150px;max-width:220px;font-size:max(16px,.88rem)}.mx td.cel:hover{outline:2px solid var(--gold);outline-offset:-2px}
+.mx td.cel.vazio{color:var(--dim)}
+.mx .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 2px 0 0}
+.lado{position:fixed;inset:0 0 0 auto;width:min(500px,100vw);background:var(--panel);border-left:2px solid var(--gold);z-index:40;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
+.pop{position:fixed;z-index:45;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:14px;display:grid;gap:6px;width:min(400px,calc(100vw - 16px));max-height:min(75dvh,600px);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;color:var(--fg);font-size:1rem}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="config.js"></script>
+<script>/* aplica tamanho de fonte e tema antes de desenhar (preferência só deste aparelho) */
+try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.documentElement.style.setProperty("--fs",f+"px");if(localStorage.getItem("mt_adm_tema")==="light")document.documentElement.dataset.theme="light"}catch(_){}</script>
 </head><body><div class="wrap">
-<div class="bar" style="justify-content:space-between;align-items:center"><h1>MapTec · Gestão</h1><button class="btn g s" id="sair" hidden>Sair</button></div>
+<div class="topo"><h1>MapTec · Gestão</h1><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
 <p class="note" id="msg" role="status"></p>
 
 <form class="card" id="login" style="max-width:420px"><b>Entrar (somente root)</b>
@@ -89,34 +143,112 @@ $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.
 $("#sair").onclick=async()=>{await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["filas","Filas"],["recl","Reclamações"],["emp","Empresas e BASE"],["fab","Fabricantes"],["etq","Etiquetas"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
-let aba="geral";
+const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
+let aba="geral",GRAFS=[];
 function montar(){$("#tabs").innerHTML=ABAS.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(!b)return;aba=b.dataset.aba;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));render()});
-async function render(){const v=$("#view");v.innerHTML='<p class="note">Carregando…</p>';try{await VIEWS[aba](v)}catch(e){v.innerHTML=`<p class="note">Erro: ${esc(e.message||e)}</p>`}}
+function ir(k){aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(b)ir(b.dataset.aba)});
+/* cada carregamento ganha seu próprio contêiner: se a pessoa trocar de aba no meio, a aba antiga não sobrescreve a nova */
+async function render(){GRAFS.forEach(g=>g.destroy());GRAFS=[];fechaPop();const v=document.createElement("div");v.style.cssText="display:grid;gap:12px;min-width:0";$("#view").replaceChildren(v);v.innerHTML='<p class="note">Carregando…</p>';try{await VIEWS[aba](v)}catch(e){if(v.isConnected)v.innerHTML=`<p class="note">Erro: ${esc(e.message||e)}</p>`}}
+/* atalhos dos cartões e da lista "O que fazer agora" (ex.: data-ir="fab:semuf") */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ir]");if(!b)return;const [k,f]=b.dataset.ir.split(":");if(k==="fab"){FF={q:"",seg:"",f:f||""}}if(k==="mx"){MF={q:"",seg:"",sem:f||"",inat:false}}ir(k)});
+
+/* ===== letra (A−/A+) e tema ===== */
+const fsAt=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs"))||18;
+function setFs(n){n=Math.max(16,Math.min(26,n));document.documentElement.style.setProperty("--fs",n+"px");try{localStorage.setItem("mt_adm_fs",n)}catch(_){}if(GRAFS.length)render()}
+$("#fsMenos").onclick=()=>setFs(fsAt()-2);$("#fsMais").onclick=()=>setFs(fsAt()+2);
+function rotTema(){$("#tema").textContent=document.documentElement.dataset.theme==="light"?"🌙 Tema escuro":"☀ Tema claro"}
+$("#tema").onclick=()=>{const l=document.documentElement.dataset.theme!=="light";if(l)document.documentElement.dataset.theme="light";else delete document.documentElement.dataset.theme;try{localStorage.setItem("mt_adm_tema",l?"light":"dark")}catch(_){}rotTema();if(GRAFS.length||aba==="geral")render()};rotTema();
+
+/* ===== dados compartilhados de fabricantes e etiquetas ===== */
+const semAc=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const SEGN={inversores:"Inversores",modulos:"Módulos",reles:"Relés e proteção",transformadores:"Transformadores",equipamentos:"Equipamentos",ferramentas:"Ferramentas",epi:"EPI",fios_cabos:"Fios e cabos",cursos:"Cursos"};
+const SEGS=Object.keys(SEGN);
+const temCt=f=>!!((f.telefones||[]).length||f.email||f.celular);
+function sit(f){if(!f.ativo)return["off","Inativo"];const u=(f.ufs||[]).length,c=temCt(f);if(!u)return["bad",c?"Falta estado":"Falta estado e contato"];if(!c)return["warn","Falta contato"];return["ok","Completo"]}
+const sitTag=f=>{const [k,t]=sit(f);return `<span class="sit ${k}">${t}</span>`};
+const DDDS="SP:11 12 13 14 15 16 17 18 19,RJ:21 22 24,ES:27 28,MG:31 32 33 34 35 37 38,PR:41 42 43 44 45 46,SC:47 48 49,RS:51 53 54 55,DF:61,GO:62 64,TO:63,MT:65 66,MS:67,AC:68,RO:69,BA:71 73 74 75 77,SE:79,PE:81 87,AL:82,PB:83,RN:84,CE:85 88,PI:86 89,PA:91 93 94,AM:92 97,RR:95,AP:96,MA:98 99";
+const DDD={};DDDS.split(",").forEach(x=>{const [u,l]=x.split(":");l.split(" ").forEach(d=>DDD[d]=u)});
+/* mesma regra do banco (maptec_ufs): DDD de cada telefone; 0800/0300/0500/400x não contam */
+function dddUFs(tels){const s=new Set();for(const t of tels){const d=String(t||"").replace(/^\s*\+?55\s*/,"");if(/^(0800|0300|0500|400\d)/.test(d.replace(/\D/g,"")))continue;const m=d.match(/^\s*\(?(\d{2})\)?\s*\d{4,5}/);if(m&&DDD[m[1]])s.add(DDD[m[1]])}return[...s]}
+let DB=null;
+async function dados(forca){if(DB&&!forca)return DB;
+ const [fab,etq]=await Promise.all([tudo(()=>SB.from("maptec_fabricantes").select("*").order("nome")),SB.from("maptec_etiquetas").select("*").order("ordem")]);if(etq.error)throw etq.error;
+ let rel=[],semTabela=false;try{rel=await tudo(()=>SB.from("maptec_fabricante_etiquetas").select("fabricante_id,etiqueta_id"))}catch(e){semTabela=true}
+ const R=new Map();rel.forEach(r=>{if(!R.has(r.fabricante_id))R.set(r.fabricante_id,new Set());R.get(r.fabricante_id).add(r.etiqueta_id)});
+ DB={fab,etq:etq.data,rel:R,semTabela};return DB}
+const grupos=etq=>[...new Set(etq.map(t=>t.grupo))];
+
+/* ===== gráficos: cores (status fixos + 2 séries categóricas + rampa sequencial azul) ===== */
+const COR={ok:"#0ca30c",warn:"#fab219",bad:"#d03b3b",s1:"#3987e5",s2:"#eb6834"};
+const RAMPA=["#cde2fb","#9ec5f4","#6da7ec","#3987e5","#256abf","#184f95"];
+function chartBase(){const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue("--dim").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="Barlow, system-ui, sans-serif";Chart.defaults.font.size=Math.max(16,Math.round(fsAt()*.85));Chart.defaults.maintainAspectRatio=false;return cs.getPropertyValue("--panel").trim()}
 
 const VIEWS={};
-/* ===== 1. visão geral ===== */
+/* ===== 1. visão geral (dashboards) ===== */
 VIEWS.geral=async v=>{
- const [cad,sug,rec,emp,ass]=await Promise.all([
-  SB.from("maptec_cadastros").select("tipo,status,criado_em").eq("status","pendente"),
-  SB.from("maptec_sugestoes").select("id,criado_em").eq("status","pendente"),
+ const [D,cad,sug,rec,ass,wz]=await Promise.all([dados(true),
+  tudo(()=>SB.from("maptec_cadastros").select("tipo,status,criado_em")),
+  tudo(()=>SB.from("maptec_sugestoes").select("status,criado_em")),
   SB.from("maptec_reclamacoes").select("id,status,criado_em").in("status",["recebida","em_moderacao"]),
-  tudo(()=>SB.from("maptec_empresas").select("uf,status,ativo")),
-  SB.from("maptec_assinaturas").select("status,fundador")]);
+  SB.from("maptec_assinaturas").select("status,fundador"),
+  SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle()]);
+ const A=D.fab.filter(f=>f.ativo),nA=A.length||1,pct=n=>Math.round(100*n/nA)+"%";
+ const comUF=A.filter(f=>(f.ufs||[]).length).length,comCt=A.filter(temCt).length,semEtq=D.semTabela?0:A.filter(f=>!(D.rel.get(f.id)||new Set()).size).length;
+ const cadP=cad.filter(c=>c.status==="pendente"),sugP=sug.filter(s=>s.status==="pendente"),recA=rec.data||[],AS=ass.data||[];
+ const ativos=AS.filter(a=>["ativa","trial"].includes(a.status)).length,fund=AS.filter(a=>a.fundador&&["ativa","trial","aguardando_pagamento"].includes(a.status)).length;
  const atras=(l,d)=>l.filter(x=>Date.now()-new Date(x.criado_em)>d*864e5).length;
- const porTipo={};(cad.data||[]).forEach(c=>porTipo[c.tipo]=(porTipo[c.tipo]||0)+1);
- const porUF={};emp.filter(e=>e.status==="aprovada"&&e.ativo).forEach(e=>porUF[e.uf]=(porUF[e.uf]||0)+1);const mx=Math.max(1,...Object.values(porUF));
- const A=ass.data||[];
+ const todo=[];
+ if(A.length-comUF)todo.push(["bad",`<b>${A.length-comUF}</b> fabricante(s) sem estado: não acendem no mapa.`,"fab:semuf","Preencher estados"]);
+ if(recA.length)todo.push(["bad",`<b>${recA.length}</b> reclamação(ões) esperando moderação${atras(recA,2)?` (${atras(recA,2)} há mais de 2 dias)`:""}.`,"recl","Moderar"]);
+ if(cadP.length)todo.push(["warn",`<b>${cadP.length}</b> cadastro(s) esperando aprovação${atras(cadP,3)?` (${atras(cadP,3)} há mais de 3 dias)`:""}.`,"filas","Abrir filas"]);
+ if(sugP.length)todo.push(["warn",`<b>${sugP.length}</b> sugestão(ões) de contato para conferir.`,"filas","Conferir"]);
+ if(A.length-comCt)todo.push(["warn",`<b>${A.length-comCt}</b> fabricante(s) sem telefone nem e-mail.`,"fab:semct","Completar contato"]);
+ if(semEtq)todo.push(["warn",`<b>${semEtq}</b> fabricante(s) sem nenhuma etiqueta.`,"mx:todas","Etiquetar"]);
+ if(D.semTabela)todo.push(["bad","A tabela de etiquetas por empresa ainda não existe no banco (migração de 08/11 pendente).",null,""]);
+ if(!wz.data||!String(wz.data.valor||"").replace(/\D/g,""))todo.push(["warn","WhatsApp de atendimento sem número: o botão não aparece no site.","atend","Preencher número"]);
+ if(!todo.length)todo.push(["ok","Tudo em dia. Nada pendente agora.",null,""]);
  v.innerHTML=`<div class="kpis">
-  ${Object.entries(TIPO).map(([k,n])=>`<div class="kpi">${n}<b>${porTipo[k]||0}</b><span class="note">pendente(s)</span></div>`).join("")}
-  <div class="kpi">Correções de fabricantes<b>${(sug.data||[]).length}</b><span class="note">${atras(sug.data||[],2)} atrasada(s) (+2 dias)</span></div>
-  <div class="kpi">Reclamações em moderação<b>${(rec.data||[]).length}</b><span class="note">${atras(rec.data||[],2)} atrasada(s)</span></div>
-  <div class="kpi">Cadastros atrasados (+3 dias)<b>${atras(cad.data||[],3)}</b></div>
-  <div class="kpi">Empresas no app<b>${Object.values(porUF).reduce((a,b)=>a+b,0)}</b><span class="note">de ${emp.length} na BASE</span></div>
-  <div class="kpi">Assinantes ativos<b>${A.filter(a=>["ativa","trial"].includes(a.status)).length}</b><span class="note">${A.filter(a=>a.fundador&&["ativa","trial","aguardando_pagamento"].includes(a.status)).length}/50 Fundadores</span></div>
+  <button class="kpi" data-ir="fab">Fabricantes ativos<b>${A.length}</b><span class="note">de ${D.fab.length} cadastrados</span></button>
+  <button class="kpi" data-ir="fab:semuf">Com estado<b>${pct(comUF)}</b><span class="note">${A.length-comUF} sem estado</span></button>
+  <button class="kpi" data-ir="fab:semct">Com contato<b>${pct(comCt)}</b><span class="note">${A.length-comCt} sem contato</span></button>
+  <button class="kpi" data-ir="filas">Pendentes<b>${cadP.length+sugP.length}</b><span class="note">${cadP.length} cadastro(s) · ${sugP.length} sugestão(ões)</span></button>
+  <button class="kpi" data-ir="recl">Reclamações<b>${recA.length}</b><span class="note">em moderação</span></button>
+  <button class="kpi" data-ir="fin">Assinantes<b>${ativos}</b><span class="note">${fund}/50 Fundadores</span></button></div>
+ <div class="card"><h2>O que fazer agora</h2><ul class="todo">${todo.map(([k,t,irp,b])=>`<li class="${k}"><span>${t}</span>${irp?`<button class="btn s" data-ir="${irp}">${b}</button>`:""}</li>`).join("")}</ul></div>
+ <div class="grid2">
+  <div class="card"><h2>Completos × faltando, por categoria</h2><p class="note">Só fabricantes ativos.</p><div class="graf"><canvas id="gCat" role="img" aria-label="Barras por categoria: completos, falta contato e falta estado"></canvas></div><details><summary class="note">Ver em tabela</summary><div class="tbl" id="tCat"></div></details></div>
+  <div class="card"><h2>Fabricantes por estado</h2><div id="mapaUF" aria-label="Mapa do Brasil com o número de fabricantes por estado"></div><div class="leg" id="mapaLeg"></div><p class="note" id="mapaInfo">Toque num estado para ver o número.</p></div>
  </div>
- <div class="card"><h2>Empresas publicadas por estado</h2><div class="tbl"><table>${UFS.map(u=>`<tr><td style="width:40px">${u}</td><td><div class="barra" style="width:${(porUF[u]||0)/mx*100}%"></div></td><td style="width:50px">${porUF[u]||0}</td></tr>`).join("")}</table></div></div>`};
+ <div class="card"><h2>Cadastros por semana</h2><p class="note">Últimas 12 semanas (segunda a domingo).</p><div class="graf"><canvas id="gSem" role="img" aria-label="Barras por semana: fabricantes adicionados e cadastros ou sugestões recebidos"></canvas></div></div>`;
+ /* gráfico 1: categorias */
+ const surf=chartBase();
+ const cats=SEGS.filter(s=>A.some(f=>f.segmento===s)),cnt=(s,k)=>A.filter(f=>f.segmento===s&&sit(f)[0]===k).length;
+ const serie=[["Completos","ok",COR.ok],["Falta contato","warn",COR.warn],["Falta estado","bad",COR.bad]];
+ $("#tCat").innerHTML=`<table><thead><tr><th>Categoria</th>${serie.map(s=>`<th>${s[0]}</th>`).join("")}</tr></thead><tbody>${cats.map(s=>`<tr><td>${SEGN[s]}</td>${serie.map(x=>`<td>${cnt(s,x[1])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ if(window.Chart){
+  GRAFS.push(new Chart($("#gCat"),{type:"bar",data:{labels:cats.map(s=>SEGN[s]),datasets:serie.map(([n,k,c])=>({label:n,data:cats.map(s=>cnt(s,k)),backgroundColor:c,borderColor:surf,borderWidth:{right:2},borderRadius:4,borderSkipped:false,barPercentage:.7}))},
+   options:{indexAxis:"y",scales:{x:{stacked:true,grid:{display:false},ticks:{precision:0}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:"top",labels:{boxWidth:16}},tooltip:{mode:"index",intersect:false}}}}));
+  /* gráfico 3: semanas */
+  const seg0=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+  const ini=seg0(Date.now());const sem=[...Array(12)].map((_,i)=>new Date(ini.getTime()-(11-i)*7*864e5));
+  const porSem=l=>sem.map(s=>l.filter(x=>{const t=new Date(x.criado_em).getTime();return t>=s.getTime()&&t<s.getTime()+7*864e5}).length);
+  GRAFS.push(new Chart($("#gSem"),{type:"bar",data:{labels:sem.map(s=>s.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})),datasets:[
+   {label:"Fabricantes adicionados",data:porSem(D.fab),backgroundColor:COR.s1,borderRadius:4,borderColor:surf,borderWidth:2},
+   {label:"Cadastros e sugestões recebidos",data:porSem([...cad,...sug]),backgroundColor:COR.s2,borderRadius:4,borderColor:surf,borderWidth:2}]},
+   options:{scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:Chart.defaults.borderColor+"55"}},x:{grid:{display:false}}},plugins:{legend:{position:"top",labels:{boxWidth:16}},tooltip:{mode:"index",intersect:false}}}}));
+ }else{$("#gCat").replaceWith(Object.assign(document.createElement("p"),{className:"note",textContent:"Gráfico indisponível (sem internet para carregar o Chart.js). Veja a tabela."}))}
+ /* mapa por UF */
+ const porUF={};A.forEach(f=>(f.ufs||[]).forEach(u=>porUF[u]=(porUF[u]||0)+1));const mx=Math.max(1,...Object.values(porUF));
+ const faixa=n=>n?Math.min(RAMPA.length-1,Math.floor((n/mx)*RAMPA.length-1e-9)):-1;
+ try{const svg=await (await fetch("mapa-brasil.svg")).text();$("#mapaUF").innerHTML=svg;
+  $("#mapaUF").querySelectorAll("path[data-uf]").forEach(p=>{const u=p.dataset.uf,n=porUF[u]||0,i=faixa(n);p.style.fill=i<0?"var(--panel2)":RAMPA[i];const t=document.createElementNS("http://www.w3.org/2000/svg","title");t.textContent=`${u}: ${n} fabricante(s)`;p.appendChild(t);p.setAttribute("tabindex","0");p.setAttribute("role","button");p.setAttribute("aria-label",`${u}: ${n} fabricante(s)`)});
+  const mostra=e=>{const p=e.target.closest("path[data-uf]");if(p)$("#mapaInfo").innerHTML=`<b>${p.dataset.uf}</b>: ${porUF[p.dataset.uf]||0} fabricante(s) ativo(s)`};
+  $("#mapaUF").addEventListener("click",mostra);$("#mapaUF").addEventListener("keydown",e=>{if(e.key==="Enter")mostra(e)});
+  const fx=RAMPA.map((c,i)=>{const lo=Math.floor(i*mx/RAMPA.length)+1,hi=Math.floor((i+1)*mx/RAMPA.length);return lo>hi?"":`<span><i style="background:${c}"></i>${lo===hi?lo:lo+"–"+hi}</span>`}).join("");
+  $("#mapaLeg").innerHTML=`<span><i style="background:var(--panel2);border:1px solid var(--line)"></i>0</span>`+fx+`<span>· ${A.length-comUF} sem estado</span>`;
+ }catch(e){$("#mapaUF").innerHTML=`<p class="note">Mapa indisponível.</p>`}
+};
 
 /* ===== 2. filas de cadastro e correções ===== */
 let filaTipo="",filaSt="pendente";
@@ -172,23 +304,152 @@ async function importarBase(){const f=$("#eCsv").files[0];if(!f)return msg("Esco
  const rows=ls.map(l=>{const c=l.split(";"),o=Object.fromEntries(h.map((k,i)=>[k,c[i]||""]));return {cnpj:o.cnpj,razao:o.razao,fantasia:tit(o.fantasia||o.razao),telefones:[fone(o.tel),fone(o.tel2)].filter(Boolean),email:(o.email||"").toLowerCase()||null,uf:o.uf,cidade:tit(o.cidade),grupo:o.grupo,ano:(o.inicio||"").slice(-4)||null,porte:o.porte,capital:o.capital||null,cnae:o.cnae,cnaes:o.cnaes,pontuacao:o.score||null}}).filter(r=>r.cnpj&&r.uf);
  let n=0;try{for(let i=0;i<rows.length;i+=1000){n+=await rpc("maptec_importar_base",{p_linhas:rows.slice(i,i+1000)});$("#eImpMsg").textContent=`${Math.min(i+1000,rows.length)}/${rows.length}…`}$("#eImpMsg").textContent=`Pronto: ${n} empresas importadas/atualizadas.`}catch(e){$("#eImpMsg").textContent="Erro: "+e.message}}
 
-/* ===== 5. fabricantes / suporte ===== */
-const SEGS=["inversores","modulos","reles","transformadores","equipamentos","epi","ferramentas"];let fabSeg="inversores";
-VIEWS.fab=async v=>{const {data,error}=await SB.from("maptec_fabricantes").select("*").eq("segmento",fabSeg).order("nome");if(error)throw error;
- v.innerHTML=`<div class="bar"><label>Categoria<select id="fSeg">${SEGS.map(s=>`<option${s===fabSeg?" selected":""}>${s}</option>`).join("")}</select></label><button class="btn s" data-fed="novo">Novo fabricante</button></div>
- <div class="tbl"><table><thead><tr><th>Nome</th><th>Telefones</th><th>E-mail</th><th>Estados</th><th></th></tr></thead><tbody>${data.map(f=>`<tr><td><b>${esc(f.nome)}</b>${f.ativo?"":' <span class="tag no">inativo</span>'}</td><td>${esc((f.telefones||[]).join(", "))}</td><td>${esc(f.email||"")}</td><td>${esc((f.ufs||[]).join(" "))}${f.uf_sede?` <span class="note">sede ${esc(f.uf_sede)}</span>`:""}</td><td><button class="btn g s" data-fed="${f.id}">Editar</button></td></tr>`).join("")}</tbody></table></div><div id="fForm"></div>`;
- $("#fSeg").onchange=e=>{fabSeg=e.target.value;render()};
- v.querySelectorAll("[data-fed]").forEach(b=>b.onclick=()=>{const f=data.find(x=>x.id===b.dataset.fed)||{nome:"",telefones:[],email:"",uf_sede:"",ativo:true};
-  $("#fForm").innerHTML=`<form class="card" id="fF"><h2>${f.id?"Editar":"Novo"} fabricante</h2><label>Nome<input id="fN" required value="${esc(f.nome)}"></label><label>Telefones (um por linha)<textarea id="fT" rows="3">${esc((f.telefones||[]).join("\n"))}</textarea></label><label>E-mail<input id="fE" value="${esc(f.email||"")}"></label><label>Estado da sede (para 0800/4004)<select id="fU">${ufOpts(f.uf_sede||"","—")}</select></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fA"${f.ativo?" checked":""}>Ativo</label><div class="bar"><button class="btn">Salvar</button>${f.id?'<button type="button" class="btn r" id="fDel">Excluir</button>':""}</div></form>`;
-  $("#fF").onsubmit=e=>{e.preventDefault();const row={nome:$("#fN").value.trim(),segmento:fabSeg,telefones:$("#fT").value.split("\n").map(x=>x.trim()).filter(Boolean),email:$("#fE").value.trim()||null,uf_sede:$("#fU").value||null,ativo:$("#fA").checked};acao(async()=>{const {error}=f.id?await SB.from("maptec_fabricantes").update(row).eq("id",f.id):await SB.from("maptec_fabricantes").insert(row);if(error)throw error})};
-  if(f.id)$("#fDel").onclick=()=>{if(confirm("Excluir "+f.nome+"?"))acao(async()=>{const {error}=await SB.from("maptec_fabricantes").delete().eq("id",f.id);if(error)throw error})}})};
+/* ===== 5. fabricantes / suporte: tabela com busca e filtros + ficha grande ===== */
+let FF={q:"",seg:"",f:""};
+VIEWS.fab=async v=>{const D=await dados();
+ v.innerHTML=`<div class="card"><div class="bar"><label style="flex:1 1 260px">Buscar<input id="fQ" type="search" placeholder="Nome, cidade, telefone, e-mail…" value="${esc(FF.q)}"></label><label>Categoria<select id="fSeg"><option value="">Todas</option>${SEGS.map(s=>`<option value="${s}"${s===FF.seg?" selected":""}>${SEGN[s]}</option>`).join("")}</select></label><button class="btn" id="fNovo">+ Novo fabricante</button></div>
+ <div class="chips" role="group" aria-label="Filtros rápidos">${[["semuf","Sem estado"],["semct","Sem contato"],["inativos","Inativos"]].map(([k,n])=>`<button class="chip" data-ff="${k}" aria-pressed="${FF.f===k}">${n}</button>`).join("")}</div>
+ <div class="leg"><span class="sit ok">Completo</span><span class="sit warn">Falta contato</span><span class="sit bad">Falta estado</span><span class="sit off">Inativo</span></div>
+ <p class="note" id="fCnt" role="status"></p>
+ <div class="tbl"><table class="resp"><thead><tr><th>Nome</th><th>Categoria</th><th>Estados</th><th>Contato</th><th>Situação</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div></div>`;
+ const desenha=()=>{const q=semAc(FF.q);
+  const L=D.fab.filter(f=>(!FF.seg||f.segmento===FF.seg)&&(FF.f==="inativos"?!f.ativo:FF.f==="semuf"?f.ativo&&!(f.ufs||[]).length:FF.f==="semct"?f.ativo&&!temCt(f):true)&&(!q||semAc([f.nome,f.cidade,f.representante,(f.telefones||[]).join(" "),f.email,f.celular].join(" ")).includes(q)));
+  $("#fCnt").textContent=`${L.length} de ${D.fab.length} fabricante(s)`;
+  $("#fBody").innerHTML=L.map(f=>{const ct=[...(f.telefones||[]),f.celular].filter(Boolean);return `<tr><td data-l="Nome"><b>${esc(f.nome)}</b>${f.cidade?`<br><span class="note">${esc(f.cidade)}</span>`:""}</td><td data-l="Categoria">${esc(SEGN[f.segmento]||f.segmento)}</td><td data-l="Estados">${esc((f.ufs||[]).join(" "))||"—"}</td><td data-l="Contato">${ct.length?esc(ct.slice(0,2).join(" · "))+(ct.length>2?` <span class="note">+${ct.length-2}</span>`:""):""}${f.email?`${ct.length?"<br>":""}<span class="note">${esc(f.email)}</span>`:""}${temCt(f)?"":"—"}</td><td>${sitTag(f)}</td><td><button class="btn g s" data-fed="${f.id}" aria-label="Editar ${esc(f.nome)}">Editar</button></td></tr>`}).join("")||'<tr><td colspan="6" class="note">Nada encontrado.</td></tr>'};
+ desenha();
+ let t;$("#fQ").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{FF.q=e.target.value.trim();desenha()},150)};
+ $("#fSeg").onchange=e=>{FF.seg=e.target.value;desenha()};
+ v.querySelectorAll("[data-ff]").forEach(b=>b.onclick=()=>{FF.f=FF.f===b.dataset.ff?"":b.dataset.ff;v.querySelectorAll("[data-ff]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ff===FF.f));desenha()});
+ $("#fNovo").onclick=()=>ficha(null,desenha);
+ $("#fBody").onclick=e=>{const b=e.target.closest("[data-fed]");if(b)ficha(D.fab.find(x=>x.id===b.dataset.fed),desenha)};
+};
+/* ficha grande: salva sozinha a cada alteração (mostra "Salvo ✓"); fabricante novo é criado no botão */
+function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inversores",telefones:[],email:"",ufs:[],ufs_manual:[],ativo:true};
+ let man=new Set(f.ufs_manual||[]);
+ let dlg=$("#dFicha");if(!dlg){dlg=document.createElement("dialog");dlg.id="dFicha";dlg.className="ficha";document.body.appendChild(dlg)}
+ dlg.innerHTML=`<div class="cab"><h2 id="fiT">${novo?"Novo fabricante":esc(f.nome)}</h2><span class="salvo" id="fiS" role="status" ${novo?"hidden":""}>Salvo ✓</span><button type="button" class="btn g s" id="fiX">Fechar</button></div>
+ <form id="fiF" autocomplete="off">
+  <div class="grid2"><label>Nome<input name="nome" required maxlength="80" value="${esc(f.nome)}"></label>
+  <label>Categoria<select name="segmento">${SEGS.map(s=>`<option value="${s}"${s===f.segmento?" selected":""}>${SEGN[s]}</option>`).join("")}</select></label></div>
+  <div class="grid2"><label>Telefones de suporte (um por linha)<textarea name="telefones" rows="3">${esc((f.telefones||[]).join("\n"))}</textarea></label>
+  <div style="display:grid;gap:10px"><label>Celular / WhatsApp<input name="celular" inputmode="tel" value="${esc(f.celular||"")}"></label><label>E-mail<input name="email" type="email" value="${esc(f.email||"")}"></label></div></div>
+  <div><b>Estados onde atende</b><p class="note">Os tracejados vêm do DDD dos telefones (automático). Toque nos outros para marcar ou desmarcar.</p><div class="chips" id="fiU" style="margin-top:8px"></div></div>
+  <div class="grid2"><label>Estado da sede (para 0800/4004)<select name="uf_sede">${ufOpts(f.uf_sede||"","—")}</select></label><label>Cidade<input name="cidade" value="${esc(f.cidade||"")}"></label></div>
+  <label>Endereço<input name="endereco" value="${esc(f.endereco||"")}"></label>
+  <div class="grid2"><label>Representante (empresa)<input name="representante" value="${esc(f.representante||"")}"></label><label>Contato (pessoa)<input name="contato_nome" value="${esc(f.contato_nome||"")}"></label></div>
+  <p class="note">LGPD: prefira telefone geral e e-mail genérico da empresa. Nome ou e-mail de pessoa só com autorização dela.</p>
+  <label class="ck"><input type="checkbox" name="ativo"${f.ativo?" checked":""}> Ativo (aparece no site)</label>
+  <div class="bar">${novo?'<button class="btn">Criar fabricante</button>':'<button type="button" class="btn r" id="fiDel">Excluir</button>'}</div>
+ </form>`;
+ const F=$("#fiF"),S=$("#fiS");
+ const linha=()=>({nome:F.nome.value.trim(),segmento:F.segmento.value,telefones:F.telefones.value.split("\n").map(x=>x.trim()).filter(Boolean),celular:F.celular.value.trim()||null,email:F.email.value.trim()||null,ufs_manual:[...man].sort(),uf_sede:F.uf_sede.value||null,cidade:F.cidade.value.trim()||null,endereco:F.endereco.value.trim()||null,representante:F.representante.value.trim()||null,contato_nome:F.contato_nome.value.trim()||null,ativo:F.ativo.checked});
+ const chips=()=>{const auto=new Set(dddUFs([...F.telefones.value.split("\n"),F.celular.value]));
+  $("#fiU").innerHTML=UFS.map(u=>auto.has(u)?`<button type="button" class="chip fixo" aria-pressed="true" title="Pelo DDD" disabled>${u}</button>`:`<button type="button" class="chip" data-u="${u}" aria-pressed="${man.has(u)}">${u}</button>`).join("")};
+ chips();
+ const marca=(k,t)=>{S.hidden=false;S.className="salvo"+(k?" "+k:"");S.textContent=t};
+ let tm=null,fila=Promise.resolve();
+ const salvar=()=>{if(novo&&!f.id)return;clearTimeout(tm);const row=linha();if(!row.nome){marca("erro","Falta o nome");return}marca("ando","Salvando…");
+  fila=fila.then(async()=>{const {data,error}=await SB.from("maptec_fabricantes").update(row).eq("id",f.id).select().single();
+   if(error){marca("erro","Não salvou: "+error.message);return}
+   Object.assign(f,data);const i=DB.fab.findIndex(x=>x.id===f.id);if(i>=0)DB.fab[i]=data;$("#fiT").textContent=data.nome;marca("","Salvo ✓ "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))})};
+ const agenda=ms=>{if(novo&&!f.id)return;clearTimeout(tm);marca("ando","Alterado…");tm=setTimeout(salvar,ms)};
+ F.addEventListener("input",e=>{if(e.target.name==="telefones"||e.target.name==="celular")chips();if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")agenda(900)});
+ F.addEventListener("change",()=>agenda(50));
+ $("#fiU").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;const u=b.dataset.u;man.has(u)?man.delete(u):man.add(u);b.setAttribute("aria-pressed",man.has(u));agenda(50)};
+ F.onsubmit=async e=>{e.preventDefault();if(!novo||f.id)return;const row=linha();marca("ando","Criando…");
+  const {data,error}=await SB.from("maptec_fabricantes").insert(row).select().single();if(error){marca("erro","Não criou: "+error.message);return}
+  Object.assign(f,data);DB.fab.push(data);DB.fab.sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));
+  if(!DB.semTabela){const SEG_ETQ={inversores:"Inversores",modulos:"Módulos solares",reles:"Relés e proteção",transformadores:"Transformadores",equipamentos:"Instrumentos de medição",ferramentas:"Instrumentos de medição",epi:"EPI",fios_cabos:"Cabos e materiais elétricos",cursos:"Cursos e treinamentos"};const t=DB.etq.find(x=>x.nome===SEG_ETQ[data.segmento]);if(t){const r=await SB.from("maptec_fabricante_etiquetas").insert({fabricante_id:data.id,etiqueta_id:t.id});if(!r.error)DB.rel.set(data.id,new Set([t.id]))}}
+  marca("","Criado ✓");F.querySelector("button.btn:not(.r)").outerHTML='<button type="button" class="btn r" id="fiDel">Excluir</button>';$("#fiDel").onclick=excluir};
+ const excluir=async()=>{if(!confirm("Excluir "+f.nome+"? Não dá para desfazer. (Para só esconder do site, desmarque Ativo.)"))return;const {error}=await SB.from("maptec_fabricantes").delete().eq("id",f.id);if(error){marca("erro","Não excluiu: "+error.message);return}DB.fab=DB.fab.filter(x=>x.id!==f.id);DB.rel.delete(f.id);dlg.close()};
+ if(!novo)$("#fiDel").onclick=excluir;
+ const fechar=async()=>{if(tm){clearTimeout(tm);salvar()}await fila;dlg.close()};
+ $("#fiX").onclick=fechar;dlg.oncancel=e=>{e.preventDefault();fechar()};
+ dlg.onclose=()=>{if(depois)depois()};
+ dlg.showModal();F.nome.focus()}
 
-/* ===== 6. etiquetas ===== */
-VIEWS.etq=async v=>{const {data,error}=await SB.from("maptec_etiquetas").select("*").order("ordem");if(error)throw error;
- v.innerHTML=`<form class="card bar" id="tN"><label>Grupo<input id="tG" list="tGs" required></label><datalist id="tGs">${[...new Set(data.map(t=>t.grupo))].map(g=>`<option value="${esc(g)}">`).join("")}</datalist><label>Etiqueta<input id="tE" required></label><button class="btn s">Adicionar</button></form>
- <div class="tbl"><table><thead><tr><th>Grupo</th><th>Etiqueta</th><th>Ordem</th><th>Ativa</th><th>Fora do match</th></tr></thead><tbody>${data.map(t=>`<tr><td>${esc(t.grupo)}</td><td><input data-tn="${t.id}" value="${esc(t.nome)}"></td><td><input data-to="${t.id}" type="number" value="${t.ordem}" style="width:70px"></td><td><input type="checkbox" data-ta="${t.id}"${t.ativo?" checked":""}></td><td><input type="checkbox" data-tf="${t.id}"${t.fora_match?" checked":""}></td></tr>`).join("")}</tbody></table></div>`;
- $("#tN").onsubmit=e=>{e.preventDefault();acao(async()=>{const {error}=await SB.from("maptec_etiquetas").insert({grupo:$("#tG").value.trim(),nome:$("#tE").value.trim(),ordem:Math.max(0,...data.map(t=>t.ordem))+1});if(error)throw error})};
- v.addEventListener("change",e=>{const t=e.target,id=t.dataset.tn||t.dataset.to||t.dataset.ta||t.dataset.tf;if(!id)return;const up=t.dataset.tn?{nome:t.value}:t.dataset.to?{ordem:+t.value}:t.dataset.ta?{ativo:t.checked}:{fora_match:t.checked};SB.from("maptec_etiquetas").update(up).eq("id",id).then(({error})=>msg(error?"Erro: "+error.message:"Etiqueta salva."))})};
+/* ===== 6. Empresas × Etiquetas ===== */
+let MF={q:"",seg:"",sem:"",inat:false},MSEL=new Set();
+function fechaPop(){document.querySelectorAll(".pop").forEach(p=>p.remove())}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechaPop()});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".pop")&&!e.target.closest("td.cel"))fechaPop()});
+VIEWS.mx=async v=>{const D=await dados();
+ if(D.semTabela){v.innerHTML='<div class="card"><h2>Empresas × Etiquetas</h2><p class="note">A tabela maptec_fabricante_etiquetas ainda não existe no banco. Aplique a migração supabase/migrations/20261108_maptec_etiquetas_faq_atendimento.sql.</p></div>';return}
+ const G=grupos(D.etq),etqDe=g=>D.etq.filter(t=>t.grupo===g);
+ const optEtq=G.map(g=>`<optgroup label="${esc(g)}">${etqDe(g).map(t=>`<option value="${t.id}">${esc(t.nome)}${t.ativo?"":" (inativa)"}</option>`).join("")}</optgroup>`).join("");
+ v.innerHTML=`<div class="card"><div class="bar"><label style="flex:1 1 240px">Buscar empresa<input id="mQ" type="search" value="${esc(MF.q)}"></label><label>Categoria<select id="mSeg"><option value="">Todas</option>${SEGS.map(s=>`<option value="${s}"${s===MF.seg?" selected":""}>${SEGN[s]}</option>`).join("")}</select></label>
+  <label>Mostrar<select id="mSem"><option value="">Todas</option><option value="todas"${MF.sem==="todas"?" selected":""}>Sem nenhuma etiqueta</option>${G.map(g=>`<option value="g:${esc(g)}"${MF.sem==="g:"+g?" selected":""}>Sem etiqueta em: ${esc(g)}</option>`).join("")}<optgroup label="Com a etiqueta">${D.etq.map(t=>`<option value="t:${t.id}"${MF.sem==="t:"+t.id?" selected":""}>${esc(t.nome)}</option>`).join("")}</optgroup></select></label>
+  <label class="ck"><input type="checkbox" id="mInat"${MF.inat?" checked":""}> Incluir inativas</label></div>
+  <div class="bar"><button class="btn g s" id="mCsv">Exportar CSV</button><button class="btn g s" id="mGer">⚙ Gerenciar etiquetas</button><span class="note" id="mCnt" role="status"></span></div>
+  <div class="bar" id="mLote" style="border:2px dashed var(--line);border-radius:12px;padding:10px"><b><span id="mN">0</span> marcada(s)</b><label>Etiqueta<select id="mEtq">${optEtq}</select></label><button class="btn s" id="mAdd">Adicionar às marcadas</button><button class="btn r s" id="mRem">Remover das marcadas</button><button class="btn g s" id="mLimpa">Desmarcar</button></div>
+  <p class="note">Toque numa célula para marcar as etiquetas daquele grupo. Cada toque já salva.</p>
+  <div class="mx" id="mBox"></div></div>`;
+ const lista=()=>{const q=semAc(MF.q);return D.fab.filter(f=>(MF.inat||f.ativo)&&(!MF.seg||f.segmento===MF.seg)&&(!q||semAc(f.nome).includes(q))&&(()=>{const s=D.rel.get(f.id)||new Set();if(!MF.sem)return true;if(MF.sem==="todas")return !s.size;if(MF.sem.startsWith("g:")){const g=MF.sem.slice(2);return !etqDe(g).some(t=>s.has(t.id))}return s.has(+MF.sem.slice(2))})())};
+ const cel=(f,g)=>{const s=D.rel.get(f.id)||new Set(),n=etqDe(g).filter(t=>s.has(t.id));return `<td class="cel${n.length?"":" vazio"}" data-f="${f.id}" data-g="${esc(g)}" tabindex="0" role="button" aria-label="${esc(f.nome)} — ${esc(g)}">${n.length?n.map(t=>`<span class="pill">${esc(t.nome)}</span>`).join(""):"+ marcar"}</td>`};
+ let L=[];
+ const desenha=()=>{L=lista();$("#mCnt").textContent=`${L.length} empresa(s)`;$("#mN").textContent=MSEL.size;
+  $("#mBox").innerHTML=`<table><thead><tr><th class="c1"><label class="ck"><input type="checkbox" id="mAll"${L.length&&L.every(f=>MSEL.has(f.id))?" checked":""}> Empresa</label></th>${G.map(g=>`<th>${esc(g)}</th>`).join("")}</tr></thead><tbody>${L.map(f=>`<tr><th class="c1" scope="row"><label class="ck"><input type="checkbox" class="mSel" value="${f.id}"${MSEL.has(f.id)?" checked":""}> <span>${esc(f.nome)}<br><span class="note">${esc(SEGN[f.segmento]||"")}${f.ativo?"":" · inativa"}</span></span></label></th>${G.map(g=>cel(f,g)).join("")}</tr>`).join("")}</tbody></table>`};
+ desenha();
+ const redesenhaCel=(fid,g)=>{const td=$("#mBox").querySelector(`td.cel[data-f="${fid}"][data-g="${CSS.escape(g)}"]`);const f=D.fab.find(x=>x.id===fid);if(td&&f)td.outerHTML=cel(f,g)};
+ let t;$("#mQ").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{MF.q=e.target.value.trim();desenha()},150)};
+ $("#mSeg").onchange=e=>{MF.seg=e.target.value;desenha()};$("#mSem").onchange=e=>{MF.sem=e.target.value;desenha()};$("#mInat").onchange=e=>{MF.inat=e.target.checked;desenha()};
+ $("#mBox").addEventListener("change",e=>{if(e.target.id==="mAll"){L.forEach(f=>e.target.checked?MSEL.add(f.id):MSEL.delete(f.id));desenha()}else if(e.target.classList.contains("mSel")){e.target.checked?MSEL.add(e.target.value):MSEL.delete(e.target.value);$("#mN").textContent=MSEL.size}});
+ $("#mLimpa").onclick=()=>{MSEL.clear();desenha()};
+ const lote=async add=>{const ids=[...MSEL],eid=+$("#mEtq").value,et=D.etq.find(x=>x.id===eid);if(!ids.length)return msg("Marque ao menos uma empresa na primeira coluna.");
+  if(!add&&!confirm(`Remover "${et.nome}" de ${ids.length} empresa(s)?`))return;
+  try{for(let i=0;i<ids.length;i+=200){const p=ids.slice(i,i+200);const {error}=add?await SB.from("maptec_fabricante_etiquetas").upsert(p.map(id=>({fabricante_id:id,etiqueta_id:eid})),{onConflict:"fabricante_id,etiqueta_id",ignoreDuplicates:true}):await SB.from("maptec_fabricante_etiquetas").delete().eq("etiqueta_id",eid).in("fabricante_id",p);if(error)throw error}
+   ids.forEach(id=>{if(!D.rel.has(id))D.rel.set(id,new Set());add?D.rel.get(id).add(eid):D.rel.get(id).delete(eid)});msg(`Salvo ✓ "${et.nome}" ${add?"adicionada a":"removida de"} ${ids.length} empresa(s).`);desenha()}catch(e){msg("Erro: "+e.message)}};
+ $("#mAdd").onclick=()=>lote(true);$("#mRem").onclick=()=>lote(false);
+ /* célula -> caixas de marcar */
+ const abre=td=>{fechaPop();const fid=td.dataset.f,g=td.dataset.g,f=D.fab.find(x=>x.id===fid),s=D.rel.get(fid)||new Set();
+  const p=document.createElement("div");p.className="pop";p.setAttribute("role","dialog");p.setAttribute("aria-label",`${f.nome} — ${g}`);
+  p.innerHTML=`<div class="bar" style="justify-content:space-between;align-items:center"><b>${esc(f.nome)}</b><button type="button" class="btn g s" data-px>Fechar</button></div><span class="note">${esc(g)}</span>${etqDe(g).map(t=>`<label class="ck"><input type="checkbox" value="${t.id}"${s.has(t.id)?" checked":""}> ${esc(t.nome)}${t.ativo?"":' <span class="note">(inativa)</span>'}</label>`).join("")}<span class="salvo" data-ps hidden></span>`;
+  document.body.appendChild(p);
+  const r=td.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";p.style.top=(r.bottom+h+8<innerHeight?r.bottom+4:Math.max(8,r.top-h-4))+"px";
+  p.querySelector("[data-px]").onclick=fechaPop;
+  p.addEventListener("change",async e=>{const cb=e.target,eid=+cb.value,ps=p.querySelector("[data-ps]");ps.hidden=false;ps.className="salvo ando";ps.textContent="Salvando…";
+   const {error}=cb.checked?await SB.from("maptec_fabricante_etiquetas").upsert({fabricante_id:fid,etiqueta_id:eid},{onConflict:"fabricante_id,etiqueta_id",ignoreDuplicates:true}):await SB.from("maptec_fabricante_etiquetas").delete().eq("fabricante_id",fid).eq("etiqueta_id",eid);
+   if(error){ps.className="salvo erro";ps.textContent="Não salvou: "+error.message;cb.checked=!cb.checked;return}
+   if(!D.rel.has(fid))D.rel.set(fid,new Set());cb.checked?D.rel.get(fid).add(eid):D.rel.get(fid).delete(eid);ps.className="salvo";ps.textContent="Salvo ✓";redesenhaCel(fid,g)});
+  p.querySelector("input")?.focus()};
+ $("#mBox").addEventListener("click",e=>{const td=e.target.closest("td.cel");if(td)abre(td)});
+ $("#mBox").addEventListener("keydown",e=>{const td=e.target.closest("td.cel");if(td&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abre(td)}});
+ $("#mCsv").onclick=()=>csv("maptec_empresas_etiquetas.csv",[["empresa","categoria","situacao","estados",...G],...L.map(f=>{const s=D.rel.get(f.id)||new Set();return [f.nome,SEGN[f.segmento]||f.segmento,sit(f)[1],(f.ufs||[]).join(" "),...G.map(g=>etqDe(g).filter(t=>s.has(t.id)).map(t=>t.nome).join(" | "))]})]);
+ $("#mGer").onclick=()=>painelEtq(D,()=>VIEWS.mx(v));
+};
+/* painel lateral: gerenciar etiquetas (nome, ordem, ativa, fora do match, nova) */
+function painelEtq(D,depois){document.querySelector(".lado")?.remove();const p=document.createElement("aside");p.className="lado";p.setAttribute("aria-label","Gerenciar etiquetas");
+ const G=grupos(D.etq);
+ p.innerHTML=`<div class="bar" style="justify-content:space-between;align-items:center"><h2>Etiquetas</h2><button class="btn g s" data-lx>Fechar</button></div><span class="salvo" data-ls hidden></span>
+ <form class="card" id="lN"><b>Nova etiqueta</b><label>Grupo<input id="lG" list="lGs" required></label><datalist id="lGs">${G.map(g=>`<option value="${esc(g)}">`).join("")}</datalist><label>Nome<input id="lE" required maxlength="80"></label><button class="btn">Adicionar</button></form>
+ ${G.map(g=>`<div class="card"><h3>${esc(g)}</h3>${D.etq.filter(t=>t.grupo===g).map(t=>`<div class="it"><label>Nome<input data-tn="${t.id}" value="${esc(t.nome)}"></label><div class="bar"><label>Ordem<input data-to="${t.id}" type="number" value="${t.ordem}" style="width:100px"></label><label class="ck"><input type="checkbox" data-ta="${t.id}"${t.ativo?" checked":""}> Ativa</label><label class="ck"><input type="checkbox" data-tf="${t.id}"${t.fora_match?" checked":""}> Fora do match</label></div></div>`).join("")}</div>`).join("")}`;
+ document.body.appendChild(p);
+ const ls=p.querySelector("[data-ls]"),aviso=(k,t)=>{ls.hidden=false;ls.className="salvo"+(k?" "+k:"");ls.textContent=t};
+ let mudou=false;p.querySelector("[data-lx]").onclick=()=>{p.remove();if(mudou)depois()};
+ p.addEventListener("change",async e=>{const t=e.target,id=t.dataset.tn||t.dataset.to||t.dataset.ta||t.dataset.tf;if(!id)return;const up=t.dataset.tn?{nome:t.value.trim()}:t.dataset.to?{ordem:+t.value}:t.dataset.ta?{ativo:t.checked}:{fora_match:t.checked};aviso("ando","Salvando…");
+  const {error}=await SB.from("maptec_etiquetas").update(up).eq("id",id);if(error){aviso("erro","Não salvou: "+error.message);return}Object.assign(D.etq.find(x=>x.id===+id),up);mudou=true;aviso("","Salvo ✓")});
+ p.querySelector("#lN").onsubmit=async e=>{e.preventDefault();const row={grupo:$("#lG").value.trim(),nome:$("#lE").value.trim(),ordem:Math.max(0,...D.etq.map(t=>t.ordem))+1};const {data,error}=await SB.from("maptec_etiquetas").insert(row).select().single();if(error){aviso("erro","Não criou: "+error.message);return}D.etq.push(data);mudou=true;painelEtq(D,depois);document.querySelector(".lado [data-ls]").hidden=false;document.querySelector(".lado [data-ls]").textContent="Criada ✓"};
+ p.querySelector("[data-lx]").focus()}
+
+/* ===== Atendimento: WhatsApp do site + robô Tira-dúvidas ===== */
+function faqAchar(L,txt){const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();const n=" "+nz(txt)+" ";let best=null,bs=0;
+ for(const f of L){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=5&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
+VIEWS.atend=async v=>{const [c,q]=await Promise.all([SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle(),SB.from("maptec_faq").select("*").order("ordem")]);
+ const num=String(c.data?.valor||"").replace(/\D/g,""),F=q.error?null:q.data;
+ v.innerHTML=`<form class="card" id="wzF"><h2>Botão de WhatsApp no site</h2><p class="note">Número com DDD, só dígitos (o 55 do Brasil é colocado sozinho). Deixe vazio para esconder o botão. Mensagem que chega: "Olá, vim pelo MapTec".</p>
+  <div class="bar"><label style="flex:1 1 240px">WhatsApp de atendimento<input id="wzN" inputmode="tel" placeholder="Ex.: 62 99999-9999" value="${esc(num.replace(/^55(?=\d{10,11}$)/,""))}"></label><button class="btn">Salvar número</button><span class="salvo" id="wzS" hidden></span></div>
+  <p class="note" id="wzL">${num?`Teste: <a href="https://wa.me/${num}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">abrir conversa</a>`:"Sem número: o botão não aparece."}</p></form>
+ <div class="card"><h2>Robô Tira-dúvidas</h2><p class="note">Responde por palavras-chave (sem IA). Para pôr um botão na resposta: <code>[[form:sug|Sugerir contato]]</code>. Formulários: sug, reclamar, assinar, disp, empresa, anunciar. Termos: <code>[[termos|Ver os Termos]]</code>.</p>
+  <div class="bar"><label style="flex:1 1 260px">Testar uma pergunta<input id="fqT" placeholder="Ex.: quanto custa o plano?"></label></div><div class="it" id="fqR" hidden></div></div>
+ ${F===null?`<p class="note">A tabela maptec_faq ainda não existe no banco (migração de 08/11 pendente).</p>`:F.map(f=>faqForm(f)).join("")+faqForm({id:"",ordem:(F.at(-1)?.ordem||0)+1,pergunta:"",gatilhos:"",resposta:"",ativo:true})}`;
+ $("#wzF").onsubmit=async e=>{e.preventDefault();let d=$("#wzN").value.replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;const s=$("#wzS");if(d&&!/^55\d{10,11}$/.test(d)){s.hidden=false;s.className="salvo erro";s.textContent="Número inválido";return}
+  const {error}=await SB.from("maptec_config").upsert({chave:"whatsapp_atendimento",valor:d,publico:true},{onConflict:"chave"});s.hidden=false;s.className="salvo"+(error?" erro":"");s.textContent=error?"Não salvou: "+error.message:"Salvo ✓";
+  if(!error)$("#wzL").innerHTML=d?`Teste: <a href="https://wa.me/${d}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">abrir conversa</a>`:"Sem número: o botão não aparece."};
+ $("#fqT").oninput=e=>{const r=$("#fqR"),x=e.target.value.trim();r.hidden=!x;if(!x||!F)return;const f=faqAchar(F.filter(z=>z.ativo),x);r.innerHTML=f?`<b>${esc(f.pergunta)}</b><span>${esc(f.resposta)}</span>`:'<span class="note">Sem resposta: o robô oferece o WhatsApp e o e-mail contato@maptec.app.br.</span>'};
+ v.querySelectorAll("form[data-fq]").forEach(fm=>{fm.onsubmit=async e=>{e.preventDefault();const id=fm.dataset.fq,row={ordem:+fm.ordem.value||0,pergunta:fm.pergunta.value.trim(),gatilhos:fm.gatilhos.value.trim(),resposta:fm.resposta.value.trim(),ativo:fm.ativo.checked,atualizado_em:new Date().toISOString()};
+   const {error}=id?await SB.from("maptec_faq").update(row).eq("id",id):await SB.from("maptec_faq").insert(row);if(error){msg("Erro: "+error.message);return}if(id){const s=fm.querySelector(".salvo");s.hidden=false;s.textContent="Salvo ✓"}else{msg("Pergunta criada ✓");render()}};
+  const del=fm.querySelector("[data-fqdel]");if(del)del.onclick=()=>{if(confirm("Excluir esta pergunta?"))acao(async()=>{const {error}=await SB.from("maptec_faq").delete().eq("id",fm.dataset.fq);if(error)throw error},"Excluída.")}})};
+const faqForm=f=>`<form class="card" data-fq="${f.id}"><h3>${f.id?esc(f.pergunta):"Nova pergunta"}</h3><div class="grid2"><label>Pergunta (aparece como botão)<input name="pergunta" required maxlength="160" value="${esc(f.pergunta)}"></label><label>Palavras-chave (separadas por vírgula)<input name="gatilhos" value="${esc(f.gatilhos)}"></label></div><label>Resposta<textarea name="resposta" rows="4" required maxlength="3000">${esc(f.resposta)}</textarea></label><div class="bar"><label>Ordem<input name="ordem" type="number" value="${f.ordem}" style="width:100px"></label><label class="ck"><input type="checkbox" name="ativo"${f.ativo?" checked":""}> Ativa</label><button class="btn s">${f.id?"Salvar":"Criar pergunta"}</button>${f.id?'<button type="button" class="btn r s" data-fqdel>Excluir</button><span class="salvo" hidden></span>':""}</div></form>`;
 
 /* ===== 7. contatos (leads) ===== */
 VIEWS.leads=async v=>{const [c,t,p]=await Promise.all([tudo(()=>SB.from("maptec_cadastros").select("nome,whatsapp,uf,cidade,tipo,dados")),tudo(()=>SB.from("maptec_tecnicos").select("nome,whatsapp,empresa,cidade,opt_in,contribuicoes")),tudo(()=>SB.from("maptec_pessoas").select("nome,whatsapp,email,uf,cidade,perfil"))]);

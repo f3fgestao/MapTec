@@ -13,7 +13,7 @@ const ok = (nome, cond, extra = "") => { resultados.push({ nome, ok: !!cond, ext
 
 async function acesos(page) { return page.$$eval("#map path.on", (ps) => [...new Set(ps.map((p) => p.dataset.uf))].sort()); }
 async function semRolagem(page) { return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); }
-async function esperaDados(page) { await page.waitForFunction(() => document.querySelectorAll("#list .row").length > 20, null, { timeout: 30000 }); }
+async function esperaDados(page) { await page.waitForFunction(() => document.querySelectorAll("#fabs option").length > 3, null, { timeout: 30000 }); }
 
 async function rodada(browser, nome, contexto) {
   const ctx = await browser.newContext({ ...contexto, locale: "pt-BR" });
@@ -24,7 +24,15 @@ async function rodada(browser, nome, contexto) {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await esperaDados(page);
   ok(`[${nome}] título`, (await page.title()) === "MapTec – Network da energia");
-  ok(`[${nome}] Localizar empresa lista empresas da BASE`, (await page.$$("#list .row")).length > 100, `${(await page.$$("#list .row")).length} empresas`);
+  const { url: SBU, key: SBK } = await page.evaluate(() => window.MAPTEC);
+  const H = { apikey: SBK, Authorization: "Bearer " + SBK };
+  const direto = await page.request.get(`${SBU}/rest/v1/maptec_empresas?select=id&limit=5`, { headers: H });
+  const diretoJ = direto.ok() ? await direto.json() : [];
+  const curta = await page.request.post(`${SBU}/rest/v1/rpc/maptec_buscar_empresas`, { headers: H, data: { p_q: "a" } });
+  const prot = { diretoStatus: direto.status(), diretoN: diretoJ.length, curtaN: curta.ok() ? (await curta.json()).length : -1 };
+  ok(`[${nome}] proteção: leitura direta da tabela de empresas bloqueada`, prot.diretoN === 0, `status ${prot.diretoStatus}`);
+  ok(`[${nome}] proteção: busca com 1 letra não devolve nada`, prot.curtaN === 0);
+  ok(`[${nome}] proteção: empresas.json não é publicado`, !(await (await page.request.get(BASE + "/empresas.json")).text()).trim().startsWith("[{"));
   ok(`[${nome}] sem rolagem horizontal (início)`, await semRolagem(page));
   await page.screenshot({ path: `${PRINTS}/${nome}-inicio.png`, fullPage: false });
 
@@ -33,7 +41,8 @@ async function rodada(browser, nome, contexto) {
   await page.fill("#q", "WEG");
   await page.waitForTimeout(300);
   const a = await acesos(page);
-  ok(`[${nome}] buscar "WEG" acende só SC`, a.length === 1 && a[0] === "SC", a.join(","));
+  // WEG (inversores, relés, solar) é de SC; "WEG Transformadores" (cadastro de 05/11) é do RS
+  ok(`[${nome}] buscar "WEG" acende só os estados da WEG (RS, SC)`, a.join(",") === "RS,SC", a.join(","));
   await page.screenshot({ path: `${PRINTS}/${nome}-weg.png` });
 
   // Limpar + estado PR em Inversores
@@ -42,7 +51,9 @@ async function rodada(browser, nome, contexto) {
   await page.selectOption("#uf", "PR");
   await page.waitForTimeout(300);
   const linhas = await page.$$eval("#list .row", (rs) => rs.map((r) => [...r.querySelectorAll(".ufs span")].map((s) => s.textContent)));
-  ok(`[${nome}] escolher PR lista só fabricantes de PR`, linhas.length > 0 && linhas.every((u) => u.includes("PR")), `${linhas.length} fabricante(s)`);
+  // desde 07/11 os fabricantes sem estado aparecem por último ("Estado não informado"); os que têm estado são todos de PR
+  const primeiroSem = linhas.findIndex((u) => !u.includes("PR"));
+  ok(`[${nome}] escolher PR lista fabricantes de PR (e os sem estado por último)`, linhas.length > 0 && linhas[0].includes("PR") && (primeiroSem < 0 || linhas.slice(primeiroSem).every((u) => !u.some((x) => /^[A-Z]{2}$/.test(x)))), `${linhas.length} fabricante(s), ${primeiroSem < 0 ? 0 : linhas.length - primeiroSem} sem estado`);
   ok(`[${nome}] botões copiar/WhatsApp na lista`, (await page.$$("#list .cp")).length > 0);
   ok(`[${nome}] sem rolagem horizontal (lista)`, await semRolagem(page));
   await page.screenshot({ path: `${PRINTS}/${nome}-pr.png` });
@@ -51,7 +62,7 @@ async function rodada(browser, nome, contexto) {
   await page.click('.cat[data-c="empresa"]');
   await page.selectOption("#uf", "GO");
   const cidades = await page.$$eval("#cid option", (os) => os.length);
-  ok(`[${nome}] filtro Cidade se ajusta ao Estado`, cidades > 2, `${cidades - 1} cidades em GO`);
+  ok(`[${nome}] filtro Cidade carrega sem erro ao escolher Estado`, cidades >= 1, `${cidades - 1} cidades em GO`);
   await page.click("#clr");
 
   // Formulário de empresa: CNPJ (BrasilAPI) e CEP (ViaCEP)

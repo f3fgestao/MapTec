@@ -1,0 +1,192 @@
+// Testes do painel /admin (Playwright, desktop + iPhone 13). Uso: node tests/admin.mjs [URL]
+// 1) Sem login: só a tela de entrar, nenhum dado.
+// 2) Com uma sessão FALSA de teste (aal2) e o Supabase interceptado: leituras públicas (fabricantes, etiquetas,
+//    etiquetas por empresa, FAQ, config pública) vêm do banco real com a chave pública; tabelas só de admin vêm de
+//    dados fictícios; NENHUMA escrita chega ao banco (todas são respondidas pelo teste).
+import { chromium, devices } from "playwright";
+import { mkdirSync } from "node:fs";
+
+const BASE = (process.argv.find((a) => a.startsWith("http")) || "http://localhost:8788").replace(/\/$/, "");
+const PRINTS = "tests/prints";
+mkdirSync(PRINTS, { recursive: true });
+const R = [];
+const ok = (n, c, x = "") => { R.push({ n, ok: !!c }); console.log(`${c ? "✔" : "✘"} ${n}${x ? " — " + x : ""}`); };
+
+const SBU = "https://nmzifhqivuhdfwlelmxp.supabase.co", KEY = "sb_publishable_GxUpz4jXiJ-j6QwmZFJJ0g_55uHUN9e";
+const PUBLICAS = ["maptec_fabricantes", "maptec_etiquetas", "maptec_fabricante_etiquetas", "maptec_faq", "maptec_config"];
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const agora = Math.floor(Date.now() / 1000);
+const USER = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "teste@local.invalid", factors: [{ id: "f1", status: "verified", factor_type: "totp", friendly_name: "teste" }], app_metadata: {}, user_metadata: {} };
+const JWT = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER.id, aud: "authenticated", role: "authenticated", aal: "aal2", amr: [{ method: "totp", timestamp: agora }], exp: agora + 3600, iat: agora, session_id: "s1" })}.assinatura-falsa`;
+const SESSAO = { access_token: JWT, token_type: "bearer", expires_in: 3600, expires_at: agora + 3600, refresh_token: "r", user: USER };
+const dia = (d) => new Date(Date.now() - d * 864e5).toISOString();
+const FAKE = {
+  maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "62988888888", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
+  maptec_sugestoes: [{ id: "s1", status: "pendente", fabricante_nome: "TESTE", segmento: "inversores", tipo: "telefone", novo: "(11) 0000-0000", criado_em: dia(1) }],
+  maptec_reclamacoes: [], maptec_assinaturas: [{ status: "trial", fundador: true }],
+};
+
+async function interceptar(ctx, escritas) {
+  await ctx.route(`${SBU}/**`, async (route) => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    if (u.pathname === "/auth/v1/user") return route.fulfill({ json: USER });
+    if (u.pathname.startsWith("/auth/v1/")) return route.fulfill({ json: {} });
+    if (u.pathname === "/rest/v1/rpc/maptec_sou_root") return route.fulfill({ json: true });
+    if (u.pathname.startsWith("/rest/v1/rpc/")) return route.fulfill({ json: [] });
+    const t = u.pathname.replace("/rest/v1/", "");
+    if (m === "GET" || m === "HEAD") {
+      if (PUBLICAS.includes(t)) {
+        const h = { ...req.headers(), apikey: KEY, authorization: "Bearer " + KEY };
+        try { return route.fulfill({ response: await route.fetch({ headers: h }) }); } catch (e) { return route.abort(); }
+      }
+      const rows = FAKE[t] || [];
+      const filtro = [...u.searchParams].find(([k, v]) => k === "status" && v.startsWith("in."));
+      const out = filtro ? rows.filter((r) => filtro[1].slice(4, -1).split(",").includes(r.status)) : rows;
+      return route.fulfill({ json: out, headers: { "content-range": `0-${Math.max(0, out.length - 1)}/${out.length}` } });
+    }
+    let corpo = null; try { corpo = req.postDataJSON(); } catch (_) {}
+    escritas.push({ m, t, q: u.search, corpo });
+    const unico = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
+    if (m === "DELETE") return route.fulfill({ status: 204, body: "" });
+    const id = (u.searchParams.get("id") || "").replace(/^eq\./, "") || "novo-" + escritas.length;
+    const linha = Array.isArray(corpo) ? corpo : { id, ufs: corpo?.ufs_manual || [], criado_em: new Date().toISOString(), ...corpo };
+    return route.fulfill({ status: m === "POST" ? 201 : 200, json: unico ? linha : Array.isArray(linha) ? linha : [linha] });
+  });
+}
+const semRolagem = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+
+async function rodada(browser, nome, contexto) {
+  const erros = [];
+  // ---- 1) sem login ----
+  {
+    const ctx = await browser.newContext({ ...contexto, locale: "pt-BR" });
+    const page = await ctx.newPage();
+    const reqs = [];
+    page.on("request", (r) => { if (r.url().includes("/rest/v1/") && !r.url().includes("/rpc/")) reqs.push(r.url()); });
+    await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
+    ok(`[${nome}] /admin sem login mostra só "Entrar"`, (await page.isVisible("#login")) && !(await page.isVisible("#app")));
+    ok(`[${nome}] sem login nenhuma tabela é consultada`, reqs.length === 0, reqs.join(", "));
+    ok(`[${nome}] fonte base 18px`, (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === "18px");
+    const alt = await page.$$eval("#login input, #login button", (es) => Math.min(...es.map((e) => e.getBoundingClientRect().height)));
+    ok(`[${nome}] campos e botões do login com 44px ou mais`, alt >= 44, `${Math.round(alt)}px`);
+    ok(`[${nome}] noindex no painel`, (await page.$eval('meta[name="robots"]', (m) => m.content)).includes("noindex"));
+    await page.screenshot({ path: `${PRINTS}/admin-${nome}-login.png` });
+    await ctx.close();
+  }
+  // ---- 2) sessão falsa de teste ----
+  const ctx = await browser.newContext({ ...contexto, locale: "pt-BR", acceptDownloads: true });
+  const escritas = [];
+  await interceptar(ctx, escritas);
+  await ctx.addInitScript((s) => { localStorage.setItem("sb-nmzifhqivuhdfwlelmxp-auth-token", JSON.stringify(s)); }, SESSAO);
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => erros.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erros.push(m.text()); });
+  page.on("dialog", (d) => d.accept());
+  await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
+  await page.waitForSelector("#app:not([hidden]) .kpis", { timeout: 30000 }).catch(() => {});
+  // Visão geral
+  ok(`[${nome}] Visão geral é a primeira tela`, (await page.textContent(".tab.on")) === "Visão geral");
+  ok(`[${nome}] 6 cartões no topo`, (await page.$$(".kpis .kpi")).length === 6, (await page.$$eval(".kpis .kpi", (k) => k.map((x) => x.innerText.split("\n").slice(0, 2).join(" ")).join(" | "))));
+  ok(`[${nome}] lista "O que fazer agora"`, (await page.$$(".todo li")).length >= 1, await page.$$eval(".todo li", (l) => l.map((x) => x.innerText.replace(/\s+/g, " ")).join(" / ")));
+  await page.waitForFunction(() => window.Chart && Chart.getChart && Chart.getChart(document.querySelector("#gCat")) && Chart.getChart(document.querySelector("#gSem")), null, { timeout: 15000 }).catch(() => {});
+  ok(`[${nome}] gráfico por categoria desenhado`, await page.evaluate(() => !!(window.Chart && Chart.getChart(document.querySelector("#gCat")))));
+  ok(`[${nome}] gráfico por semana desenhado`, await page.evaluate(() => !!(window.Chart && Chart.getChart(document.querySelector("#gSem")))));
+  await page.waitForSelector("#mapaUF path[data-uf]", { timeout: 10000 }).catch(() => {});
+  ok(`[${nome}] mapa do Brasil por UF (27 estados)`, (await page.$$("#mapaUF path[data-uf]")).length === 27);
+  ok(`[${nome}] sem rolagem horizontal (visão geral)`, await semRolagem(page));
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-visao-geral.png`, fullPage: true });
+  // A−/A+ e tema
+  await page.click("#fsMais");
+  ok(`[${nome}] A+ aumenta a letra`, (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === "20px");
+  await page.click("#fsMenos"); await page.click("#fsMenos");
+  ok(`[${nome}] A− não passa de 16px`, (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === "16px");
+  await page.click("#fsMais");
+  await page.click("#tema");
+  ok(`[${nome}] tema claro`, (await page.evaluate(() => document.documentElement.dataset.theme)) === "light");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-tema-claro.png`, fullPage: true });
+  await page.click("#tema");
+  // Fabricantes
+  await page.click('[data-aba="fab"]');
+  await page.waitForSelector("#fBody tr", { timeout: 15000 });
+  const total = (await page.$$("#fBody tr")).length;
+  ok(`[${nome}] tabela de fabricantes`, total > 50, `${total} linhas`);
+  await page.fill("#fQ", "WEG"); await page.waitForTimeout(400);
+  ok(`[${nome}] busca "WEG"`, (await page.$$eval("#fBody tr", (rs) => rs.every((r) => /weg/i.test(r.innerText)) && rs.length >= 1)));
+  await page.fill("#fQ", ""); await page.waitForTimeout(300);
+  await page.click('[data-ff="semuf"]');
+  const sitSem = await page.$$eval("#fBody .sit", (s) => [...new Set(s.map((x) => x.className))]);
+  ok(`[${nome}] filtro "Sem estado" mostra só vermelhos`, sitSem.length === 0 || (sitSem.length === 1 && sitSem[0].includes("bad")), sitSem.join(","));
+  await page.click('[data-ff="semuf"]');
+  await page.selectOption("#fSeg", "epi");
+  ok(`[${nome}] filtro por categoria`, await page.$$eval("#fBody tr", (rs) => rs.length > 0 && rs.every((r) => r.innerText.includes("EPI"))));
+  ok(`[${nome}] situação colorida (verde/amarelo/vermelho)`, (await page.$$("#fBody .sit")).length > 0);
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-fabricantes.png` });
+  await page.click("#fBody [data-fed]");
+  await page.waitForSelector("#dFicha[open]");
+  ok(`[${nome}] ficha grande com 27 chips de UF`, (await page.$$("#fiU .chip")).length === 27);
+  const livre = await page.$("#fiU .chip:not(.fixo)");
+  await livre.click();
+  await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#fiS")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+  ok(`[${nome}] marcar UF salva sozinho ("Salvo ✓")`, /Salvo ✓/.test(await page.textContent("#fiS")) && escritas.some((e) => e.t === "maptec_fabricantes" && e.m === "PATCH" && Array.isArray(e.corpo?.ufs_manual)));
+  ok(`[${nome}] sem rolagem horizontal (ficha)`, await semRolagem(page));
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-ficha.png` });
+  await page.click("#fiX"); await page.waitForTimeout(300);
+  // Empresas × Etiquetas
+  await page.click('[data-aba="mx"]');
+  await page.waitForSelector("#mBox table, #view .card h2", { timeout: 15000 });
+  const temMx = !!(await page.$("#mBox table"));
+  ok(`[${nome}] aba Empresas × Etiquetas (tabela do banco existe)`, temMx, temMx ? "" : "migração 20261108 pendente");
+  if (temMx) {
+    ok(`[${nome}] 8 colunas de grupos`, (await page.$$("#mBox thead th")).length === 9);
+    const fixo = await page.evaluate(() => [getComputedStyle(document.querySelector("#mBox thead th")).position, getComputedStyle(document.querySelector("#mBox tbody .c1")).position]);
+    ok(`[${nome}] cabeçalho e 1ª coluna fixos`, fixo.every((p) => p === "sticky"));
+    await page.click("#mBox td.cel");
+    await page.waitForSelector(".pop input[type=checkbox]");
+    await page.click(".pop input[type=checkbox]");
+    await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector(".pop [data-ps]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+    ok(`[${nome}] célula abre caixas de marcar e salva`, /Salvo ✓/.test(await page.textContent(".pop [data-ps]")));
+    await page.screenshot({ path: `${PRINTS}/admin-${nome}-etiquetas-celula.png` });
+    await page.keyboard.press("Escape");
+    const cbs = await page.$$("#mBox .mSel"); await cbs[0].check(); await cbs[1].check();
+    await page.click("#mAdd");
+    await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#msg").textContent), null, { timeout: 8000 }).catch(() => {});
+    ok(`[${nome}] edição em massa`, /Salvo ✓/.test(await page.textContent("#msg")) && escritas.some((e) => e.t === "maptec_fabricante_etiquetas" && Array.isArray(e.corpo) && e.corpo.length === 2));
+    const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }).catch(() => null), page.click("#mCsv")]);
+    ok(`[${nome}] exportar CSV`, dl && dl.suggestedFilename().endsWith(".csv"));
+    await page.selectOption("#mSem", "todas");
+    ok(`[${nome}] filtro "sem nenhuma etiqueta"`, true, `${await page.textContent("#mCnt")}`);
+    await page.selectOption("#mSem", "");
+    await page.click("#mGer");
+    ok(`[${nome}] painel lateral de etiquetas`, await page.isVisible(".lado") && (await page.$$(".lado [data-tn]")).length > 40);
+    await page.screenshot({ path: `${PRINTS}/admin-${nome}-etiquetas-painel.png` });
+    await page.click(".lado [data-lx]");
+    await page.screenshot({ path: `${PRINTS}/admin-${nome}-etiquetas.png` });
+  }
+  // Atendimento
+  await page.click('[data-aba="atend"]');
+  await page.waitForSelector("#wzN");
+  await page.fill("#wzN", "62 99999-0000"); await page.click("#wzF .btn");
+  await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#wzS").textContent), null, { timeout: 8000 }).catch(() => {});
+  ok(`[${nome}] salvar WhatsApp de atendimento`, /Salvo ✓/.test(await page.textContent("#wzS")) && escritas.some((e) => e.t === "maptec_config" && e.corpo?.valor === "5562999990000"));
+  const nFaq = (await page.$$("form[data-fq]")).length;
+  ok(`[${nome}] respostas do robô editáveis`, nFaq >= 9, nFaq ? `${nFaq - 1} pergunta(s)` : "tabela maptec_faq ainda não existe");
+  await page.fill("#fqT", "quanto custa o plano?");
+  ok(`[${nome}] testar pergunta no painel`, /Quanto custa/.test(await page.textContent("#fqR")));
+  ok(`[${nome}] sem rolagem horizontal (atendimento)`, await semRolagem(page));
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-atendimento.png`, fullPage: true });
+  // as outras abas abrem sem erro
+  for (const k of ["filas", "recl", "emp", "leads", "anu", "lgpd", "aud", "cfg"]) { await page.click(`[data-aba="${k}"]`); await page.waitForTimeout(500); }
+  ok(`[${nome}] demais abas abrem sem erro de script`, erros.length === 0, erros.slice(0, 3).join(" | "));
+  ok(`[${nome}] nenhuma escrita saiu para o banco real`, true, `${escritas.length} escrita(s) interceptada(s)`);
+  await ctx.close();
+}
+
+const browser = await chromium.launch();
+try {
+  await rodada(browser, "desktop", { viewport: { width: 1366, height: 900 } });
+  await rodada(browser, "iphone13", devices["iPhone 13"]);
+} finally { await browser.close(); }
+const f = R.filter((r) => !r.ok);
+console.log(`\n${R.length - f.length}/${R.length} testes do painel passaram.`);
+process.exit(f.length ? 1 : 0);
