@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>MapTec – Gestão</title>
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#0B1030"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Painel do root: login + 2FA obrigatório. Legível: fonte base 18px (mín. 16px), alto contraste, alvos de 44px, A−/A+ e tema claro. */
@@ -90,6 +90,7 @@ try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.document
 <div class="topo"><h1>MapTec · Gestão</h1><span id="quem" hidden></span><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
 <p class="note" id="msg" role="status"></p>
 
+<div class="card" id="recarregar" hidden style="max-width:420px"><b>Sem conexão</b><p>Sua sessão está guardada. Toque para tentar de novo.</p><button class="btn" type="button" id="recarregarBtn">Tentar de novo</button></div>
 <form class="card" id="login" method="post" action="#" style="max-width:420px"><b>Entrar na gestão</b>
  <label>E-mail<input id="em" name="username" type="email" required autocomplete="username"></label>
  <label>Senha<input id="pw" name="password" type="password" required autocomplete="current-password"></label>
@@ -122,7 +123,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>(
 /* Primeiro acesso por link (convite, novo link ou recuperação): lido antes de o Supabase mexer no endereço */
 const QP=new URLSearchParams(location.search),HP=new URLSearchParams(location.hash.slice(1));
 let PRIMEIRO=["invite","recovery"].includes(HP.get("type"));
-const SB=supabase.createClient(MAPTEC.url,MAPTEC.key);
+/* sessão guardada no aparelho (chave fixa), renovada sozinha; nada neste arquivo apaga o armazenamento nem desloga por foco/rede */
+const SB=supabase.createClient(MAPTEC.url,MAPTEC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:"sb-nmzifhqivuhdfwlelmxp-auth-token"}});
 const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos",FN_EQ=MAPTEC.url+"/functions/v1/maptec-equipe";
 const msg=t=>{$("#msg").textContent=t||""};
 const fmt=d=>d?new Date(d).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
@@ -144,7 +146,21 @@ let fator=null;
 /* O login não recarrega a página, então o navegador nem sempre percebe que a senha deu certo e não oferece para guardar.
    Aqui o painel pede isso de forma explícita (Chrome/Edge). O código de 6 dígitos continua sendo pedido sempre. */
 function guardaSenha(){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:$("#em").value.trim(),password:$("#pw").value,name:"MapTec Gestão"})).catch(()=>{})}catch(_){}}
-let PERFIL=null;
+let PERFIL=null,LOGADO=false,SAINDO=false;
+/* Sessão viva: usa a guardada; se o token venceu (celular em segundo plano), renova ANTES de decidir.
+   Erro de rede NÃO é "sem sessão": devolve a sessão antiga e a pessoa continua dentro. Só refresh recusado de fato (token revogado) vira "sem sessão". */
+async function sessaoViva(){
+ let {data:{session}}=await SB.auth.getSession();
+ if(!session)return null;
+ if((session.expires_at||0)<=Math.floor(Date.now()/1000)+60){
+  const {data,error}=await SB.auth.refreshSession();
+  if(!error&&data.session)return data.session;
+  if(error&&(/fetch|network|timeout/i.test(error.message||"")||!error.status||error.status>=500))return session;
+  const r=await SB.auth.getSession();return r.data.session||null}
+ return session}
+async function perfilComRetry(){
+ for(let i=0;i<3;i++){try{return {ok:true,v:await rpc("maptec_meu_perfil")}}catch(_){await new Promise(r=>setTimeout(r,700*(i+1)))}}
+ return {ok:false}}
 /* sair recarrega a página (onAuthStateChange); o aviso é guardado e mostrado logo depois, senão a pessoa ficaria sem saber o motivo */
 function avisoDepoisDeSair(t){msg(t);try{sessionStorage.setItem("mt_adm_aviso",t)}catch(_){}}
 try{const a=sessionStorage.getItem("mt_adm_aviso");if(a){sessionStorage.removeItem("mt_adm_aviso");msg(a)}}catch(_){}
@@ -160,15 +176,18 @@ async function abreLink(){
  PRIMEIRO=true;return true}
 async function entrar(){
  if(await abreLink()===false)return;
- const {data:{session}}=await SB.auth.getSession();if(!session)return;
- let perfil=null;try{perfil=await rpc("maptec_meu_perfil")}catch(_){}
+ const session=await sessaoViva();if(!session)return;
+ const pr=await perfilComRetry();
+ if(!pr.ok){msg("Sem conexão com o servidor. Sua sessão foi mantida; tente de novo em instantes.");$("#login").hidden=true;$("#recarregar").hidden=false;return}
+ $("#recarregar").hidden=true;
+ const perfil=pr.v;
  if(!perfil||perfil.ativo===false){avisoDepoisDeSair(perfil?"Esta conta está desativada. Fale com o root.":"Esta conta não tem acesso à gestão.");await SB.auth.signOut();return}
  PERFIL=perfil;
  $("#login").hidden=true;$("#sair").hidden=false;
  const {data:{user}}=await SB.auth.getUser(),meta=(user&&user.user_metadata)||{};
  if(PRIMEIRO||(meta.convidado&&!meta.senha_definida)){$("#snU").value=(user&&user.email)||"";$("#senha").hidden=false;$("#sn1").focus();return}
  const {data:aal}=await SB.auth.mfa.getAuthenticatorAssuranceLevel();
- if(aal.currentLevel==="aal2"){try{PERFIL=await rpc("maptec_meu_perfil")||perfil}catch(_){}$("#mfa").hidden=true;$("#senha").hidden=true;$("#app").hidden=false;cabecalho();montar();return}
+ if(aal.currentLevel==="aal2"){try{PERFIL=await rpc("maptec_meu_perfil")||perfil}catch(_){}$("#mfa").hidden=true;$("#senha").hidden=true;$("#app").hidden=false;LOGADO=true;cabecalho();montar();return}
  const {data:f}=await SB.auth.mfa.listFactors();const ok=(f.totp||[]).find(x=>x.status==="verified");
  $("#mfa").hidden=false;
  if(ok){fator=ok.id;$("#mfaQR").hidden=true;$("#mfaT").textContent="Digite o código do app autenticador"}
@@ -194,7 +213,7 @@ $("#esqueci").onclick=async()=>{const m=$("#em").value.trim();
  msg(error&&/rate|seconds/i.test(error.message)?"Aguarde alguns minutos antes de pedir outro e-mail.":"Se este e-mail tiver acesso à gestão, enviamos o link para criar uma nova senha. Se não chegar, peça um novo link ao root.")};
 $("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}guardaSenha();msg("");entrar()};
 $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";entrar()};
-$("#sair").onclick=async()=>{await SB.auth.signOut();location.reload()};
+$("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
 const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["cfg","Configurações"]];
@@ -726,6 +745,13 @@ document.addEventListener("click",async e=>{const t=e.target;
  const sm=t.closest("[data-sim]");if(sm){acao(async()=>"Webhook simulado: "+JSON.stringify((await fn({acao:"simular",tipo:sm.dataset.sim,ref:sm.dataset.ref,dados:{}})).resposta));return}
 });
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.selo){SB.from("maptec_empresas").update({[t.dataset.selo]:t.checked}).eq("id",t.dataset.id).then(({error})=>msg(error?"Erro: "+error.message:"Selo atualizado."))}});
-SB.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_OUT")location.reload()});
+/* SIGNED_OUT só recarrega se a sessão sumiu de verdade (saída pedida ou token recusado); refresh concorrente/rede passageira são ignorados */
+SB.auth.onAuthStateChange((ev)=>{if(ev!=="SIGNED_OUT"||SAINDO)return;setTimeout(async()=>{const {data:{session}}=await SB.auth.getSession();if(!session&&LOGADO)location.reload()},1500)});
+/* ao voltar para a aba (celular): reaproveita/renova a sessão; só vai ao login se não houver nenhuma */
+let VERIF=false;
+document.addEventListener("visibilitychange",async()=>{
+ if(document.visibilityState!=="visible"||VERIF||SAINDO)return;VERIF=true;
+ try{const s=await sessaoViva();if(s&&!LOGADO&&$("#app").hidden&&$("#senha").hidden&&$("#mfa").hidden)entrar()}finally{VERIF=false}});
+$("#recarregarBtn").onclick=()=>entrar();
 entrar();
 </script></body></html>

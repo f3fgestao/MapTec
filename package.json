@@ -8,6 +8,7 @@
     "test": "node tests/e2e.mjs",
     "test:convite": "node tests/convite.mjs",
     "test:papeis": "node tests/papeis_publico.mjs && node tests/primeiro-acesso.mjs",
+    "test:sessao": "node tests/sessao.mjs",
     "deploy:breve": "node scripts/build.mjs --breve && wrangler pages deploy dist --project-name maptec --branch main",
     "deploy": "node scripts/build.mjs && wrangler pages deploy dist --project-name maptec --branch main",
     "deploy:testes": "node scripts/build.mjs --testes && wrangler pages deploy dist --project-name maptec --branch testes",
