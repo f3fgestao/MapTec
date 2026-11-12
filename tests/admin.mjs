@@ -19,6 +19,11 @@ const agora = Math.floor(Date.now() / 1000);
 const USER = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "teste@local.invalid", factors: [{ id: "f1", status: "verified", factor_type: "totp", friendly_name: "teste" }], app_metadata: {}, user_metadata: {} };
 const JWT = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER.id, aud: "authenticated", role: "authenticated", aal: "aal2", amr: [{ method: "totp", timestamp: agora }], exp: agora + 3600, iat: agora, session_id: "s1" })}.assinatura-falsa`;
 const SESSAO = { access_token: JWT, token_type: "bearer", expires_in: 3600, expires_at: agora + 3600, refresh_token: "r", user: USER };
+const PERFIL_ROOT = { nome: "Fernando Cássio", cargo: "Proprietário e CEO", papel: "root", permissoes: [], ativo: true, aal2: true };
+const PERFIL_DIRETORA = { nome: "Raquel Yara", cargo: "Diretora Executiva", papel: "diretora", permissoes: ["geral", "filas", "reclamacoes", "financeiro", "convites", "contatos", "anuncios", "atendimento", "lgpd", "auditoria", "fabricantes", "etiquetas", "empresas_base"], ativo: true, aal2: true };
+const EQUIPE = [
+  { user_id: USER.id, email: "root@teste.invalid", nome: "Fernando Cássio", cargo: "Proprietário e CEO", papel: "root", permissoes: [], ativo: true, ultimo_acesso: new Date().toISOString(), mfa_ativo: true, convite_pendente: false },
+  { user_id: "11111111-1111-4111-8111-111111111111", email: "admin01@teste.invalid", nome: "Raquel Yara", cargo: "Diretora Executiva", papel: "diretora", permissoes: ["geral", "filas"], ativo: true, ultimo_acesso: null, mfa_ativo: false, convite_pendente: true }];
 const dia = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const FAKE = {
   maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "11988880002", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
@@ -29,12 +34,20 @@ const FAKE = {
     { id: "v3", nome: null, nome_contato: "Carla Contato", whatsapp: "5521977770003", origem: "TESTE B", status: "aceito", token: "aaaaaaaa-0000-4000-8000-000000000003", aceito_em: dia(1) }],
 };
 
-async function interceptar(ctx, escritas) {
+async function interceptar(ctx, escritas, perfil = PERFIL_ROOT) {
   await ctx.route(`${SBU}/**`, async (route) => {
     const req = route.request(), u = new URL(req.url()), m = req.method();
     if (u.pathname === "/auth/v1/user") return route.fulfill({ json: USER });
     if (u.pathname.startsWith("/auth/v1/")) return route.fulfill({ json: {} });
-    if (u.pathname === "/rest/v1/rpc/maptec_sou_root") return route.fulfill({ json: true });
+    if (u.pathname.startsWith("/functions/v1/maptec-equipe")) {
+      if (m === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" } });
+      let c = null; try { c = req.postDataJSON(); } catch (_) {}
+      escritas.push({ m: "FN", t: "maptec-equipe", corpo: c });
+      return route.fulfill({ json: { ok: true, user_id: "22222222-2222-4222-8222-222222222222", link: "https://www.maptec.app.br/admin?token_hash=abc123&type=invite", removidos: 1 }, headers: { "access-control-allow-origin": "*" } });
+    }
+    if (u.pathname === "/rest/v1/rpc/maptec_meu_perfil") return route.fulfill({ json: perfil });
+    if (u.pathname === "/rest/v1/rpc/maptec_equipe_listar") return route.fulfill({ json: EQUIPE });
+    if (u.pathname.startsWith("/rest/v1/rpc/") && m === "POST") { let c = null; try { c = req.postDataJSON(); } catch (_) {} escritas.push({ m: "RPC", t: u.pathname.split("/rpc/")[1], corpo: c }); return route.fulfill({ json: [] }); }
     if (u.pathname.startsWith("/rest/v1/rpc/")) return route.fulfill({ json: [] });
     const t = u.pathname.replace("/rest/v1/", "");
     if (m === "GET" || m === "HEAD") {
@@ -207,7 +220,7 @@ async function rodada(browser, nome, contexto) {
   await page.waitForSelector("#wzN");
   await page.fill("#wzN", "62 99999-0000"); await page.click("#wzF .btn");
   await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#wzS").textContent), null, { timeout: 8000 }).catch(() => {});
-  ok(`[${nome}] salvar WhatsApp de atendimento`, /Salvo ✓/.test(await page.textContent("#wzS")) && escritas.some((e) => e.t === "maptec_config" && e.corpo?.valor === "5562999990000"));
+  ok(`[${nome}] salvar WhatsApp de atendimento`, /Salvo ✓/.test(await page.textContent("#wzS")) && escritas.some((e) => e.m === "RPC" && e.t === "maptec_salvar_whatsapp_atendimento" && e.corpo?.p_numero === "5562999990000"));
   const nFaq = (await page.$$("form[data-fq]")).length;
   ok(`[${nome}] respostas do robô editáveis`, nFaq >= 9, nFaq ? `${nFaq - 1} pergunta(s)` : "tabela maptec_faq ainda não existe");
   await page.fill("#fqT", "quanto custa o plano?");
@@ -216,9 +229,54 @@ async function rodada(browser, nome, contexto) {
   await page.screenshot({ path: `${PRINTS}/admin-${nome}-atendimento.png`, fullPage: true });
   // as outras abas abrem sem erro
   for (const k of ["filas", "recl", "emp", "leads", "anu", "lgpd", "aud", "cfg"]) { await page.click(`[data-aba="${k}"]`); await page.waitForTimeout(500); }
+  // Perfil root: topo com nome, 15 abas incluindo Equipe e Configurações
+  ok(`[${nome}] topo mostra "Fernando Cássio · Root"`, (await page.textContent("#quem")).trim() === "Fernando Cássio · Root");
+  const abasRoot = await page.$$eval("#tabs .tab", (t) => t.map((x) => x.textContent));
+  ok(`[${nome}] root vê as 15 abas (com Equipe e Configurações)`, abasRoot.length === 15 && abasRoot.includes("Equipe") && abasRoot.includes("Configurações"), abasRoot.join(" | "));
+  await page.click('[data-aba="equipe"]');
+  await page.waitForSelector("#eqB tr", { timeout: 15000 });
+  ok(`[${nome}] Equipe: lista nome, cargo, papel, acesso e MFA`, (await page.$$("#eqB tr")).length === 2 && /Raquel Yara/.test(await page.textContent("#eqB")) && /Convite pendente/.test(await page.textContent("#eqB")) && /Diretora Executiva/.test(await page.textContent("#eqB")));
+  ok(`[${nome}] Equipe: na própria linha não há "Zerar MFA"`, (await page.$$("#eqB [data-eqmfa]")).length === 1);
+  await page.fill("#nvE", "admin01@teste.invalid"); await page.fill("#nvN", "Raquel Yara"); await page.fill("#nvC", "Diretora Executiva");
+  await page.uncheck('#eqN [data-area="auditoria"]');
+  await page.click("#eqN .btn");
+  await page.waitForSelector("#eqM:not([hidden]) [data-eqcp]", { timeout: 8000 }).catch(() => {});
+  const conv = escritas.find((e) => e.m === "FN" && e.corpo?.acao === "convidar");
+  ok(`[${nome}] Equipe: convidar manda e-mail, nome, cargo e áreas (sem configuracoes/equipe)`, conv && conv.corpo.email === "admin01@teste.invalid" && conv.corpo.cargo === "Diretora Executiva" && conv.corpo.permissoes.length === 12 && !conv.corpo.permissoes.includes("auditoria") && !conv.corpo.permissoes.some((a) => ["configuracoes", "equipe"].includes(a)) && conv.corpo.enviar_email === false, JSON.stringify(conv?.corpo));
+  ok(`[${nome}] Equipe: mostra o link de primeiro acesso para copiar`, /token_hash=abc123/.test(await page.textContent("#eqM")));
+  await page.click('[data-eqmfa]');
+  await page.waitForFunction(() => /MFA zerado/.test(document.querySelector("#msg").textContent), null, { timeout: 8000 }).catch(() => {});
+  ok(`[${nome}] Equipe: Zerar MFA chama a função e avisa`, escritas.some((e) => e.m === "FN" && e.corpo?.acao === "zerar_mfa" && e.corpo.user_id === "11111111-1111-4111-8111-111111111111") && /MFA zerado/.test(await page.textContent("#msg")));
+  await page.click('[data-eqed="11111111-1111-4111-8111-111111111111"]');
+  await page.waitForSelector("#dEq[open]");
+  await page.uncheck('#eqC [data-area="filas"]'); await page.click("#eqF .bar .btn");
+  await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#eqS").textContent), null, { timeout: 8000 }).catch(() => {});
+  const salvo = escritas.find((e) => e.m === "RPC" && e.t === "maptec_equipe_salvar");
+  ok(`[${nome}] Equipe: editar salva nome, cargo, áreas e situação`, salvo && salvo.corpo.p_nome === "Raquel Yara" && !salvo.corpo.p_permissoes.includes("filas") && salvo.corpo.p_permissoes.includes("geral") && salvo.corpo.p_ativo === true, JSON.stringify(salvo?.corpo));
+  ok(`[${nome}] sem rolagem horizontal (equipe)`, await semRolagem(page));
+  await page.screenshot({ path: `${PRINTS}/admin-${nome}-equipe.png`, fullPage: true });
   ok(`[${nome}] demais abas abrem sem erro de script`, erros.length === 0, erros.slice(0, 3).join(" | "));
   ok(`[${nome}] nenhuma escrita saiu para o banco real`, true, `${escritas.length} escrita(s) interceptada(s)`);
   await ctx.close();
+  // ---- 3) perfil Diretora Executiva: só as abas permitidas ----
+  {
+    const c2 = await browser.newContext({ ...contexto, locale: "pt-BR" });
+    const esc2 = [];
+    await interceptar(c2, esc2, PERFIL_DIRETORA);
+    await c2.addInitScript((x) => { localStorage.setItem("sb-nmzifhqivuhdfwlelmxp-auth-token", JSON.stringify(x)); }, SESSAO);
+    const p2 = await c2.newPage();
+    await p2.goto(BASE + "/admin", { waitUntil: "networkidle" });
+    await p2.waitForSelector("#app:not([hidden]) .tab", { timeout: 30000 }).catch(() => {});
+    ok(`[${nome}] diretora: topo mostra "Raquel Yara · Diretora Executiva"`, (await p2.textContent("#quem")).trim() === "Raquel Yara · Diretora Executiva");
+    const abas2 = await p2.$$eval("#tabs .tab", (t) => t.map((x) => x.textContent));
+    ok(`[${nome}] diretora: vê 13 abas, sem Equipe e sem Configurações`, abas2.length === 13 && !abas2.includes("Equipe") && !abas2.includes("Configurações") && abas2.includes("Auditoria") && abas2.includes("Financeiro"), abas2.join(" | "));
+    await p2.evaluate(() => ir("equipe"));
+    ok(`[${nome}] diretora: abrir Equipe à força é recusado`, /não tem acesso/.test(await p2.textContent("#msg")) && !(await p2.$("#eqB")));
+    await p2.evaluate(() => ir("cfg"));
+    ok(`[${nome}] diretora: abrir Configurações à força é recusado`, /não tem acesso/.test(await p2.textContent("#msg")));
+    await p2.screenshot({ path: `${PRINTS}/admin-${nome}-diretora.png` });
+    await c2.close();
+  }
 }
 
 const browser = await chromium.launch();

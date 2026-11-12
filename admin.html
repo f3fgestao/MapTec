@@ -32,6 +32,8 @@ button.kpi{cursor:pointer;font-weight:600;color:var(--mut)}button.kpi:hover{bord
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 a{color:var(--acc)}
 [hidden]{display:none!important}
+#quem{font-weight:700;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.forca{display:grid;gap:4px}.forca b{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.forca b i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
 .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap}
 #msg{position:sticky;top:0;z-index:30}#msg:not(:empty){background:var(--panel2);border:2px solid var(--gold);border-radius:10px;padding:8px 12px;color:var(--fg)}
@@ -85,19 +87,30 @@ dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
 <script>/* aplica tamanho de fonte e tema antes de desenhar (preferência só deste aparelho) */
 try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.documentElement.style.setProperty("--fs",f+"px");if(localStorage.getItem("mt_adm_tema")==="light")document.documentElement.dataset.theme="light"}catch(_){}</script>
 </head><body><div class="wrap">
-<div class="topo"><h1>MapTec · Gestão</h1><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
+<div class="topo"><h1>MapTec · Gestão</h1><span id="quem" hidden></span><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
 <p class="note" id="msg" role="status"></p>
 
-<form class="card" id="login" method="post" action="#" style="max-width:420px"><b>Entrar (somente root)</b>
+<form class="card" id="login" method="post" action="#" style="max-width:420px"><b>Entrar na gestão</b>
  <label>E-mail<input id="em" name="username" type="email" required autocomplete="username"></label>
  <label>Senha<input id="pw" name="password" type="password" required autocomplete="current-password"></label>
- <button class="btn">Entrar</button></form>
+ <button class="btn">Entrar</button> <button class="btn g s" type="button" id="esqueci">Esqueci minha senha</button></form>
+
+<form class="card" id="senha" hidden method="post" action="#" style="max-width:420px">
+ <b>Defina sua senha</b>
+ <p class="note">Escolha uma senha só sua, com pelo menos 10 caracteres. Em seguida você vai ativar o segundo fator (app autenticador), que é obrigatório.</p>
+ <input type="email" id="snU" name="username" autocomplete="username" hidden>
+ <label>Nova senha<input id="sn1" name="new-password" type="password" required minlength="10" autocomplete="new-password"></label>
+ <div class="forca" aria-live="polite"><b><i id="sForca"></i></b><span class="note" id="sForcaT">Digite a senha</span></div>
+ <label>Repita a senha<input id="sn2" name="confirm-password" type="password" required minlength="10" autocomplete="new-password"></label>
+ <button class="btn">Salvar senha e continuar</button></form>
 
 <form class="card" id="mfa" hidden style="max-width:420px">
  <b id="mfaT">Verificação em 2 etapas</b>
  <div id="mfaQR" hidden style="display:grid;gap:6px"><p class="note">Primeiro acesso: no app autenticador (Google Authenticator, Microsoft Authenticator, Authy…), adicione uma conta lendo este QR Code.</p><img id="mfaImg" alt="QR Code do autenticador" style="background:#fff;padding:8px;border-radius:8px;width:200px"><p class="note">Ou digite a chave: <code id="mfaSec"></code></p></div>
  <label>Código de 6 dígitos do app<input id="mfaCod" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
  <button class="btn">Confirmar</button></form>
+
+<dialog id="dEq" class="ficha"><form id="eqF" autocomplete="off"><div class="cab"><h2 id="eqT">Editar pessoa</h2><button type="button" class="btn g s" id="eqX">Fechar</button></div><div id="eqC" style="display:grid;gap:12px"></div><div class="bar"><button class="btn">Salvar</button><span class="salvo" id="eqS" hidden></span></div></form></dialog>
 
 <div id="app" hidden style="display:grid;gap:12px">
  <nav class="tabs" id="tabs"></nav>
@@ -106,8 +119,11 @@ try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.document
 </div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Primeiro acesso por link (convite, novo link ou recuperação): lido antes de o Supabase mexer no endereço */
+const QP=new URLSearchParams(location.search),HP=new URLSearchParams(location.hash.slice(1));
+let PRIMEIRO=["invite","recovery"].includes(HP.get("type"));
 const SB=supabase.createClient(MAPTEC.url,MAPTEC.key);
-const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos";
+const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos",FN_EQ=MAPTEC.url+"/functions/v1/maptec-equipe";
 const msg=t=>{$("#msg").textContent=t||""};
 const fmt=d=>d?new Date(d).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
 const dia=d=>d?new Date(d.length===10?d+"T12:00:00":d).toLocaleDateString("pt-BR"):"";
@@ -118,7 +134,7 @@ const TIPO={empresa:"Empresa",mao_de_obra:"Mão de obra",plano:"Licenciado/Membr
 const okTag=(s,ok=["aprovada","paga","ativa","trial","publicada","resolvida","enviado"],no=["recusada","vencida","cancelada","estornada","inadimplente","expirada","nao_resolvida","erro"])=>`<span class="tag ${ok.includes(s)?"ok":no.includes(s)?"no":""}">${esc(s)}</span>`;
 function csv(nome,linhas){const b=new Blob(["﻿"+linhas.map(x=>x.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click()}
 async function rpc(f,p){const {data,error}=await SB.rpc(f,p);if(error)throw error;return data}
-async function fn(corpo){const {data:{session}}=await SB.auth.getSession();const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:MAPTEC.key,Authorization:"Bearer "+session.access_token},body:JSON.stringify(corpo)});const j=await r.json();if(!r.ok)throw new Error(j.erro||"erro");return j}
+async function fn(corpo,url=FN){const {data:{session}}=await SB.auth.getSession();const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",apikey:MAPTEC.key,Authorization:"Bearer "+session.access_token},body:JSON.stringify(corpo)});const j=await r.json();if(!r.ok)throw new Error(j.erro||j.message||"erro");return j}
 async function tudo(q){let out=[];for(let i=0;i<50;i++){const {data,error}=await q().range(i*1000,i*1000+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}return out}
 const acao=async(f,ok="Feito.")=>{try{const x=await f();msg(typeof x==="string"?x:ok);render()}catch(e){msg("Erro: "+(e.message||e))}};
 async function linkPrivado(path){const {data,error}=await SB.storage.from("maptec-privado").createSignedUrl(path,300);if(error){msg("Erro: "+error.message);return}window.open(data.signedUrl,"_blank","noopener")}
@@ -128,12 +144,31 @@ let fator=null;
 /* O login não recarrega a página, então o navegador nem sempre percebe que a senha deu certo e não oferece para guardar.
    Aqui o painel pede isso de forma explícita (Chrome/Edge). O código de 6 dígitos continua sendo pedido sempre. */
 function guardaSenha(){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:$("#em").value.trim(),password:$("#pw").value,name:"MapTec Gestão"})).catch(()=>{})}catch(_){}}
+let PERFIL=null;
+/* sair recarrega a página (onAuthStateChange); o aviso é guardado e mostrado logo depois, senão a pessoa ficaria sem saber o motivo */
+function avisoDepoisDeSair(t){msg(t);try{sessionStorage.setItem("mt_adm_aviso",t)}catch(_){}}
+try{const a=sessionStorage.getItem("mt_adm_aviso");if(a){sessionStorage.removeItem("mt_adm_aviso");msg(a)}}catch(_){}
+/* Link do e-mail/convite: ?token_hash=...&type=invite|recovery|magiclink. A troca do código é feita aqui (não por GET), então leitores de e-mail não "gastam" o link. */
+let LINK_USADO=false;
+async function abreLink(){
+ const th=QP.get("token_hash"),tp=QP.get("type");
+ if(LINK_USADO||!th||!["invite","recovery","magiclink"].includes(tp))return null;
+ LINK_USADO=true;   /* o link vale uma vez só: entrar() roda de novo depois da senha e do MFA e não pode reaproveitá-lo */
+ history.replaceState(null,"",location.pathname);
+ const {error}=await SB.auth.verifyOtp({token_hash:th,type:tp});
+ if(error){msg("Link inválido ou já usado. Peça um novo link a quem convidou você, ou use \"Esqueci minha senha\".");return false}
+ PRIMEIRO=true;return true}
 async function entrar(){
+ if(await abreLink()===false)return;
  const {data:{session}}=await SB.auth.getSession();if(!session)return;
- if(!(await rpc("maptec_sou_root"))){msg("Esta conta não é root.");await SB.auth.signOut();return}
+ let perfil=null;try{perfil=await rpc("maptec_meu_perfil")}catch(_){}
+ if(!perfil||perfil.ativo===false){avisoDepoisDeSair(perfil?"Esta conta está desativada. Fale com o root.":"Esta conta não tem acesso à gestão.");await SB.auth.signOut();return}
+ PERFIL=perfil;
  $("#login").hidden=true;$("#sair").hidden=false;
+ const {data:{user}}=await SB.auth.getUser(),meta=(user&&user.user_metadata)||{};
+ if(PRIMEIRO||(meta.convidado&&!meta.senha_definida)){$("#snU").value=(user&&user.email)||"";$("#senha").hidden=false;$("#sn1").focus();return}
  const {data:aal}=await SB.auth.mfa.getAuthenticatorAssuranceLevel();
- if(aal.currentLevel==="aal2"){$("#mfa").hidden=true;$("#app").hidden=false;montar();return}
+ if(aal.currentLevel==="aal2"){try{PERFIL=await rpc("maptec_meu_perfil")||perfil}catch(_){}$("#mfa").hidden=true;$("#senha").hidden=true;$("#app").hidden=false;cabecalho();montar();return}
  const {data:f}=await SB.auth.mfa.listFactors();const ok=(f.totp||[]).find(x=>x.status==="verified");
  $("#mfa").hidden=false;
  if(ok){fator=ok.id;$("#mfaQR").hidden=true;$("#mfaT").textContent="Digite o código do app autenticador"}
@@ -141,18 +176,38 @@ async function entrar(){
   const {data:e,error}=await SB.auth.mfa.enroll({factorType:"totp",friendlyName:"MapTec "+new Date().toISOString().slice(0,10)});if(error){msg(error.message);return}
   fator=e.id;$("#mfaImg").src=e.totp.qr_code;$("#mfaSec").textContent=e.totp.secret;$("#mfaQR").hidden=false;$("#mfaT").textContent="Ative a verificação em 2 etapas (obrigatória)"}
  $("#mfaCod").focus()}
+/* topo: "Fernando Cássio · Root" / "Raquel Yara · Diretora Executiva" (só aparece dentro do painel) */
+function cabecalho(){const q=$("#quem");if(!PERFIL){q.hidden=true;return}q.hidden=false;q.textContent=`${PERFIL.nome||"Sem nome"} · ${PERFIL.papel==="root"?"Root":(PERFIL.cargo||"Diretoria")}`}
+/* senha nova: mínimo 10 caracteres, com indicador de força */
+function forcaSenha(x){if(x.length<10)return x?0:-1;let n=1;if(x.length>=14)n++;if(/[a-z]/.test(x)&&/[A-Z]/.test(x))n++;if(/\d/.test(x))n++;if(/[^A-Za-z0-9]/.test(x))n++;return Math.min(4,n)}
+$("#sn1").oninput=e=>{const n=forcaSenha(e.target.value),i=$("#sForca"),t=["Curta demais (mínimo 10)","Fraca","Média","Boa","Forte"];i.style.width=n<0?"0":[15,35,55,80,100][n]+"%";i.style.background=n<=1?"var(--bad)":n===2?"#ca8a04":"var(--ok)";$("#sForcaT").textContent=n<0?"Digite a senha":t[n]};
+$("#senha").onsubmit=async e=>{e.preventDefault();const a=$("#sn1").value,b=$("#sn2").value;
+ if(a.length<10)return msg("A senha precisa de pelo menos 10 caracteres.");
+ if(a!==b)return msg("As duas senhas não são iguais.");
+ if(a.toLowerCase()===($("#snU").value||"").toLowerCase()||/^(.)\1+$/.test(a))return msg("Escolha uma senha menos óbvia.");
+ const {error}=await SB.auth.updateUser({password:a,data:{senha_definida:true}});
+ if(error)return msg("Não salvou a senha: "+error.message);
+ PRIMEIRO=false;$("#sn1").value=$("#sn2").value="";msg("Senha salva ✓ Agora ative o segundo fator.");$("#senha").hidden=true;entrar()};
+$("#esqueci").onclick=async()=>{const m=$("#em").value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(m)){msg("Digite o seu e-mail no campo acima e toque em \"Esqueci minha senha\".");$("#em").focus();return}
+ const {error}=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+"/admin"});
+ msg(error&&/rate|seconds/i.test(error.message)?"Aguarde alguns minutos antes de pedir outro e-mail.":"Se este e-mail tiver acesso à gestão, enviamos o link para criar uma nova senha. Se não chegar, peça um novo link ao root.")};
 $("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}guardaSenha();msg("");entrar()};
 $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";entrar()};
 $("#sair").onclick=async()=>{await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["cfg","Configurações"]];
+/* cada aba pertence a uma área; o banco confere de novo em toda leitura e escrita (maptec_pode) */
+const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes"};
+const podeAba=k=>!!PERFIL&&(PERFIL.papel==="root"||(!["equipe","cfg"].includes(k)&&(PERFIL.permissoes||[]).includes(AREA[k])));
+const abasOk=()=>ABAS.filter(x=>podeAba(x[0]));
 let aba="geral",GRAFS=[];
-function montar(){$("#tabs").innerHTML=ABAS.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
-function ir(k){aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
+function montar(){const L=abasOk();if(!L.some(x=>x[0]===aba))aba=L[0]?L[0][0]:"";$("#tabs").innerHTML=L.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
+function ir(k){if(!podeAba(k)){msg("Você não tem acesso a esta área.");return}aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(b)ir(b.dataset.aba)});
 /* cada carregamento ganha seu próprio contêiner: se a pessoa trocar de aba no meio, a aba antiga não sobrescreve a nova */
-async function render(){GRAFS.forEach(g=>g.destroy());GRAFS=[];fechaPop();const v=document.createElement("div");v.style.cssText="display:grid;gap:12px;min-width:0";$("#view").replaceChildren(v);v.innerHTML='<p class="note">Carregando…</p>';try{await VIEWS[aba](v)}catch(e){if(v.isConnected)v.innerHTML=`<p class="note">Erro: ${esc(e.message||e)}</p>`}}
+async function render(){GRAFS.forEach(g=>g.destroy());GRAFS=[];fechaPop();const v=document.createElement("div");v.style.cssText="display:grid;gap:12px;min-width:0";$("#view").replaceChildren(v);if(!aba||!podeAba(aba)){v.innerHTML='<p class="note">Você ainda não tem áreas liberadas. Fale com o root.</p>';return}v.innerHTML='<p class="note">Carregando…</p>';try{await VIEWS[aba](v)}catch(e){if(v.isConnected)v.innerHTML=`<p class="note">Erro: ${esc(e.message||e)}</p>`}}
 /* atalhos dos cartões e da lista "O que fazer agora" (ex.: data-ir="fab:semuf") */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ir]");if(!b)return;const [k,f]=b.dataset.ir.split(":");if(k==="fab"){FF={q:"",seg:"",f:f||""}}if(k==="mx"){MF={q:"",seg:"",sem:f||"",inat:false}}ir(k)});
 
@@ -446,7 +501,7 @@ VIEWS.atend=async v=>{const [c,q]=await Promise.all([SB.from("maptec_config").se
   <div class="bar"><label style="flex:1 1 260px">Testar uma pergunta<input id="fqT" placeholder="Ex.: quanto custa o plano?"></label></div><div class="it" id="fqR" hidden></div></div>
  ${F===null?`<p class="note">A tabela maptec_faq ainda não existe no banco (migração de 08/11 pendente).</p>`:F.map(f=>faqForm(f)).join("")+faqForm({id:"",ordem:(F.at(-1)?.ordem||0)+1,pergunta:"",gatilhos:"",resposta:"",ativo:true})}`;
  $("#wzF").onsubmit=async e=>{e.preventDefault();let d=$("#wzN").value.replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;const s=$("#wzS");if(d&&!/^55\d{10,11}$/.test(d)){s.hidden=false;s.className="salvo erro";s.textContent="Número inválido";return}
-  const {error}=await SB.from("maptec_config").upsert({chave:"whatsapp_atendimento",valor:d,publico:true},{onConflict:"chave"});s.hidden=false;s.className="salvo"+(error?" erro":"");s.textContent=error?"Não salvou: "+error.message:"Salvo ✓";
+  const {error}=await SB.rpc("maptec_salvar_whatsapp_atendimento",{p_numero:d});s.hidden=false;s.className="salvo"+(error?" erro":"");s.textContent=error?"Não salvou: "+error.message:"Salvo ✓";
   if(!error)$("#wzL").innerHTML=d?`Teste: <a href="https://wa.me/${d}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">abrir conversa</a>`:"Sem número: o botão não aparece."};
  $("#fqT").oninput=e=>{const r=$("#fqR"),x=e.target.value.trim();r.hidden=!x;if(!x||!F)return;const f=faqAchar(F.filter(z=>z.ativo),x);r.innerHTML=f?`<b>${esc(f.pergunta)}</b><span>${esc(f.resposta)}</span>`:'<span class="note">Sem resposta: o robô oferece o WhatsApp e o e-mail contato@maptec.app.br.</span>'};
  v.querySelectorAll("form[data-fq]").forEach(fm=>{fm.onsubmit=async e=>{e.preventDefault();const id=fm.dataset.fq,row={ordem:+fm.ordem.value||0,pergunta:fm.pergunta.value.trim(),gatilhos:fm.gatilhos.value.trim(),resposta:fm.resposta.value.trim(),ativo:fm.ativo.checked,atualizado_em:new Date().toISOString()};
@@ -598,7 +653,47 @@ VIEWS.lgpd=async v=>{const [c,p]=await Promise.all([SB.from("maptec_cadastros").
 
 /* ===== 11. auditoria ===== */
 VIEWS.aud=async v=>{const {data,error}=await SB.from("maptec_auditoria").select("*").order("em",{ascending:false}).limit(500);if(error)throw error;
- v.innerHTML=`<div class="tbl"><table><thead><tr><th>Quando</th><th>Ação</th><th>Tabela</th><th>Registro</th><th>Detalhes</th></tr></thead><tbody>${data.map(a=>`<tr><td>${fmt(a.em)}</td><td>${esc(a.acao)}</td><td>${esc(a.tabela||"")}</td><td class="note">${esc(a.registro||"")}</td><td><details><summary class="note">ver</summary><pre>${esc(JSON.stringify(a.detalhes,null,1))}</pre></details></td></tr>`).join("")}</tbody></table></div>`};
+ v.innerHTML=`<div class="tbl"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Tabela</th><th>Registro</th><th>Detalhes</th></tr></thead><tbody>${data.map(a=>`<tr><td>${fmt(a.em)}</td><td>${esc(a.quem_nome||"")}</td><td>${esc(a.acao)}</td><td>${esc(a.tabela||"")}</td><td class="note">${esc(a.registro||"")}</td><td><details><summary class="note">ver</summary><pre>${esc(JSON.stringify(a.detalhes,null,1))}</pre></details></td></tr>`).join("")}</tbody></table></div>`};
+
+/* ===== Equipe (só root): quem entra no painel e o que cada pessoa vê ===== */
+const AREAS_UI=[["geral","Visão geral"],["fabricantes","Fabricantes"],["etiquetas","Empresas × Etiquetas"],["filas","Filas"],["convites","Convites"],["reclamacoes","Reclamações"],["empresas_base","Empresas e BASE"],["atendimento","Atendimento"],["contatos","Contatos"],["anuncios","Anúncios"],["financeiro","Financeiro"],["lgpd","Termos e LGPD"],["auditoria","Auditoria (só leitura)"]];
+const checksAreas=sel=>AREAS_UI.map(([k,n])=>`<label class="ck"><input type="checkbox" data-area="${k}"${sel.includes(k)?" checked":""}>${n}</label>`).join("");
+const areasMarcadas=r=>[...r.querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area);
+let EQ_MSG="";
+const linkBox=(l,t)=>`<b>${t}</b> Envie este link só para a pessoa (vale uma vez e expira):<br><code style="word-break:break-all">${esc(l)}</code><br><button class="btn s" type="button" data-eqcp="${esc(l)}">Copiar link</button>`;
+VIEWS.equipe=async v=>{
+ const L=await rpc("maptec_equipe_listar"),{data:{user}}=await SB.auth.getUser(),eu=user&&user.id;
+ v.innerHTML=`<div class="card"><h2>Equipe</h2><p class="note">Root faz tudo. As demais pessoas só veem as áreas marcadas. Configurações e Equipe são sempre só do root.</p>
+ <div class="it" id="eqM" ${EQ_MSG?"":"hidden"}>${EQ_MSG}</div>
+ <div class="tbl"><table class="resp"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Último acesso</th><th>MFA</th><th>Situação</th><th></th></tr></thead><tbody id="eqB">${L.map(p=>`<tr><td data-l="Nome"><b>${esc(p.nome||"(sem nome)")}</b>${p.cargo?`<br><span class="note">${esc(p.cargo)}</span>`:""}</td><td data-l="E-mail">${esc(p.email)}</td><td data-l="Papel">${p.papel==="root"?"Root":"Diretora"}</td><td data-l="Último acesso">${p.ultimo_acesso?fmt(p.ultimo_acesso):'<span class="sit warn">Convite pendente</span>'}</td><td data-l="MFA">${p.mfa_ativo?"ativo":"não"}</td><td data-l="Situação"><span class="sit ${p.ativo?"ok":"off"}">${p.ativo?"Ativo":"Desativado"}</span></td><td><button class="btn g s" data-eqed="${esc(p.user_id)}">Editar</button> ${p.user_id!==eu?`<button class="btn g s" data-eqln="${esc(p.user_id)}">Novo link</button> <button class="btn r s" data-eqmfa="${esc(p.user_id)}">Zerar MFA</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>
+ <form class="card" id="eqN"><h2>Convidar admin</h2><p class="note">A pessoa recebe um link, define a própria senha (nunca criamos senha por ela) e ativa o app autenticador antes de entrar.</p>
+  <div class="grid2"><label>E-mail de login<input id="nvE" type="email" required maxlength="120"></label><label>Nome (só no cadastro interno e na Auditoria)<input id="nvN" required minlength="2" maxlength="80"></label></div>
+  <label>Cargo<input id="nvC" maxlength="80" placeholder="Ex.: Diretora Executiva"></label>
+  <fieldset class="checks" style="border:0;padding:0;margin:0;display:grid;gap:2px"><legend class="note">O que ela pode ver e fazer</legend>${checksAreas(AREAS_UI.map(a=>a[0]))}</fieldset>
+  <label class="ck"><input type="checkbox" id="nvM">Também enviar o convite por e-mail (precisa de SMTP próprio configurado no Supabase)</label>
+  <div class="bar"><button class="btn">Convidar</button></div></form>`;
+ EQ_MSG="";
+ $("#eqN").onsubmit=async e=>{e.preventDefault();const b=$("#eqN .btn");b.disabled=true;
+  try{const r=await fn({acao:"convidar",email:$("#nvE").value,nome:$("#nvN").value,cargo:$("#nvC").value,permissoes:areasMarcadas($("#eqN")),enviar_email:$("#nvM").checked},FN_EQ);
+   EQ_MSG=r.link?linkBox(r.link,"Convite criado."):"<b>Convite enviado por e-mail.</b>";msg("Convite criado ✓");render()}
+  catch(x){msg("Erro: "+x.message);b.disabled=false}};
+ $("#eqB").onclick=async e=>{
+  const ed=e.target.closest("[data-eqed]"),ln=e.target.closest("[data-eqln]"),mf=e.target.closest("[data-eqmfa]");
+  if(ed){const p=L.find(x=>x.user_id===ed.dataset.eqed),self=p.user_id===eu;
+   $("#eqT").textContent="Editar "+(p.nome||"pessoa");
+   $("#eqC").innerHTML=`<label>Nome<input id="edN" required minlength="2" maxlength="80" value="${esc(p.nome||"")}"></label><label>Cargo<input id="edC" maxlength="80" value="${esc(p.cargo||"")}"></label>`
+    +(self?`<p class="note">Na sua própria conta só nome e cargo mudam.</p>`:p.papel==="root"?`<p class="note">Root tem todas as áreas.</p><label class="ck"><input type="checkbox" id="edA"${p.ativo?" checked":""}>Ativo</label>`:`<fieldset class="checks" style="border:0;padding:0;margin:0;display:grid;gap:2px"><legend class="note">Áreas liberadas</legend>${checksAreas(p.permissoes||[])}</fieldset><label class="ck"><input type="checkbox" id="edA"${p.ativo?" checked":""}>Ativo (desmarque para desativar o acesso na hora)</label>`);
+   $("#eqF").dataset.u=p.user_id;$("#eqF").dataset.self=self?"1":"";$("#eqF").dataset.root=p.papel==="root"?"1":"";$("#eqS").hidden=true;$("#dEq").showModal();return}
+  if(ln){try{const r=await fn({acao:"novo_link",user_id:ln.dataset.eqln},FN_EQ);EQ_MSG=linkBox(r.link,"Novo link gerado.");render()}catch(x){msg("Erro: "+x.message)}return}
+  if(mf){const p=L.find(x=>x.user_id===mf.dataset.eqmfa);if(!confirm(`Zerar o MFA de ${p.nome||p.email}? No próximo acesso ela terá de cadastrar um novo app autenticador (QR + código).`))return;
+   try{const r=await fn({acao:"zerar_mfa",user_id:p.user_id},FN_EQ);msg(`MFA zerado (${r.removidos} fator(es) removido(s)). Mande um novo link se ela não tiver como entrar.`);render()}catch(x){msg("Erro: "+x.message)}}};
+ v.addEventListener("click",async e=>{const c=e.target.closest("[data-eqcp]");if(!c)return;const ok=await copia(c.dataset.eqcp);msg(ok?"Link copiado ✓":"Não consegui copiar. Selecione e copie à mão.")});
+};
+$("#eqX").onclick=()=>$("#dEq").close();
+$("#eqF").onsubmit=async e=>{e.preventDefault();const f=e.target,self=!!f.dataset.self,root=!!f.dataset.root,s=$("#eqS");s.hidden=false;s.className="salvo ando";s.textContent="Salvando…";
+ try{await rpc("maptec_equipe_salvar",{p_user:f.dataset.u,p_nome:$("#edN").value,p_cargo:$("#edC").value,p_permissoes:self||root?[]:areasMarcadas($("#eqC")),p_ativo:self?null:$("#edA").checked});
+  s.className="salvo";s.textContent="Salvo ✓";setTimeout(()=>{$("#dEq").close();render()},400)}
+ catch(x){s.className="salvo erro";s.textContent="Não salvou: "+(x.message||x)}};
 
 /* ===== 12. configurações ===== */
 VIEWS.cfg=async v=>{const {data}=await SB.from("maptec_config").select("*").order("chave");const C=Object.fromEntries(data.map(x=>[x.chave,x.valor]));const rl=C.responsavel_legal||{};
