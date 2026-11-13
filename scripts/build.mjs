@@ -8,11 +8,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { join } from "node:path";
 
 const BREVE = process.argv.includes("--breve"); // site suspenso: "Em breve" + só o painel admin
-const PUBLICOS = ["index.html", "admin.html", "assinatura.html", "privacidade.html", "config.js", "icon.svg", "icon-192.png", "icon-512.png", "admin.webmanifest",
+const PUBLICOS = ["index.html", "admin.html", "assinatura.html", "privacidade.html", "config.js", "icon.svg", "admin.webmanifest",
   "manifest.webmanifest", "mapa-brasil.svg", "sw.js", "robots.txt", "sitemap.xml", "_headers", "_redirects"];
-const DO_ADMIN = ["admin.html", "admin.webmanifest", "icon-192.png", "icon-512.png", "config.js", "icon.svg", "mapa-brasil.svg"]; // o que o painel usa
+const DO_ADMIN = ["admin.html", "admin.webmanifest", "config.js", "icon.svg", "mapa-brasil.svg"]; // o que o painel usa
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
+cpSync("assets", "dist/assets", { recursive: true }); // identidade visual (logos, favicon, ícones, og-image)
 
 // Página do convite (/convite/<token>): vai nos dois modos, porque os links são enviados com o site em "Em breve".
 // O texto dos termos tem uma fonte só (o diálogo #dTermos do index.html) e é copiado para cá no build.

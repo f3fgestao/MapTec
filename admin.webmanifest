@@ -1,18 +1,32 @@
 {
   "id": "/admin",
-  "name": "MapTec Gestão",
-  "short_name": "MapTec Gestão",
+  "name": "MapTec",
+  "short_name": "MapTec",
   "description": "Painel de gestão do MapTec.",
-  "lang": "pt-BR",
   "start_url": "/admin",
   "scope": "/",
+  "lang": "pt-BR",
   "display": "standalone",
   "background_color": "#0B1030",
   "theme_color": "#0B1030",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/assets/marca/maptec-icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/marca/maptec-icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/marca/maptec-icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

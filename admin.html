@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>MapTec – Gestão</title>
-<link rel="icon" href="icon.svg"><link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#0B1030"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/assets/marca/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/marca/maptec-icone-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/marca/maptec-icone-180.png"><link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#0B1030">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Painel do root: login + 2FA obrigatório. Legível: fonte base 18px (mín. 16px), alto contraste, alvos de 44px, A−/A+ e tema claro. */
@@ -34,6 +34,8 @@ a{color:var(--acc)}
 [hidden]{display:none!important}
 #quem{font-weight:700;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
 .forca{display:grid;gap:4px}.forca b{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.forca b i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
+.logoImg.logoClr{display:none}:root[data-theme=light] .logoImg.logoClr{display:block}:root[data-theme=light] .logoImg.logoEsc{display:none}
+.logoH{display:flex;align-items:center;gap:10px}.logoG{font-size:1rem;color:var(--dim)}.logoImg{display:block;height:44px;width:auto}@media(max-width:640px){.logoImg{height:34px}}
 .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap}
 #msg{position:sticky;top:0;z-index:30}#msg:not(:empty){background:var(--panel2);border:2px solid var(--gold);border-radius:10px;padding:8px 12px;color:var(--fg)}
@@ -87,7 +89,7 @@ dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
 <script>/* aplica tamanho de fonte e tema antes de desenhar (preferência só deste aparelho) */
 try{const f=+localStorage.getItem("mt_adm_fs");if(f>=16&&f<=26)document.documentElement.style.setProperty("--fs",f+"px");if(localStorage.getItem("mt_adm_tema")==="light")document.documentElement.dataset.theme="light"}catch(_){}</script>
 </head><body><div class="wrap">
-<div class="topo"><h1>MapTec · Gestão</h1><span id="quem" hidden></span><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
+<div class="topo"><h1 class="logoH"><img class="logoImg logoEsc" src="/assets/marca/maptec-logo-horizontal-fundo-escuro.svg" alt="MapTec — Network da energia" width="152" height="44"><img class="logoImg logoClr" src="/assets/marca/maptec-logo-horizontal-fundo-claro.svg" alt="MapTec — Network da energia" width="152" height="44"><span class="logoG">Gestão</span></h1><span id="quem" hidden></span><div class="ctrl"><button class="btn g s" id="fsMenos" aria-label="Diminuir letra" title="Diminuir letra">A−</button><button class="btn g s" id="fsMais" aria-label="Aumentar letra" title="Aumentar letra">A+</button><button class="btn g s" id="tema" aria-label="Trocar tema claro/escuro">☀ Tema claro</button><button class="btn g s" id="sair" hidden>Sair</button></div></div>
 <p class="note" id="msg" role="status"></p>
 
 <div class="card" id="recarregar" hidden style="max-width:420px"><b>Sem conexão</b><p>Sua sessão está guardada. Toque para tentar de novo.</p><button class="btn" type="button" id="recarregarBtn">Tentar de novo</button></div>

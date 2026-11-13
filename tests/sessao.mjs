@@ -93,7 +93,7 @@ const E = () => ({ tokens: [], logouts: 0, rede: false, recusarRefresh: false, n
   ok("sem sessão: tela de login", await p.locator("#login").isVisible());
   const man = await p.evaluate(async () => { const l = document.querySelector('link[rel=manifest]'); const r = await fetch(l.href); return { href: l.getAttribute("href"), j: await r.json() }; });
   ok("manifest do painel: standalone, start_url /admin, ícones", man.j.display === "standalone" && man.j.start_url === "/admin" && man.j.icons.some((i) => i.sizes === "512x512"), man.href);
-  const ic = await p.evaluate(async () => (await fetch("/icon-192.png")).headers.get("content-type"));
+  const ic = await p.evaluate(async () => (await fetch("/assets/marca/maptec-icone-192.png")).headers.get("content-type"));
   ok("ícone PNG servido", /image\/png/.test(ic), ic);
   await ctx.close();
 }
