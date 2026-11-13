@@ -375,6 +375,9 @@ VIEWS.emp=async v=>{
  $("#eF").onclick=()=>{EF={q:$("#eQ").value.trim(),uf:$("#eU").value,st:$("#eS").value,lista:$("#eL").value};render()};
  $("#eAll").onchange=e=>document.querySelectorAll(".eSel").forEach(x=>x.checked=e.target.checked);
  $("#eImp").onclick=importarBase};
+/* link do site do fabricante: abre o site oficial para conferir telefone e endereço; sem site cadastrado, abre uma busca */
+const siteUrl=t=>{t=String(t||"").trim();if(!t)return null;if(!/^https?:\/\//i.test(t))t="https://"+t;try{const u=new URL(t);return /\./.test(u.hostname)?u.href:null}catch(_){return null}};
+const siteLink=f=>{const u=siteUrl(f.site);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="note">🌐 ${esc(new URL(u).hostname.replace(/^www\./,""))} ↗</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(f.nome+" site oficial contato telefone")}" target="_blank" rel="noopener" class="note">🔎 achar o site ↗</a>`};
 const fone=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:null};
 const tit=s=>String(s||"").toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E|Em)\s/g,m=>m.toLowerCase()).replace(/\b(Ltda|Me|Epp|Eireli)\b/g,m=>m.toUpperCase());
 async function importarBase(){const f=$("#eCsv").files[0];if(!f)return msg("Escolha o arquivo.");const txt=(await f.text()).replace(/^﻿/,"");const [cab,...ls]=txt.split(/\r?\n/).filter(Boolean);const h=cab.split(";");
@@ -390,9 +393,9 @@ VIEWS.fab=async v=>{const D=await dados();
  <p class="note" id="fCnt" role="status"></p>
  <div class="tbl"><table class="resp"><thead><tr><th>Nome</th><th>Categoria</th><th>Estados</th><th>Contato</th><th>Situação</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div></div>`;
  const desenha=()=>{const q=semAc(FF.q);
-  const L=D.fab.filter(f=>(!FF.seg||f.segmento===FF.seg)&&(FF.f==="inativos"?!f.ativo:FF.f==="semuf"?f.ativo&&!(f.ufs||[]).length:FF.f==="semct"?f.ativo&&!temCt(f):true)&&(!q||semAc([f.nome,f.cidade,f.representante,(f.telefones||[]).join(" "),f.email,f.celular].join(" ")).includes(q)));
+  const L=D.fab.filter(f=>(!FF.seg||f.segmento===FF.seg)&&(FF.f==="inativos"?!f.ativo:FF.f==="semuf"?f.ativo&&!(f.ufs||[]).length:FF.f==="semct"?f.ativo&&!temCt(f):true)&&(!q||semAc([f.nome,f.cidade,f.representante,(f.telefones||[]).join(" "),f.email,f.celular,f.site].join(" ")).includes(q)));
   $("#fCnt").textContent=`${L.length} de ${D.fab.length} fabricante(s)`;
-  $("#fBody").innerHTML=L.map(f=>{const ct=[...(f.telefones||[]),f.celular].filter(Boolean);return `<tr><td data-l="Nome"><b>${esc(f.nome)}</b>${f.cidade?`<br><span class="note">${esc(f.cidade)}</span>`:""}</td><td data-l="Categoria">${esc(SEGN[f.segmento]||f.segmento)}</td><td data-l="Estados">${esc((f.ufs||[]).join(" "))||"—"}</td><td data-l="Contato">${ct.length?esc(ct.slice(0,2).join(" · "))+(ct.length>2?` <span class="note">+${ct.length-2}</span>`:""):""}${f.email?`${ct.length?"<br>":""}<span class="note">${esc(f.email)}</span>`:""}${temCt(f)?"":"—"}</td><td>${sitTag(f)}</td><td><button class="btn g s" data-fed="${f.id}" aria-label="Editar ${esc(f.nome)}">Editar</button></td></tr>`}).join("")||'<tr><td colspan="6" class="note">Nada encontrado.</td></tr>'};
+  $("#fBody").innerHTML=L.map(f=>{const ct=[...(f.telefones||[]),f.celular].filter(Boolean);return `<tr><td data-l="Nome"><b>${esc(f.nome)}</b>${f.cidade?`<br><span class="note">${esc(f.cidade)}</span>`:""}<br>${siteLink(f)}</td><td data-l="Categoria">${esc(SEGN[f.segmento]||f.segmento)}</td><td data-l="Estados">${esc((f.ufs||[]).join(" "))||"—"}</td><td data-l="Contato">${ct.length?esc(ct.slice(0,2).join(" · "))+(ct.length>2?` <span class="note">+${ct.length-2}</span>`:""):""}${f.email?`${ct.length?"<br>":""}<span class="note">${esc(f.email)}</span>`:""}${temCt(f)?"":"—"}</td><td>${sitTag(f)}</td><td><button class="btn g s" data-fed="${f.id}" aria-label="Editar ${esc(f.nome)}">Editar</button></td></tr>`}).join("")||'<tr><td colspan="6" class="note">Nada encontrado.</td></tr>'};
  desenha();
  let t;$("#fQ").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{FF.q=e.target.value.trim();desenha()},150)};
  $("#fSeg").onchange=e=>{FF.seg=e.target.value;desenha()};
@@ -413,13 +416,14 @@ function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inv
   <div><b>Estados onde atende</b><p class="note">Os tracejados vêm do DDD dos telefones (automático). Toque nos outros para marcar ou desmarcar.</p><div class="chips" id="fiU" style="margin-top:8px"></div></div>
   <div class="grid2"><label>Estado da sede (para 0800/4004)<select name="uf_sede">${ufOpts(f.uf_sede||"","—")}</select></label><label>Cidade<input name="cidade" value="${esc(f.cidade||"")}"></label></div>
   <label>Endereço<input name="endereco" value="${esc(f.endereco||"")}"></label>
+  <label>Site (ex.: abb.com.br)<input name="site" inputmode="url" placeholder="abb.com.br" value="${esc(f.site||"")}"></label><p class="note" id="fiSite">${siteLink(f)} — confira telefone e endereço no site oficial e atualize aqui.</p>
   <div class="grid2"><label>Representante (empresa)<input name="representante" value="${esc(f.representante||"")}"></label><label>Contato (pessoa)<input name="contato_nome" value="${esc(f.contato_nome||"")}"></label></div>
   <p class="note">LGPD: prefira telefone geral e e-mail genérico da empresa. Nome ou e-mail de pessoa só com autorização dela.</p>
   <label class="ck"><input type="checkbox" name="ativo"${f.ativo?" checked":""}> Ativo (aparece no site)</label>
   <div class="bar">${novo?'<button class="btn">Criar fabricante</button>':'<button type="button" class="btn r" id="fiDel">Excluir</button>'}</div>
  </form>`;
  const F=$("#fiF"),S=$("#fiS");
- const linha=()=>({nome:F.nome.value.trim(),segmento:F.segmento.value,telefones:F.telefones.value.split("\n").map(x=>x.trim()).filter(Boolean),celular:F.celular.value.trim()||null,email:F.email.value.trim()||null,ufs_manual:[...man].sort(),uf_sede:F.uf_sede.value||null,cidade:F.cidade.value.trim()||null,endereco:F.endereco.value.trim()||null,representante:F.representante.value.trim()||null,contato_nome:F.contato_nome.value.trim()||null,ativo:F.ativo.checked});
+ const linha=()=>({nome:F.nome.value.trim(),segmento:F.segmento.value,telefones:F.telefones.value.split("\n").map(x=>x.trim()).filter(Boolean),celular:F.celular.value.trim()||null,email:F.email.value.trim()||null,ufs_manual:[...man].sort(),uf_sede:F.uf_sede.value||null,cidade:F.cidade.value.trim()||null,endereco:F.endereco.value.trim()||null,site:siteUrl(F.site.value),representante:F.representante.value.trim()||null,contato_nome:F.contato_nome.value.trim()||null,ativo:F.ativo.checked});
  const chips=()=>{const auto=new Set(dddUFs([...F.telefones.value.split("\n"),F.celular.value]));
   $("#fiU").innerHTML=UFS.map(u=>auto.has(u)?`<button type="button" class="chip fixo" aria-pressed="true" title="Pelo DDD" disabled>${u}</button>`:`<button type="button" class="chip" data-u="${u}" aria-pressed="${man.has(u)}">${u}</button>`).join("")};
  chips();
@@ -430,7 +434,7 @@ function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inv
    if(error){marca("erro","Não salvou: "+error.message);return}
    Object.assign(f,data);const i=DB.fab.findIndex(x=>x.id===f.id);if(i>=0)DB.fab[i]=data;$("#fiT").textContent=data.nome;marca("","Salvo ✓ "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))})};
  const agenda=ms=>{if(novo&&!f.id)return;clearTimeout(tm);marca("ando","Alterado…");tm=setTimeout(salvar,ms)};
- F.addEventListener("input",e=>{if(e.target.name==="telefones"||e.target.name==="celular")chips();if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")agenda(900)});
+ F.addEventListener("input",e=>{if(e.target.name==="site")$("#fiSite").innerHTML=siteLink({site:F.site.value,nome:F.nome.value})+" — confira telefone e endereço no site oficial e atualize aqui.";if(e.target.name==="telefones"||e.target.name==="celular")chips();if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")agenda(900)});
  F.addEventListener("change",()=>agenda(50));
  $("#fiU").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;const u=b.dataset.u;man.has(u)?man.delete(u):man.add(u);b.setAttribute("aria-pressed",man.has(u));agenda(50)};
  F.onsubmit=async e=>{e.preventDefault();if(!novo||f.id)return;const row=linha();marca("ando","Criando…");
