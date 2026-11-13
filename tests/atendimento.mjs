@@ -50,7 +50,7 @@ async function rodada(browser, nome, contexto) {
   ok(`[${nome}] botão do robô Tira-dúvidas`, temFaq, temFaq ? "" : "tabela maptec_faq ainda não existe (migração pendente)");
   if (temFaq) {
     await page.click("#botBtn");
-    ok(`[${nome}] robô abre com perguntas prontas`, (await page.$$("#botQs button")).length >= 8);
+    ok(`[${nome}] robô abre com perguntas prontas`, (await page.$$("#botQs button")).length >= 5);
     const pergunta = async (t) => { await page.fill("#botIn", t); await page.press("#botIn", "Enter"); await page.waitForTimeout(150); return page.$eval("#botMsgs .ele:last-child", (e) => e.innerText); };
     const p = await pergunta("quanto custa?");
     ok(`[${nome}] preços`, /19,90/.test(p) && /199/.test(p) && /39,90/.test(p) && /399/.test(p) && /9,90/.test(p) && /30 dias/.test(p), p.slice(0, 80));

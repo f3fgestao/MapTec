@@ -449,13 +449,24 @@ function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.st
  if(/^55\d{10,11}$/.test(WZ)){$("#wz").href=`https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}`;$("#wz").hidden=false;document.body.classList.add("temWz")}else WZ="";
  FAQ=faq.filter(f=>f.pergunta&&f.resposta);$("#botBtn").hidden=!FAQ.length}
 const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();
-function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
+function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return bs>=2?best:null}
 const FORMS_OK=["sug","reclamar","assinar","disp","empresa","anunciar"];
 const botTxt=t=>esc(t).replace(/\[\[form:([a-z]+)\|([^\]]{1,60})\]\]/g,(m,f,l)=>FORMS_OK.includes(f)?`<br><button class="btn s" data-form="${f}">${l}</button>`:l).replace(/\[\[termos\|([^\]]{1,60})\]\]/g,'<br><a href="#" class="lnkTermos">$1</a>');
 function botDiz(html,quem){const d=document.createElement("div");d.className=quem;d.innerHTML=html;$("#botMsgs").appendChild(d);$("#botMsgs").scrollTop=1e6}
-function botResp(txt){botDiz(esc(txt),"eu");const f=faqAchar(txt);
- botDiz(f?botTxt(f.resposta):`Não achei essa resposta aqui. ${WZ?`Fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"Escreva para"} <a href="mailto:contato@maptec.app.br">contato@maptec.app.br</a>.`,"ele")}
-function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Tira-dúvidas do MapTec. Toque numa pergunta ou escreva a sua.","ele");$("#botQs").innerHTML=FAQ.map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
+/* o robô também consulta os dados do próprio site: fabricante citado na pergunta → telefones; categoria citada → como pesquisar */
+const BOT_PARADA=new Set("de da do das dos para por com sem que qual quais como onde quem tem tel telefone numero contato suporte fone whatsapp zap preciso quero queria gostaria procuro procurar achar acho saber favor ajuda me um uma uns umas meu minha seu sua em no na nos nas ao aos ou e a o os as ver mim voce voces tenho tem ha solar energia eletrica eletrico empresa empresas fotovoltaico fotovoltaica sistema sistemas inversor inversores modulo modulos setor servico servicos tecnico tecnicos".split(" "));
+function botDados(txt){const n=nz(txt),pal=n.split(" ").filter(w=>w.length>=3&&!BOT_PARADA.has(w));if(!pal.length)return null;
+ const ach=D.filter(d=>{const nn=" "+nz(d.n)+" ";return pal.some(w=>nn.includes(" "+w)||(w.length>=5&&nn.includes(w)))}).slice(0,3);
+ if(ach.length)return ach.map(d=>`<b>${esc(d.n)}</b>${(d.uf||[]).length?` (${esc(d.uf.join(", "))})`:""}<br>${(d.t||[]).length?esc(d.t.slice(0,3).join(" · ")):"sem telefone cadastrado ainda"}${d.e?`<br>${esc(d.e)}`:""}`).join("<br><br>")+"<br><br><span class=\"note\">Número errado ou faltando? Me avise que a gente corrige.</span><br><button class=\"btn s\" data-form=\"sug\">Sugerir contato</button>";
+ const c=pal.map(catDaBusca).find(Boolean);
+ if(c)return `Na categoria <b>${esc(CATN[c])}</b> tenho ${D.filter(d=>naCat(d,c)).length} contatos de suporte. Escolha o botão da categoria no topo da página, ou digite o nome do fabricante na caixa de pesquisa, e toque no seu estado no mapa para filtrar.`;
+ return null}
+function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
+ if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Tira-dúvidas do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
+ if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
+ const dd=f&&f.ordem===1?null:botDados(txt);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
+ botDiz(f?botTxt(f.resposta):dd?dd:`Não achei essa resposta aqui. ${WZ?`Fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"Escreva para"} <a href="mailto:contato@maptec.app.br">contato@maptec.app.br</a>.`,"ele")}
+function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Tira-dúvidas do MapTec, o <b>network da energia</b>: aqui você acha o suporte de fabricantes, empresas e profissionais do setor elétrico num mapa do Brasil. Escreva sua dúvida (ex.: <i>telefone da Growatt</i>) ou toque numa pergunta.","ele");$("#botQs").innerHTML=FAQ.slice(0,7).map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
 $("#botBtn").onclick=()=>botAbre($("#bot").hidden);$("#botX").onclick=()=>botAbre(false);
 $("#botQs").onclick=e=>{const b=e.target.closest("[data-q]");if(b){const f=FAQ[+b.dataset.q];botDiz(esc(f.pergunta),"eu");botDiz(botTxt(f.resposta),"ele")}};
 $("#botF").onsubmit=e=>{e.preventDefault();const t=$("#botIn").value.trim();if(!t)return;$("#botIn").value="";botResp(t)};
