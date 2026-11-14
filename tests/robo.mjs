@@ -1,4 +1,4 @@
-// Teste do robô Tira-dúvidas com perguntas reais (lê o FAQ e os fabricantes do banco real). Uso: node tests/robo.mjs [URL]
+// Teste do robô Mapbot com perguntas reais (lê o FAQ e os fabricantes do banco real). Uso: node tests/robo.mjs [URL]
 import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 
@@ -11,8 +11,8 @@ const ok = (n, c, x = "") => { total++; if (!c) falhas++; console.log(`${c ? "�
 const CASOS = [
   ["o que é o maptec?", /network da energia/i],
   ["para que serve isso", /network da energia/i],
-  ["oi", /Tira-dúvidas/i],
-  ["bom dia", /Tira-dúvidas/i],
+  ["oi", /Mapbot/i],
+  ["bom dia", /Mapbot/i],
   ["quanto custa", /19,90/],
   ["é grátis?", /grátis/i],
   ["sou eletricista como me cadastro", /Sou mão de obra/i],

@@ -52,8 +52,8 @@ async function rodada(browser, nome, contexto) {
   await page.waitForTimeout(300);
   const linhas = await page.$$eval("#list .row", (rs) => rs.map((r) => [...r.querySelectorAll(".ufs span")].map((s) => s.textContent)));
   // desde 07/11 os fabricantes sem estado aparecem por último ("Estado não informado"); os que têm estado são todos de PR
-  const primeiroSem = linhas.findIndex((u) => !u.includes("PR"));
-  ok(`[${nome}] escolher PR lista fabricantes de PR (e os sem estado por último)`, linhas.length > 0 && linhas[0].includes("PR") && (primeiroSem < 0 || linhas.slice(primeiroSem).every((u) => !u.some((x) => /^[A-Z]{2}$/.test(x)))), `${linhas.length} fabricante(s), ${primeiroSem < 0 ? 0 : linhas.length - primeiroSem} sem estado`);
+  const primeiroSem = linhas.findIndex((u) => !u.includes("PR") && !u.includes("Brasil todo")); // "Brasil todo" = marca nacional (BR), aparece em qualquer estado
+  ok(`[${nome}] escolher PR lista fabricantes de PR (e os sem estado por último)`, linhas.length > 0 && linhas.some((u) => u.includes("PR")) && (primeiroSem < 0 || linhas.slice(primeiroSem).every((u) => !u.some((x) => /^[A-Z]{2}$/.test(x)))), `${linhas.length} fabricante(s), ${primeiroSem < 0 ? 0 : linhas.length - primeiroSem} sem estado`);
   ok(`[${nome}] botões copiar/WhatsApp na lista`, (await page.$$("#list .cp")).length > 0);
   ok(`[${nome}] sem rolagem horizontal (lista)`, await semRolagem(page));
   await page.screenshot({ path: `${PRINTS}/${nome}-pr.png` });

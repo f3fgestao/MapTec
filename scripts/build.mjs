@@ -58,4 +58,7 @@ const arquivos = d => readdirSync(d).flatMap(n => { const p = join(d, n); return
 const achados = [];
 for (const a of arquivos("dist")) { const t = readFileSync(a, "utf8"); proibidos.forEach((s, i) => { if (t.includes(s)) achados.push(`${a}: ${i < 3 ? s : "valor do .env"}`); }); }
 if (achados.length) { rmSync("dist", { recursive: true, force: true }); console.error("BUILD CANCELADO: segredo encontrado no dist/\n  " + achados.join("\n  ")); process.exit(1); }
-console.log("Conferido: nenhum segredo no dist/.");
+// a base de empresas nunca vai ao site: a busca usa só as funções do banco (empresas.json fora do deploy)
+const vazamento = arquivos("dist").filter(a => /empresas\.json$/.test(a) && statSync(a).size > 4);
+if (vazamento.length) { rmSync("dist", { recursive: true, force: true }); console.error("BUILD CANCELADO: empresas.json com dados no dist/ (a base nao vai ao site): " + vazamento.join(", ")); process.exit(1); }
+console.log("Conferido: nenhum segredo e nenhuma base de empresas no dist/.");

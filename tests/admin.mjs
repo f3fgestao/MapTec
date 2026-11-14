@@ -28,6 +28,7 @@ const dia = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const FAKE = {
   maptec_cadastros: [{ id: "c1", tipo: "empresa", status: "pendente", nome: "TESTE", whatsapp: "62999999999", uf: "GO", cidade: "Goiânia", termos: "v", dados: {}, criado_em: dia(5) }, { id: "c2", tipo: "mao_de_obra", status: "aprovada", nome: "TESTE 2", whatsapp: "11988880002", uf: "GO", termos: "v", dados: {}, criado_em: dia(12) }],
   maptec_sugestoes: [{ id: "s1", status: "pendente", fabricante_nome: "TESTE", segmento: "inversores", tipo: "telefone", novo: "(11) 0000-0000", criado_em: dia(1) }],
+  maptec_auditoria: [{ quem_nome: "Fernando Cássio (conta pessoal)", acao: "update", tabela: "maptec_fabricantes", em: dia(2) }, { quem_nome: "Fernando Cássio", acao: "cadastro_aprovar", tabela: "maptec_cadastros", em: dia(1) }, { quem_nome: "Raquel Yara", acao: "cadastro_publicar", tabela: "maptec_cadastros", em: new Date().toISOString() }],
   maptec_reclamacoes: [], maptec_assinaturas: [{ status: "trial", fundador: true }],
   maptec_convites: [{ id: "v1", nome: "Ana Teste", nome_contato: "Ana", whatsapp: "5562999990001", origem: "TESTE A", status: "convidado", token: "aaaaaaaa-0000-4000-8000-000000000001" },
     { id: "v2", nome: "Bruno Teste", nome_contato: "Bruno", whatsapp: "5511988880002", origem: "TESTE A", status: "lgpd_ok", token: "aaaaaaaa-0000-4000-8000-000000000002", aceito_em: dia(2), lgpd_em: dia(1) },
@@ -108,6 +109,17 @@ async function rodada(browser, nome, contexto) {
   ok(`[${nome}] gráfico por categoria desenhado`, await page.evaluate(() => !!(window.Chart && Chart.getChart(document.querySelector("#gCat")))));
   ok(`[${nome}] gráfico por semana desenhado`, await page.evaluate(() => !!(window.Chart && Chart.getChart(document.querySelector("#gSem")))));
   await page.waitForSelector("#mapaUF path[data-uf]", { timeout: 10000 }).catch(() => {});
+  ok(`[${nome}] placar de moedas e estrelas`, (await page.textContent("#placar")).includes("Nível") && (await page.$$("#placar .moeda")).length === 2, (await page.textContent("#placar .nivel")));
+  await page.waitForFunction(() => window.Chart && Chart.getChart(document.querySelector("#gSaude")) && Chart.getChart(document.querySelector("#gSit")), null, { timeout: 15000 }).catch(() => {});
+  ok(`[${nome}] rosquinhas desenhadas (saúde e situação)`, await page.evaluate(() => !!(Chart.getChart(document.querySelector("#gSaude")) && Chart.getChart(document.querySelector("#gSit")))));
+  ok(`[${nome}] números dos cartões contam até o valor final`, await page.waitForFunction(() => [...document.querySelectorAll(".kpi .cnt")].every((c) => c.textContent === c.dataset.n + (c.dataset.s || "")), null, { timeout: 5000 }).then(() => true).catch(() => false));
+  ok(`[${nome}] aprovação rápida mostra a próxima da fila`, (await page.$$("#view .rapida button[data-c], #view .rapida button[data-s]")).length >= 2);
+  const antesR = escritas.length;
+  await page.click(".rapida .grande .btn:not(.g):not(.r)");
+  const premiou = await page.waitForSelector(".gfx", { timeout: 4000, state: "attached" }).then(() => true).catch(() => false);
+  ok(`[${nome}] clicar em aprovar chama o banco (RPC de decisão) e solta moedinhas`, escritas.slice(antesR).some((e) => /maptec_decidir/.test(e.t || "")) && premiou, JSON.stringify(escritas.slice(antesR).map((e) => e.t)));
+  await page.waitForSelector("#placar .moeda", { timeout: 8000 });
+  await page.click("#somBtn"); ok(`[${nome}] botão de som silencia`, (await page.getAttribute("#somBtn", "aria-pressed")) === "false"); await page.click("#somBtn");
   ok(`[${nome}] mapa do Brasil por UF (27 estados)`, (await page.$$("#mapaUF path[data-uf]")).length === 27);
   ok(`[${nome}] sem rolagem horizontal (visão geral)`, await semRolagem(page));
   await page.screenshot({ path: `${PRINTS}/admin-${nome}-visao-geral.png`, fullPage: true });
@@ -140,7 +152,7 @@ async function rodada(browser, nome, contexto) {
   await page.screenshot({ path: `${PRINTS}/admin-${nome}-fabricantes.png` });
   await page.click("#fBody [data-fed]");
   await page.waitForSelector("#dFicha[open]");
-  ok(`[${nome}] ficha grande com 27 chips de UF`, (await page.$$("#fiU .chip")).length === 27);
+  ok(`[${nome}] ficha grande com 27 chips de UF + o chip BR (Brasil todo)`, (await page.$$("#fiU .chip")).length === 28 && (await page.$$("#fiU [data-u=BR]")).length === 1);
   const livre = await page.$("#fiU .chip:not(.fixo)");
   await livre.click();
   await page.waitForFunction(() => /Salvo ✓/.test(document.querySelector("#fiS")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});

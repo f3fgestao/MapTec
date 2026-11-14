@@ -81,6 +81,21 @@ dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
 .lado{position:fixed;inset:0 0 0 auto;width:min(500px,100vw);background:var(--panel);border-left:2px solid var(--gold);z-index:40;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .pop{position:fixed;z-index:45;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:14px;display:grid;gap:6px;width:min(400px,calc(100vw - 16px));max-height:min(75dvh,600px);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;color:var(--fg);font-size:1rem}
+/* painel animado: placar, aprovação rápida, rosquinhas */
+.placar{display:grid;gap:12px;background:linear-gradient(135deg,var(--panel2),var(--panel));border:2px solid var(--gold);border-radius:16px;padding:14px}
+.placar .topo{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.placar h2{margin:0;font-size:1.25rem}.placar .nivel{color:var(--acc);font-weight:700}
+.moedas{display:flex;flex-wrap:wrap;gap:10px}.moeda{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800;font-size:1.3rem}.moeda small{font-weight:600;color:var(--dim);font-size:.8rem}
+.moeda.pulo{animation:pulo .5s}@keyframes pulo{40%{transform:scale(1.18)}}
+.barra{height:14px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--acc));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.placar .linha{display:grid;gap:4px}.placar .linha>span{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--mut)}
+.equipe{display:flex;flex-wrap:wrap;gap:8px}.equipe .pes{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:.9rem}
+.rapida{border:2px dashed var(--gold)}.rapida .it{display:block;border:0;padding:0}.rapida .grande{display:flex;flex-wrap:wrap;gap:10px}.rapida .grande .btn{font-size:1.1rem;min-height:56px;flex:1 1 140px}
+.gfx{position:fixed;z-index:9999;pointer-events:none;font-size:26px;will-change:transform,opacity}.gfx.mais{font-weight:800;font-size:22px;color:var(--acc);text-shadow:0 1px 4px #000}
+.grafP{position:relative;height:290px}
+.kpi b.cnt{font-variant-numeric:tabular-nums}
+.somBtn{min-width:44px}
+@media (prefers-reduced-motion:reduce){.moeda.pulo{animation:none}.barra i{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -263,15 +278,54 @@ const COR={ok:"#0ca30c",warn:"#fab219",bad:"#d03b3b",s1:"#3987e5",s2:"#eb6834"};
 const RAMPA=["#cde2fb","#9ec5f4","#6da7ec","#3987e5","#256abf","#184f95"];
 function chartBase(){const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue("--dim").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="Barlow, system-ui, sans-serif";Chart.defaults.font.size=Math.max(16,Math.round(fsAt()*.85));Chart.defaults.maintainAspectRatio=false;return cs.getPropertyValue("--panel").trim()}
 
+/* ===== jogo: moedinhas, estrelinhas e sons (placar vem da Auditoria: vale para todos os admins) ===== */
+const JOGO={som:(()=>{try{return localStorage.getItem("mt_som")!=="0"}catch(_){return true}})(),ult:{},pula:0,AC:null};
+const APROV=/aprovar|publicar|substituir|adicionar/i;
+const semParen=n=>String(n||"").replace(/\s*\(.*?\)\s*/g,"").trim();
+function notas(L,tipo="triangle",vol=.09){if(!JOGO.som)return;try{const A=JOGO.AC=JOGO.AC||new(window.AudioContext||window.webkitAudioContext)();if(A.state==="suspended")A.resume();let t=A.currentTime;L.forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(A.destination);o.start(t);o.stop(t+d+.02);t+=d*.7})}catch(_){}}
+const somMoeda=()=>notas([[988,.07],[1319,.22]],"square",.05);
+const somEstrela=()=>notas([[784,.09],[988,.09],[1175,.09],[1568,.28]],"triangle",.08);
+const somNivel=()=>notas([[523,.1],[659,.1],[784,.1],[1047,.1],[784,.08],[1047,.35]],"triangle",.09);
+function chuva(x,y,emoji,n){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<n;i++){const e=document.createElement("span");e.className="gfx";e.textContent=emoji;e.setAttribute("aria-hidden","true");e.style.left=x+"px";e.style.top=y+"px";document.body.appendChild(e);const dx=(Math.random()-.5)*220,dy=-(80+Math.random()*120);e.animate([{transform:"translate(0,0) scale(.6) rotate(0)",opacity:1},{transform:`translate(${dx*.6}px,${dy}px) scale(1.2) rotate(${dx}deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy+160}px) scale(.8) rotate(${dx*2}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>e.remove()}}
+function premio(x,y,aprovou){chuva(x,y,"🪙",5);somMoeda();if(aprovou){setTimeout(()=>{chuva(x,y,"⭐",4);somEstrela()},180)}
+ const m=document.createElement("span");m.className="gfx mais";m.textContent=aprovou?"+1 🪙 +1 ⭐":"+1 🪙";m.style.left=(x-30)+"px";m.style.top=(y-20)+"px";document.body.appendChild(m);m.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-60px)",opacity:0}],{duration:1100}).onfinish=()=>m.remove()}
+function contar(el,ate,sufixo="",ms=900){const de=Number(el.dataset.de||0);if(matchMedia("(prefers-reduced-motion:reduce)").matches||de===ate){el.textContent=ate+sufixo;return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(de+(ate-de)*e)+sufixo;if(k<1)requestAnimationFrame(f)})(t0)}
+const NIVEIS=[[0,"Iniciante"],[10,"Curioso(a) da rede"],[30,"Mapeador(a)"],[60,"Conector(a)"],[120,"Guardião(ã) da rede"],[250,"Mestre MapTec"],[500,"Lenda da energia"]];
+const nivelDe=n=>{let i=0;NIVEIS.forEach((x,j)=>{if(n>=x[0])i=j});return i};
+async function placarDados(){try{const L=await tudo(()=>SB.from("maptec_auditoria").select("quem_nome,acao,tabela,em").in("tabela",["maptec_cadastros","maptec_sugestoes","maptec_fabricantes","maptec_empresas","maptec_reclamacoes"]).not("quem_nome","is",null).order("id"));
+ const P={},hoje=new Date();hoje.setHours(0,0,0,0);L.forEach(r=>{const k=semParen(r.quem_nome);if(!k)return;const o=P[k]=P[k]||{nome:k,moedas:0,estrelas:0,hoje:0};o.moedas++;if(APROV.test(r.acao))o.estrelas++;if(new Date(r.em)>=hoje)o.hoje++});return P}catch(_){return null}}
+function placarHTML(P){const eu=semParen(PERFIL&&PERFIL.nome),m=P&&P[eu]||{nome:eu,moedas:0,estrelas:0,hoje:0},ni=nivelDe(m.moedas),prox=NIVEIS[ni+1],meta=10,pc=Math.min(100,Math.round(100*m.hoje/meta));
+ const outros=P?Object.values(P).filter(x=>x.nome!==eu).sort((a,b)=>b.moedas-a.moedas):[];
+ return `<div class="topo"><div><h2>Olá, ${esc((eu||"").split(" ")[0]||"")}! 🎮</h2><span class="nivel">Nível ${ni+1} · ${NIVEIS[ni][1]}</span></div>
+  <div class="moedas" role="group" aria-label="Seu placar"><span class="moeda" id="mdM">🪙 <b class="cnt" data-de="${JOGO.ult.m||0}" data-n="${m.moedas}">${m.moedas}</b><small>moedas</small></span><span class="moeda" id="mdE">⭐ <b class="cnt" data-de="${JOGO.ult.e||0}" data-n="${m.estrelas}">${m.estrelas}</b><small>estrelas</small></span><button class="btn g somBtn" id="somBtn" aria-pressed="${JOGO.som}" title="Ligar ou desligar o som" aria-label="Som das moedinhas">${JOGO.som?"🔊":"🔇"}</button></div></div>
+  <div class="linha"><span><b>Meta de hoje</b><span>${Math.min(m.hoje,meta)} de ${meta} ${m.hoje>=meta?"🏆 meta batida!":""}</span></span><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(m.hoje,meta)}"><i style="width:${JOGO.ult.pc||0}%" data-w="${pc}"></i></div></div>
+  <div class="linha"><span><b>${prox?`Próximo nível: ${prox[1]}`:"Nível máximo!"}</b><span>${prox?`faltam ${prox[0]-m.moedas} 🪙`:"🏅"}</span></span><div class="barra"><i style="width:${JOGO.ult.nv||0}%" data-w="${prox?Math.round(100*(m.moedas-NIVEIS[ni][0])/(prox[0]-NIVEIS[ni][0])):100}"></i></div></div>
+  ${outros.length?`<div class="equipe" aria-label="Placar da equipe">${outros.map(o=>`<span class="pes">${esc(o.nome.split(" ")[0])}: 🪙 ${o.moedas} · ⭐ ${o.estrelas}</span>`).join("")}</div>`:""}
+  <p class="note" style="margin:0">Cada aprovação ou alteração rende 🪙; cada aprovação rende também ⭐. O placar é de toda a equipe.</p>`}
+function placarAnima(el,P){const eu=semParen(PERFIL&&PERFIL.nome),m=P&&P[eu]||{moedas:0,estrelas:0,hoje:0};
+ el.querySelectorAll(".cnt").forEach(c=>contar(c,Number(c.dataset.n)));
+ requestAnimationFrame(()=>el.querySelectorAll(".barra i").forEach(i=>i.style.width=i.dataset.w+"%"));
+ const nv=nivelDe(m.moedas);if(JOGO.ult.nv0!=null&&nv>JOGO.ult.nv0){somNivel();const r=el.getBoundingClientRect();chuva(r.left+r.width/2,r.top+40,"🎉",8)}
+ if(JOGO.ult.m!=null&&m.moedas>JOGO.ult.m)el.querySelector("#mdM").classList.add("pulo");
+ JOGO.ult={m:m.moedas,e:m.estrelas,pc:Math.min(100,Math.round(100*m.hoje/10)),nv:Number(el.querySelectorAll(".barra i")[1].dataset.w),nv0:nv};
+ el.querySelector("#somBtn").onclick=()=>{JOGO.som=!JOGO.som;try{localStorage.setItem("mt_som",JOGO.som?"1":"0")}catch(_){}el.querySelector("#somBtn").textContent=JOGO.som?"🔊":"🔇";el.querySelector("#somBtn").setAttribute("aria-pressed",JOGO.som);if(JOGO.som)somMoeda()}}
+function rapidaHTML(cadP,sugP){const L=[...cadP.map(c=>({k:"c",x:c})),...sugP.map(x=>({k:"s",x}))];if(!L.length)return `<div class="card rapida"><h2>⚡ Aprovação rápida</h2><p>🎉 Nada esperando você. Fila zerada!</p></div>`;
+ const it=L[JOGO.pula%L.length],n=L.length;let corpo,bot;
+ if(it.k==="c"){const c=it.x,d=c.dados||{};corpo=`<b>${esc(d.empresa||c.nome)}</b> <span class="tag">${TIPO[c.tipo]||esc(c.tipo)}</span><br><span class="note">por ${esc(c.nome)} · ${esc([c.cidade,c.uf].filter(Boolean).join("/"))} · ${fmt(c.criado_em)}</span>${d.segmento_principal?`<br><span class="note">Principal: ${esc(d.segmento_principal)}</span>`:""}${c.tipo==="pedido"?`<br><span>${esc(String(d.descricao||"").slice(0,160))}</span>`:""}`;
+  bot=`<button class="btn" data-c="${c.id}" data-a="${c.tipo==="empresa"?"publicar":"aprovar"}">✅ ${c.tipo==="empresa"?"Aprovar e publicar":"Aprovar"}</button><button class="btn g" data-c="${c.id}" data-a="vista">👁 Visto</button><button class="btn r" data-c="${c.id}" data-a="recusar">✖ Recusar</button>`}
+ else{const s=it.x;corpo=`<b>${esc(s.fabricante_nome)}</b> <span class="tag">correção de contato</span><br><span>${esc(s.tipo)}: <b>${esc(s.novo)}</b></span>${s.substitui?` <s class="note">${esc(s.substitui)}</s>`:""}`;
+  bot=`<button class="btn" data-s="${s.id}" data-a="substituir">✅ Aprovar</button><button class="btn g" data-s="${s.id}" data-a="adicionar">➕ Adicionar</button><button class="btn r" data-s="${s.id}" data-a="recusar">✖ Recusar</button>`}
+ return `<div class="card rapida"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">⚡ Aprovação rápida</h2><span class="note">${n} na fila</span></div><div class="it">${corpo}</div><div class="grande">${bot}${n>1?`<button class="btn g" id="pulaBtn">⏭ Pular</button>`:""}</div></div>`}
+
 const VIEWS={};
 /* ===== 1. visão geral (dashboards) ===== */
 VIEWS.geral=async v=>{
- const [D,cad,sug,rec,ass,wz]=await Promise.all([dados(true),
-  tudo(()=>SB.from("maptec_cadastros").select("tipo,status,criado_em")),
+ const [D,cad,sug,rec,ass,wz,PLC,sugL]=await Promise.all([dados(true),
+  tudo(()=>SB.from("maptec_cadastros").select("id,nome,whatsapp,cidade,uf,dados,tipo,status,criado_em")),
   tudo(()=>SB.from("maptec_sugestoes").select("status,criado_em")),
   SB.from("maptec_reclamacoes").select("id,status,criado_em").in("status",["recebida","em_moderacao"]),
   SB.from("maptec_assinaturas").select("status,fundador"),
-  SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle()]);
+  SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle(),placarDados(),SB.from("maptec_sugestoes").select("id,status,fabricante_nome,tipo,novo,substitui,criado_em").eq("status","pendente").order("criado_em").limit(50)]);
  const A=D.fab.filter(f=>f.ativo),nA=A.length||1,pct=n=>Math.round(100*n/nA)+"%";
  const comUF=A.filter(f=>(f.ufs||[]).length).length,comCt=A.filter(temCt).length,semEtq=D.semTabela?0:A.filter(f=>!(D.rel.get(f.id)||new Set()).size).length;
  const cadP=cad.filter(c=>c.status==="pendente"),sugP=sug.filter(s=>s.status==="pendente"),recA=rec.data||[],AS=ass.data||[];
@@ -287,25 +341,35 @@ VIEWS.geral=async v=>{
  if(D.semTabela)todo.push(["bad","A tabela de etiquetas por empresa ainda não existe no banco (migração de 08/11 pendente).",null,""]);
  if(!wz.data||!String(wz.data.valor||"").replace(/\D/g,""))todo.push(["warn","WhatsApp de atendimento sem número: o botão não aparece no site.","atend","Preencher número"]);
  if(!todo.length)todo.push(["ok","Tudo em dia. Nada pendente agora.",null,""]);
- v.innerHTML=`<div class="kpis">
-  <button class="kpi" data-ir="fab">Fabricantes ativos<b>${A.length}</b><span class="note">de ${D.fab.length} cadastrados</span></button>
-  <button class="kpi" data-ir="fab:semuf">Com estado<b>${pct(comUF)}</b><span class="note">${A.length-comUF} sem estado</span></button>
-  <button class="kpi" data-ir="fab:semct">Com contato<b>${pct(comCt)}</b><span class="note">${A.length-comCt} sem contato</span></button>
-  <button class="kpi" data-ir="filas">Pendentes<b>${cadP.length+sugP.length}</b><span class="note">${cadP.length} cadastro(s) · ${sugP.length} sugestão(ões)</span></button>
-  <button class="kpi" data-ir="recl">Reclamações<b>${recA.length}</b><span class="note">em moderação</span></button>
-  <button class="kpi" data-ir="fin">Assinantes<b>${ativos}</b><span class="note">${fund}/50 Fundadores</span></button></div>
+ v.innerHTML=`<div class="placar" id="placar">${placarHTML(PLC)}</div>${rapidaHTML(cadP.slice().sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em)),sugL.data||[])}
+ <div class="kpis">
+  <button class="kpi" data-ir="fab">Fabricantes ativos<b class="cnt" data-n="${A.length}">0</b><span class="note">de ${D.fab.length} cadastrados</span></button>
+  <button class="kpi" data-ir="fab:semuf">Com estado<b class="cnt" data-n="${Math.round(100*comUF/nA)}" data-s="%">0%</b><span class="note">${A.length-comUF} sem estado</span></button>
+  <button class="kpi" data-ir="fab:semct">Com contato<b class="cnt" data-n="${Math.round(100*comCt/nA)}" data-s="%">0%</b><span class="note">${A.length-comCt} sem contato</span></button>
+  <button class="kpi" data-ir="filas">Pendentes<b class="cnt" data-n="${cadP.length+sugP.length}">0</b><span class="note">${cadP.length} cadastro(s) · ${sugP.length} sugestão(ões)</span></button>
+  <button class="kpi" data-ir="recl">Reclamações<b class="cnt" data-n="${recA.length}">0</b><span class="note">em moderação</span></button>
+  <button class="kpi" data-ir="fin">Assinantes<b class="cnt" data-n="${ativos}">0</b><span class="note">${fund}/50 Fundadores</span></button></div>
  <div class="card"><h2>O que fazer agora</h2><ul class="todo">${todo.map(([k,t,irp,b])=>`<li class="${k}"><span>${t}</span>${irp?`<button class="btn s" data-ir="${irp}">${b}</button>`:""}</li>`).join("")}</ul></div>
+ <div class="grid2"><div class="card"><h2>Saúde dos fabricantes</h2><div class="grafP"><canvas id="gSaude" role="img" aria-label="Rosquinha: fabricantes completos, sem contato e sem estado"></canvas></div></div><div class="card"><h2>Cadastros por situação</h2><div class="grafP"><canvas id="gSit" role="img" aria-label="Rosquinha: cadastros por situação"></canvas></div></div></div>
  <div class="grid2">
   <div class="card"><h2>Completos × faltando, por categoria</h2><p class="note">Só fabricantes ativos.</p><div class="graf"><canvas id="gCat" role="img" aria-label="Barras por categoria: completos, falta contato e falta estado"></canvas></div><details><summary class="note">Ver em tabela</summary><div class="tbl" id="tCat"></div></details></div>
   <div class="card"><h2>Fabricantes por estado</h2><div id="mapaUF" aria-label="Mapa do Brasil com o número de fabricantes por estado"></div><div class="leg" id="mapaLeg"></div><p class="note" id="mapaInfo">Toque num estado para ver o número.</p></div>
  </div>
  <div class="card"><h2>Cadastros por semana</h2><p class="note">Últimas 12 semanas (segunda a domingo).</p><div class="graf"><canvas id="gSem" role="img" aria-label="Barras por semana: fabricantes adicionados e cadastros ou sugestões recebidos"></canvas></div></div>`;
+ placarAnima($("#placar"),PLC);
+ v.querySelectorAll(".kpi .cnt").forEach(c=>contar(c,Number(c.dataset.n),c.dataset.s||""));
+ const pb=$("#pulaBtn");if(pb)pb.onclick=()=>{JOGO.pula++;render()};
  /* gráfico 1: categorias */
  const surf=chartBase();
  const cats=SEGS.filter(s=>A.some(f=>f.segmento===s)),cnt=(s,k)=>A.filter(f=>f.segmento===s&&sit(f)[0]===k).length;
  const serie=[["Completos","ok",COR.ok],["Falta contato","warn",COR.warn],["Falta estado","bad",COR.bad]];
  $("#tCat").innerHTML=`<table><thead><tr><th>Categoria</th>${serie.map(s=>`<th>${s[0]}</th>`).join("")}</tr></thead><tbody>${cats.map(s=>`<tr><td>${SEGN[s]}</td>${serie.map(x=>`<td>${cnt(s,x[1])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
  if(window.Chart){
+  const centro={id:"centro",afterDraw(ch){if(ch.config.type!=="doughnut")return;const {ctx,chartArea:a}=ch,t=ch.data.datasets[0].data.reduce((x,y)=>x+y,0),cs=getComputedStyle(document.documentElement);ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=cs.getPropertyValue("--fg");ctx.font="800 34px Barlow, system-ui, sans-serif";const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;ctx.fillText(t,cx,cy-8);ctx.font="600 16px Barlow, system-ui, sans-serif";ctx.fillStyle=cs.getPropertyValue("--dim");ctx.fillText("total",cx,cy+18);ctx.restore()}};
+  const rosca=(id,lab,dat,cor)=>GRAFS.push(new Chart($(id),{type:"doughnut",data:{labels:lab,datasets:[{data:dat,backgroundColor:cor,borderColor:surf,borderWidth:3,hoverOffset:8}]},options:{cutout:"62%",animation:{animateRotate:true,duration:1100},plugins:{legend:{position:"bottom",labels:{boxWidth:16,padding:12}},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} (${Math.round(100*c.parsed/(c.dataset.data.reduce((x,y)=>x+y,0)||1))}%)`}}}},plugins:[centro]}));
+  rosca("#gSaude",["Completos","Falta contato","Falta estado"],[A.filter(f=>sit(f)[0]==="ok").length,A.filter(f=>sit(f)[0]==="warn").length,A.filter(f=>sit(f)[0]==="bad").length],[COR.ok,COR.warn,COR.bad]);
+  const st={};cad.forEach(c=>{st[c.status]=(st[c.status]||0)+1});const ck=Object.keys(st),cm={pendente:COR.warn,aprovado:COR.ok,aprovada:COR.ok,publicado:COR.ok,publicada:COR.ok,recusado:COR.bad,recusada:COR.bad,visto:COR.s1};
+  if(ck.length)rosca("#gSit",ck,ck.map(k=>st[k]),ck.map((k,i)=>cm[k]||[COR.s1,COR.s2,"#8a63d2","#3aa6a6"][i%4]));else $("#gSit").replaceWith(Object.assign(document.createElement("p"),{className:"note",textContent:"Ainda não há cadastros."}));
   GRAFS.push(new Chart($("#gCat"),{type:"bar",data:{labels:cats.map(s=>SEGN[s]),datasets:serie.map(([n,k,c])=>({label:n,data:cats.map(s=>cnt(s,k)),backgroundColor:c,borderColor:surf,borderWidth:{right:2},borderRadius:4,borderSkipped:false,barPercentage:.7}))},
    options:{indexAxis:"y",scales:{x:{stacked:true,grid:{display:false},ticks:{precision:0}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:"top",labels:{boxWidth:16}},tooltip:{mode:"index",intersect:false}}}}));
   /* gráfico 3: semanas */
@@ -318,14 +382,14 @@ VIEWS.geral=async v=>{
    options:{scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:Chart.defaults.borderColor+"55"}},x:{grid:{display:false}}},plugins:{legend:{position:"top",labels:{boxWidth:16}},tooltip:{mode:"index",intersect:false}}}}));
  }else{$("#gCat").replaceWith(Object.assign(document.createElement("p"),{className:"note",textContent:"Gráfico indisponível (sem internet para carregar o Chart.js). Veja a tabela."}))}
  /* mapa por UF */
- const porUF={};A.forEach(f=>(f.ufs||[]).forEach(u=>porUF[u]=(porUF[u]||0)+1));const mx=Math.max(1,...Object.values(porUF));
+ const porUF={},nBR=A.filter(f=>(f.ufs||[]).includes("BR")).length;A.forEach(f=>(f.ufs||[]).filter(u=>u!=="BR").forEach(u=>porUF[u]=(porUF[u]||0)+1));const mx=Math.max(1,...Object.values(porUF));
  const faixa=n=>n?Math.min(RAMPA.length-1,Math.floor((n/mx)*RAMPA.length-1e-9)):-1;
  try{const svg=await (await fetch("mapa-brasil.svg")).text();$("#mapaUF").innerHTML=svg;
   $("#mapaUF").querySelectorAll("path[data-uf]").forEach(p=>{const u=p.dataset.uf,n=porUF[u]||0,i=faixa(n);p.style.fill=i<0?"var(--panel2)":RAMPA[i];const t=document.createElementNS("http://www.w3.org/2000/svg","title");t.textContent=`${u}: ${n} fabricante(s)`;p.appendChild(t);p.setAttribute("tabindex","0");p.setAttribute("role","button");p.setAttribute("aria-label",`${u}: ${n} fabricante(s)`)});
   const mostra=e=>{const p=e.target.closest("path[data-uf]");if(p)$("#mapaInfo").innerHTML=`<b>${p.dataset.uf}</b>: ${porUF[p.dataset.uf]||0} fabricante(s) ativo(s)`};
   $("#mapaUF").addEventListener("click",mostra);$("#mapaUF").addEventListener("keydown",e=>{if(e.key==="Enter")mostra(e)});
   const fx=RAMPA.map((c,i)=>{const lo=Math.floor(i*mx/RAMPA.length)+1,hi=Math.floor((i+1)*mx/RAMPA.length);return lo>hi?"":`<span><i style="background:${c}"></i>${lo===hi?lo:lo+"–"+hi}</span>`}).join("");
-  $("#mapaLeg").innerHTML=`<span><i style="background:var(--panel2);border:1px solid var(--line)"></i>0</span>`+fx+`<span>· ${A.length-comUF} sem estado</span>`;
+  $("#mapaLeg").innerHTML=`<span><i style="background:var(--panel2);border:1px solid var(--line)"></i>0</span>`+fx+`<span>· ${nBR} nacionais (BR)</span><span>· ${A.length-comUF} sem estado</span>`;
  }catch(e){$("#mapaUF").innerHTML=`<p class="note">Mapa indisponível.</p>`}
 };
 
@@ -427,7 +491,7 @@ function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inv
  const F=$("#fiF"),S=$("#fiS");
  const linha=()=>({nome:F.nome.value.trim(),segmento:F.segmento.value,telefones:F.telefones.value.split("\n").map(x=>x.trim()).filter(Boolean),celular:F.celular.value.trim()||null,email:F.email.value.trim()||null,ufs_manual:[...man].sort(),uf_sede:F.uf_sede.value||null,cidade:F.cidade.value.trim()||null,endereco:F.endereco.value.trim()||null,site:siteUrl(F.site.value),representante:F.representante.value.trim()||null,contato_nome:F.contato_nome.value.trim()||null,ativo:F.ativo.checked});
  const chips=()=>{const auto=new Set(dddUFs([...F.telefones.value.split("\n"),F.celular.value]));
-  $("#fiU").innerHTML=UFS.map(u=>auto.has(u)?`<button type="button" class="chip fixo" aria-pressed="true" title="Pelo DDD" disabled>${u}</button>`:`<button type="button" class="chip" data-u="${u}" aria-pressed="${man.has(u)}">${u}</button>`).join("")};
+  $("#fiU").innerHTML=UFS.map(u=>auto.has(u)?`<button type="button" class="chip fixo" aria-pressed="true" title="Pelo DDD" disabled>${u}</button>`:`<button type="button" class="chip" data-u="${u}" aria-pressed="${man.has(u)}">${u}</button>`).join("")+`<button type="button" class="chip" data-u="BR" aria-pressed="${man.has("BR")}" title="Atende o Brasil todo (marca de abrangência nacional)">BR · Brasil todo</button>`};
  chips();
  const marca=(k,t)=>{S.hidden=false;S.className="salvo"+(k?" "+k:"");S.textContent=t};
  let tm=null,fila=Promise.resolve();
@@ -514,7 +578,7 @@ function painelEtq(D,depois){document.querySelector(".lado")?.remove();const p=d
  p.querySelector("#lN").onsubmit=async e=>{e.preventDefault();const row={grupo:$("#lG").value.trim(),nome:$("#lE").value.trim(),ordem:Math.max(0,...D.etq.map(t=>t.ordem))+1};const {data,error}=await SB.from("maptec_etiquetas").insert(row).select().single();if(error){aviso("erro","Não criou: "+error.message);return}D.etq.push(data);mudou=true;painelEtq(D,depois);document.querySelector(".lado [data-ls]").hidden=false;document.querySelector(".lado [data-ls]").textContent="Criada ✓"};
  p.querySelector("[data-lx]").focus()}
 
-/* ===== Atendimento: WhatsApp do site + robô Tira-dúvidas ===== */
+/* ===== Atendimento: WhatsApp do site + robô Mapbot ===== */
 function faqAchar(L,txt){const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();const n=" "+nz(txt)+" ";let best=null,bs=0;
  for(const f of L){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return best}
 VIEWS.atend=async v=>{const [c,q]=await Promise.all([SB.from("maptec_config").select("valor").eq("chave","whatsapp_atendimento").maybeSingle(),SB.from("maptec_faq").select("*").order("ordem")]);
@@ -522,7 +586,7 @@ VIEWS.atend=async v=>{const [c,q]=await Promise.all([SB.from("maptec_config").se
  v.innerHTML=`<form class="card" id="wzF"><h2>Botão de WhatsApp no site</h2><p class="note">Número com DDD, só dígitos (o 55 do Brasil é colocado sozinho). Deixe vazio para esconder o botão. Mensagem que chega: "Olá, vim pelo MapTec".</p>
   <div class="bar"><label style="flex:1 1 240px">WhatsApp de atendimento<input id="wzN" inputmode="tel" placeholder="Ex.: 62 99999-9999" value="${esc(num.replace(/^55(?=\d{10,11}$)/,""))}"></label><button class="btn">Salvar número</button><span class="salvo" id="wzS" hidden></span></div>
   <p class="note" id="wzL">${num?`Teste: <a href="https://wa.me/${num}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">abrir conversa</a>`:"Sem número: o botão não aparece."}</p></form>
- <div class="card"><h2>Robô Tira-dúvidas</h2><p class="note">Responde por palavras-chave (sem IA). Para pôr um botão na resposta: <code>[[form:sug|Sugerir contato]]</code>. Formulários: sug, reclamar, assinar, disp, empresa, anunciar. Termos: <code>[[termos|Ver os Termos]]</code>.</p>
+ <div class="card"><h2>Robô Mapbot</h2><p class="note">Responde por palavras-chave (sem IA). Para pôr um botão na resposta: <code>[[form:sug|Sugerir contato]]</code>. Formulários: sug, reclamar, assinar, disp, empresa, anunciar. Termos: <code>[[termos|Ver os Termos]]</code>.</p>
   <div class="bar"><label style="flex:1 1 260px">Testar uma pergunta<input id="fqT" placeholder="Ex.: quanto custa o plano?"></label></div><div class="it" id="fqR" hidden></div></div>
  ${F===null?`<p class="note">A tabela maptec_faq ainda não existe no banco (migração de 08/11 pendente).</p>`:F.map(f=>faqForm(f)).join("")+faqForm({id:"",ordem:(F.at(-1)?.ordem||0)+1,pergunta:"",gatilhos:"",resposta:"",ativo:true})}`;
  $("#wzF").onsubmit=async e=>{e.preventDefault();let d=$("#wzN").value.replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;const s=$("#wzS");if(d&&!/^55\d{10,11}$/.test(d)){s.hidden=false;s.className="salvo erro";s.textContent="Número inválido";return}
@@ -736,8 +800,8 @@ VIEWS.cfg=async v=>{const {data}=await SB.from("maptec_config").select("*").orde
 /* ===== ações comuns ===== */
 let EDT=null;
 document.addEventListener("click",async e=>{const t=e.target;
- const c=t.closest("[data-c]");if(c){acao(()=>rpc("maptec_decidir_cadastro",{p_id:c.dataset.c,p_acao:c.dataset.a}));return}
- const s=t.closest("[data-s]");if(s){acao(()=>rpc("maptec_decidir",{p_id:s.dataset.s,p_acao:s.dataset.a}));return}
+ const c=t.closest("[data-c]");if(c){const px=e.clientX,py=e.clientY;acao(async()=>{await rpc("maptec_decidir_cadastro",{p_id:c.dataset.c,p_acao:c.dataset.a});premio(px,py,APROV.test(c.dataset.a))});return}
+ const s=t.closest("[data-s]");if(s){const px=e.clientX,py=e.clientY;acao(async()=>{await rpc("maptec_decidir",{p_id:s.dataset.s,p_acao:s.dataset.a});premio(px,py,APROV.test(s.dataset.a))});return}
  const d=t.closest("[data-doc]");if(d){linkPrivado(d.dataset.doc);return}
  const r=t.closest("[data-rec]");if(r){acao(()=>rpc("maptec_mover_reclamacao",{p_id:r.dataset.rec,p_status:document.querySelector(`[data-rs="${r.dataset.rec}"]`).value,p_motivo:document.querySelector(`[data-rm="${r.dataset.rec}"]`).value||null}));return}
  const l=t.closest("[data-lote]");if(l){const ids=[...document.querySelectorAll(".eSel:checked")].map(x=>x.value);if(!ids.length)return msg("Marque ao menos uma empresa.");acao(async()=>{const n=await rpc("maptec_decidir_empresas",{p_ids:ids,p_acao:l.dataset.lote});return n+" empresa(s): "+l.dataset.lote});return}

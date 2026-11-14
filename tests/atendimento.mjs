@@ -1,4 +1,4 @@
-// Testes do atendimento no site (botão de WhatsApp + robô Tira-dúvidas) e da busca por etiquetas.
+// Testes do atendimento no site (botão de WhatsApp + robô Mapbot) e da busca por etiquetas.
 // Uso: node tests/atendimento.mjs [URL]. Lê o banco real com a chave pública; o número de WhatsApp é simulado
 // só dentro do navegador do teste (nada é gravado).
 import { chromium, devices } from "playwright";
@@ -47,7 +47,7 @@ async function rodada(browser, nome, contexto) {
   ok(`[${nome}] com número, botão de WhatsApp aparece`, await page.isVisible("#wz"));
   ok(`[${nome}] link wa.me com "Olá, vim pelo MapTec"`, href === "https://wa.me/5562999990000?text=" + encodeURIComponent("Olá, vim pelo MapTec"), href);
   const temFaq = await page.isVisible("#botBtn");
-  ok(`[${nome}] botão do robô Tira-dúvidas`, temFaq, temFaq ? "" : "tabela maptec_faq ainda não existe (migração pendente)");
+  ok(`[${nome}] botão do robô Mapbot`, temFaq, temFaq ? "" : "tabela maptec_faq ainda não existe (migração pendente)");
   if (temFaq) {
     await page.click("#botBtn");
     ok(`[${nome}] robô abre com perguntas prontas`, (await page.$$("#botQs button")).length >= 5);
