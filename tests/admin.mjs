@@ -102,6 +102,8 @@ async function rodada(browser, nome, contexto) {
   await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
   await page.waitForSelector("#app:not([hidden]) .kpis", { timeout: 30000 }).catch(() => {});
   // Visão geral
+  { const t = await page.$eval("#tabs", (el) => ({ ox: getComputedStyle(el).overflowX, wrap: getComputedStyle(el).flexWrap, rolagem: el.scrollWidth > el.clientWidth + 1, h: el.getBoundingClientRect().height, tab: el.firstElementChild.getBoundingClientRect().height }));
+    ok(`[${nome}] abas quebram em linhas, sem rolagem horizontal`, t.ox !== "auto" && t.ox !== "scroll" && t.wrap === "wrap" && !t.rolagem, JSON.stringify(t)); }
   ok(`[${nome}] Visão geral é a primeira tela`, (await page.textContent(".tab.on")) === "Visão geral");
   ok(`[${nome}] 6 cartões no topo`, (await page.$$(".kpis .kpi")).length === 6, (await page.$$eval(".kpis .kpi", (k) => k.map((x) => x.innerText.split("\n").slice(0, 2).join(" ")).join(" | "))));
   ok(`[${nome}] lista "O que fazer agora"`, (await page.$$(".todo li")).length >= 1, await page.$$eval(".todo li", (l) => l.map((x) => x.innerText.replace(/\s+/g, " ")).join(" / ")));

@@ -21,7 +21,7 @@ label{display:grid;gap:4px;font-size:max(16px,.92rem);color:var(--mut);font-weig
 .btn{font:inherit;font-weight:700;font-size:1rem;min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:var(--goldfg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn.g{background:transparent;color:var(--fg);border-color:var(--line)}.btn.s{padding:6px 12px}.btn.r{background:transparent;color:var(--red);border-color:var(--red)}
 .btn:disabled{opacity:.5;cursor:default}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.tab{flex:0 0 auto}.tab.on{border-color:var(--gold);color:var(--acc);background:var(--panel2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding-bottom:6px}.tabs .tab{flex:0 1 auto;padding:5px 10px;font-size:.85rem;line-height:1.2;white-space:normal}@media(max-width:600px){.tabs .tab{flex:1 1 auto;min-width:110px}}.tab.on{border-color:var(--gold);color:var(--acc);background:var(--panel2)}
 .it{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:grid;gap:6px;min-width:0}
 .tag{font-size:max(16px,.85rem);border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--mut);display:inline-block}.tag.ok{border-color:var(--gold);color:var(--acc)}.tag.no{border-color:var(--red);color:var(--red)}
 .note{color:var(--dim);font-size:max(16px,.9rem);margin:0}pre{white-space:pre-wrap;font-size:max(16px,.85rem);color:var(--mut);margin:0;word-break:break-word}
@@ -198,7 +198,8 @@ async function entrar(){
  if(!pr.ok){msg("Sem conexão com o servidor. Sua sessão foi mantida; tente de novo em instantes.");$("#login").hidden=true;$("#recarregar").hidden=false;return}
  $("#recarregar").hidden=true;
  const perfil=pr.v;
- if(!perfil||perfil.ativo===false){avisoDepoisDeSair(perfil?"Esta conta está desativada. Fale com o root.":"Esta conta não tem acesso à gestão.");await SB.auth.signOut();return}
+ if(perfil&&perfil.ativo===false){msg("Esta conta está desativada. Fale com o root, ou saia e entre com outra conta.");$("#login").hidden=true;$("#mfa").hidden=true;$("#app").hidden=true;const q=$("#quem");q.hidden=false;q.textContent="Conta desativada";const s=$("#sair");s.hidden=false;s.textContent="Sair e entrar com outra conta";return}
+ if(!perfil){avisoDepoisDeSair("Esta conta não tem acesso à gestão.");await SB.auth.signOut();return}
  PERFIL=perfil;
  $("#login").hidden=true;$("#sair").hidden=false;
  const {data:{user}}=await SB.auth.getUser(),meta=(user&&user.user_metadata)||{};
