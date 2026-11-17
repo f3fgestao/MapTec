@@ -149,9 +149,9 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
  </header>
  <p class="msg" id="msg" role="status"></p>
  <div class="doors">
-  <button class="door" data-d="serv"><b>Preciso de um serviço</b><span>Ache quem resolve perto de você</span></button>
-  <button class="door" data-d="tec"><b>Sou mão de obra</b><span>Técnicos, eletricistas, engenheiros e empresas que executam</span></button>
-  <button class="door" data-d="emp"><b>Sou empresa ou fornecedor</b><span>Apareça na rede e anuncie</span></button>
+  <button class="door" data-d="serv"><b>BUSCO</b><span>Preciso de um serviço: ache quem resolve perto de você</span></button>
+  <button class="door" data-d="tec"><b>OFEREÇO</b><span>Sou mão de obra: técnicos, eletricistas, engenheiros e empresas que executam</span></button>
+  <button class="door" data-d="emp"><b>DEU MATCH</b><span>Empresa ou fornecedor: apareça na rede e anuncie</span></button>
  </div>
  <section class="panel" id="pServ" hidden>
   <h2>Preciso de um serviço</h2>
@@ -304,10 +304,12 @@ $("#clr").onclick=()=>{$("#q").value="";$("#uf").value="";$("#cid").value="";$("
 $("#leg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){$("#uf").value=b.dataset.u;refreshCid();carregaEmpCid();render()}});
 $("#list").addEventListener("click",e=>{if(e.target.id==="bMais"){buscaEmp(emPg+1);return}const c=e.target.closest(".cp");if(c){e.stopPropagation();copiar(c.dataset.cp);return}if(e.target.closest("#bSug2")){openForm("sug");return}});
 $("#seg").addEventListener("change",render);
-/* exemplos */
+/* exemplos (editáveis na Gestão > Configurações: maptec_config.home_exemplos) */
+function exemplos(L){if(!Array.isArray(L))return;const A=["growatt","nr35","mod","busca"];const it=L.map(x=>typeof x==="string"?{texto:x,acao:"busca"}:x).filter(x=>x&&String(x.texto||"").trim()).slice(0,6);if(!it.length)return;const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);document.querySelector(".ex").innerHTML="<span>Exemplos:</span>"+it.map(x=>{const a=A.includes(x.acao)?x.acao:"busca";return `<button data-ex="${a}"${a==="busca"?` data-q="${e(x.busca||x.texto)}"`:""}>${e(x.texto)}</button>`}).join("")}
 document.querySelector(".ex").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;const x=b.dataset.ex;
  if(x==="growatt"){setCat("inv");$("#q").value="Growatt";render();$(".grid").scrollIntoView({behavior:"smooth"})}
  if(x==="mod"){$("#q").value="";setCat("mod");$(".grid").scrollIntoView({behavior:"smooth"})}
+ if(x==="busca"){$("#q").value=b.dataset.q||b.textContent;render();$(".grid").scrollIntoView({behavior:"smooth"})}
  if(x==="nr35"){openDoor("serv");$("#sv1").value="Técnico com NR-35";$("#sv2").value="Anápolis/GO";const c=[...document.querySelectorAll("#fServ .checks input")].find(i=>i.value==="NR-35");if(c){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}))}document.querySelector("details.more").open=true}});
 /* logo e botão "voltar ao início" */
 const goTop=()=>window.scrollTo({top:0,behavior:"smooth"});
@@ -438,6 +440,7 @@ const lastDoor=store.get("mt_door");if(lastDoor)openDoor(lastDoor);
   SB.from("maptec_faq").select("pergunta,gatilhos,resposta,ordem").order("ordem")]);
  const C=Object.fromEntries((cfg.data||[]).map(x=>[x.chave,x.valor]));if(C.termos_versao)TERMOS=C.termos_versao;
  atendimento(C.whatsapp_atendimento,faq.data||[]);
+ exemplos(C.home_exemplos);
  const ETN=Object.fromEntries((etq.data||[]).map(t=>[t.id,t.nome])),FTG={};(fetq.data||[]).forEach(r=>{if(ETN[r.etiqueta_id])(FTG[r.fabricante_id]=FTG[r.fabricante_id]||[]).push(ETN[r.etiqueta_id])});
  const rl=C.responsavel_legal||{};if(rl.razao_social)$("#copy").textContent=`© ${new Date().getFullYear()} ${rl.razao_social}. Todos os direitos reservados.`;
  if(etq.data&&etq.data.length)renderTags(etq.data);
