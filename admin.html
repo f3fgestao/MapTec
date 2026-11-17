@@ -142,7 +142,7 @@ const QP=new URLSearchParams(location.search),HP=new URLSearchParams(location.ha
 let PRIMEIRO=["invite","recovery"].includes(HP.get("type"));
 /* sessão guardada no aparelho (chave fixa), renovada sozinha; nada neste arquivo apaga o armazenamento nem desloga por foco/rede */
 const SB=supabase.createClient(MAPTEC.url,MAPTEC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:"sb-nmzifhqivuhdfwlelmxp-auth-token"}});
-const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos",FN_EQ=MAPTEC.url+"/functions/v1/maptec-equipe";
+const FN=MAPTEC.url+"/functions/v1/maptec-pagamentos",FN_EQ=MAPTEC.url+"/functions/v1/maptec-equipe",FN_CT=MAPTEC.url+"/functions/v1/maptec-contato-site";
 const msg=t=>{$("#msg").textContent=t||""};
 const fmt=d=>d?new Date(d).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
 const dia=d=>d?new Date(d.length===10?d+"T12:00:00":d).toLocaleDateString("pt-BR"):"";
@@ -484,6 +484,7 @@ function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inv
   <div class="grid2"><label>Estado da sede (para 0800/4004)<select name="uf_sede">${ufOpts(f.uf_sede||"","—")}</select></label><label>Cidade<input name="cidade" value="${esc(f.cidade||"")}"></label></div>
   <label>Endereço<input name="endereco" value="${esc(f.endereco||"")}"></label>
   <label>Site (ex.: abb.com.br)<input name="site" inputmode="url" placeholder="abb.com.br" value="${esc(f.site||"")}"></label><p class="note" id="fiSite">${siteLink(f)} — confira telefone e endereço no site oficial e atualize aqui.</p>
+  <div><button type="button" class="btn g s" id="fiPux">⤓ Puxar contatos do site</button><div id="fiPuxR" hidden style="margin-top:8px;display:grid;gap:6px"></div></div>
   <div class="grid2"><label>Representante (empresa)<input name="representante" value="${esc(f.representante||"")}"></label><label>Contato (pessoa)<input name="contato_nome" value="${esc(f.contato_nome||"")}"></label></div>
   <p class="note">LGPD: prefira telefone geral e e-mail genérico da empresa. Nome ou e-mail de pessoa só com autorização dela.</p>
   <label class="ck"><input type="checkbox" name="ativo"${f.ativo?" checked":""}> Ativo (aparece no site)</label>
@@ -503,6 +504,22 @@ function ficha(f,depois){const novo=!f;f=f?{...f}:{nome:"",segmento:FF.seg||"inv
  const agenda=ms=>{if(novo&&!f.id)return;clearTimeout(tm);marca("ando","Alterado…");tm=setTimeout(salvar,ms)};
  F.addEventListener("input",e=>{if(e.target.name==="site")$("#fiSite").innerHTML=siteLink({site:F.site.value,nome:F.nome.value})+" — confira telefone e endereço no site oficial e atualize aqui.";if(e.target.name==="telefones"||e.target.name==="celular")chips();if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")agenda(900)});
  F.addEventListener("change",()=>agenda(50));
+ /* puxar contatos do site: só sugere; entra no cadastro o que a pessoa marcar e clicar em Adicionar */
+ $("#fiPux").onclick=async()=>{const R=$("#fiPuxR"),B=$("#fiPux"),site=F.site.value.trim();if(!site){R.hidden=false;R.innerHTML='<p class="note">Preencha o campo Site primeiro.</p>';return}
+  B.disabled=true;B.textContent="Lendo o site…";R.hidden=false;R.innerHTML='<p class="note">Lendo o site e as páginas de contato (até 30 s)…</p>';
+  try{const j=await fn({url:site},FN_CT);const ja=new Set([...F.telefones.value.split("\n"),F.celular.value,F.email.value].map(x=>x.trim().toLowerCase().replace(/\D/g,"")||x.trim().toLowerCase()));
+   const novo=v=>!ja.has(v.toLowerCase().replace(/\D/g,"")||v.toLowerCase());
+   const it=[...j.telefones.map(v=>["tel",v,"Telefone"]),...j.whatsapp.map(v=>["wz",v,"WhatsApp"]),...j.emails.map(v=>["mail",v,"E-mail"])].filter(x=>novo(x[1]));
+   const pg=`<p class="note">Lido: ${j.paginas_lidas.map(u=>esc(u.replace(/^https?:\/\/(www\.)?/,""))).join(" · ")}</p>`;
+   if(!it.length){R.innerHTML=pg+'<p class="note">Nada novo encontrado. Muitos sites escondem o telefone em imagem ou formulário: confira abrindo o link.</p>';return}
+   R.innerHTML=pg+'<p class="note"><b>Confira no site antes de aprovar.</b> Marque o que quer usar:</p>'+it.map((x,i)=>`<label class="ck"><input type="checkbox" data-pi="${i}"> ${x[2]}: <b>${esc(x[1])}</b></label>`).join("")+'<div class="bar"><button type="button" class="btn s" id="fiPuxOk">Adicionar marcados</button><button type="button" class="btn g s" id="fiPuxNo">Descartar</button></div>';
+   $("#fiPuxNo").onclick=()=>{R.hidden=true;R.innerHTML=""};
+   $("#fiPuxOk").onclick=()=>{const sel=[...R.querySelectorAll("[data-pi]:checked")].map(c=>it[+c.dataset.pi]);if(!sel.length){R.querySelector(".note:last-of-type").textContent="Nada marcado.";return}
+    const tels=F.telefones.value.split("\n").map(x=>x.trim()).filter(Boolean);
+    sel.forEach(([k,v])=>{if(k==="tel")tels.push(v);else if(k==="wz"){if(!F.celular.value.trim())F.celular.value=v;else tels.push(v+" (WhatsApp)")}else if(k==="mail"){if(!F.email.value.trim())F.email.value=v}});
+    F.telefones.value=[...new Set(tels)].join("\n");chips();R.hidden=true;R.innerHTML="";agenda(50)};
+  }catch(x){R.innerHTML=`<p class="note" style="color:var(--bad,#e11d48)">${esc(x.message||x)}</p>`}
+  finally{B.disabled=false;B.textContent="⤓ Puxar contatos do site"}};
  $("#fiU").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;const u=b.dataset.u;man.has(u)?man.delete(u):man.add(u);b.setAttribute("aria-pressed",man.has(u));agenda(50)};
  F.onsubmit=async e=>{e.preventDefault();if(!novo||f.id)return;const row=linha();marca("ando","Criando…");
   const {data,error}=await SB.from("maptec_fabricantes").insert(row).select().single();if(error){marca("erro","Não criou: "+error.message);return}
