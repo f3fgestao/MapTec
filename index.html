@@ -157,6 +157,20 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
 #botQs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}#botQs button{font:inherit;font-size:.85rem;background:transparent;border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:6px 10px;cursor:pointer}
 #botF{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}#botF input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 2026-11-18: BUSCO e OFEREÇO maiores e centralizados; mãos do DEU MATCH apagadas até a busca encontrar algo (classe .acesa) */
+.door:not(.match){justify-content:center}
+.door:not(.match) .dIc{position:absolute;left:22px;top:50%;transform:translateY(-50%)}
+.door:not(.match) .dGo{position:absolute;right:22px;top:50%;transform:translateY(-50%)}
+.door:not(.match) .dTx{flex:none;border-left:0;padding-left:0;text-align:center;justify-items:center}
+.door:not(.match) .dTx b{font-size:3.4rem}
+.door:not(.match) .dTx b::after{margin-inline:auto}
+.door.match .dPz{opacity:1;filter:none;box-shadow:0 0 0 9px rgba(245,179,1,.08),0 0 22px rgba(56,189,248,.5) inset,0 0 20px rgba(245,179,1,.35);transition:opacity .6s,filter .6s}
+.door.match .dHs{opacity:.28;filter:blur(1.2px) saturate(.3);animation:none;box-shadow:none;transition:opacity .6s,filter .6s}
+.door.match.acesa .dPz{opacity:.3;filter:blur(1.3px) saturate(.4);box-shadow:none}
+.door.match.acesa .dHs{opacity:1;filter:none;animation:hsBrilho 2.4s ease-in-out infinite}
+@media(max-width:700px){.door:not(.match){justify-content:flex-start}.door:not(.match) .dIc,.door:not(.match) .dGo{position:static;transform:none}.door:not(.match) .dTx{flex:1}.door:not(.match) .dTx b{font-size:2.3rem}.door.match .dTx{text-align:center;justify-items:center;border-left:0;padding-left:0}.door.match .dTx b::after{margin-inline:auto}.door.match .dTx em{justify-self:center}.door.match.acesa .dHs{animation-name:hsBrilhoP}}
+@media(prefers-reduced-motion:reduce){.door.match.acesa .dHs{animation:none;box-shadow:0 0 0 9px rgba(245,179,1,.15),0 0 30px rgba(245,179,1,.7)}}
 </style>
 <style>html,body{margin:0}body{font-size:14px}img{max-width:100%}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -346,6 +360,8 @@ document.querySelector(".ex").addEventListener("click",e=>{const b=e.target.clos
  if(x==="mod"){$("#q").value="";setCat("mod");$(".grid").scrollIntoView({behavior:"smooth"})}
  if(x==="busca"){$("#q").value=b.dataset.q||b.textContent;render();$(".grid").scrollIntoView({behavior:"smooth"})}
  if(x==="nr35"){openDoor("serv");$("#sv1").value="Técnico com NR-35";$("#sv2").value="Anápolis/GO";const c=[...document.querySelectorAll("#fServ .checks input")].find(i=>i.value==="NR-35");if(c){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}))}document.querySelector("details.more").open=true}});
+/* DEU MATCH: as mãos acendem quando a pesquisa encontra resultado */
+(()=>{const m=document.querySelector(".door.match"),L=$("#list");if(!m||!L)return;const at=()=>m.classList.toggle("acesa",$("#q").value.trim().length>=2&&!!L.querySelector(".row"));new MutationObserver(at).observe(L,{childList:true,subtree:true});$("#q").addEventListener("input",at);at()})();
 /* logo e botão "voltar ao início" */
 const goTop=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("#logoTop").onclick=goTop;$("#logoTop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goTop()}});
