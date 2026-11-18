@@ -19,6 +19,7 @@
   "permissions": {
     "additionalDirectories": [
       "C:\\@\\_SegundoCerebro-FC"
-    ]
+    ],
+    "defaultMode": "default"
   }
 }

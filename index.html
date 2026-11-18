@@ -33,11 +33,30 @@ h1{font-family:var(--fd);font-size:2.6rem;line-height:1;margin:0;letter-spacing:
 .search input:focus{outline:none;border-color:var(--gold)}
 .ex{display:flex;flex-wrap:wrap;gap:6px;font-size:.85rem}
 .ex button{font:inherit;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}
-.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:700px){.doors{grid-template-columns:1fr}}
-.door{font:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--fg);cursor:pointer;display:grid;gap:2px}
-.door b{font-family:var(--fd);font-size:1.35rem}.door span{color:var(--mut);font-size:.9rem}
-.door.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+/* portas BUSCO / OFEREÇO / DEU MATCH (cartões neon, layout aprovado em 2026-11-18) */
+.dTit{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 0;font-family:var(--fd);font-weight:700;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;color:#F8FAFC}
+.dTit::before,.dTit::after{content:"";flex:1;max-width:240px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#38bdf8)}
+.dTit::after{background:linear-gradient(90deg,#38bdf8,transparent)}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.door{position:relative;overflow:hidden;font:inherit;text-align:left;color:#fff;cursor:pointer;display:flex;align-items:center;gap:20px;padding:24px 22px;border-radius:20px;border:1.5px solid rgba(56,189,248,.7);background:radial-gradient(130% 150% at 0% 0%,#2563eb 0%,#1340b8 32%,#0c2370 70%,#0a1a55 100%);box-shadow:0 0 0 1px rgba(125,211,252,.12) inset,0 0 26px rgba(37,99,235,.45);transition:transform .15s,box-shadow .15s,border-color .15s}
+.door:hover,.door:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(125,211,252,.25) inset,0 0 38px rgba(56,189,248,.6);outline:none}
+.door.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 0 30px rgba(245,179,1,.45)}
+.dIc{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#0e2f8a 0%,#081a52 70%);border:2px solid rgba(56,189,248,.85);box-shadow:0 0 0 9px rgba(56,189,248,.08),0 0 22px rgba(56,189,248,.55) inset,0 0 18px rgba(56,189,248,.35)}
+.dIc svg{width:56px;height:56px;overflow:visible;filter:drop-shadow(0 0 4px rgba(125,211,252,.85))}.dIc svg *{fill:none;stroke:#7dd3fc;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.dIc svg .grosso{stroke-width:5}
+.dTx{flex:1;min-width:0;display:grid;gap:10px;padding-left:20px;border-left:1px solid rgba(125,211,252,.35)}
+.dTx b{font-family:var(--fd);font-weight:700;font-size:2.8rem;line-height:.95;letter-spacing:.02em;background:linear-gradient(180deg,#fff 40%,#c7d7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dTx b::after{content:"";display:block;width:46px;height:3px;border-radius:2px;margin-top:12px;background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+.dTx em{font-style:normal;color:#dbeafe;font-size:1.1rem}
+.dGo{flex:none;font-style:normal;font-size:2.6rem;line-height:1;color:#38bdf8;text-shadow:0 0 10px rgba(56,189,248,.7)}
+.door.match{grid-column:1/-1;justify-content:center;border-color:rgba(245,179,1,.75);background:radial-gradient(90% 160% at 30% 50%,#1b2a85 0%,#111b5c 45%,#0b1236 100%);box-shadow:0 0 0 1px rgba(245,179,1,.15) inset,0 0 30px rgba(91,33,182,.45)}
+.door.match .dIc{border-color:var(--gold);box-shadow:0 0 0 9px rgba(245,179,1,.08),0 0 22px rgba(56,189,248,.5) inset,0 0 20px rgba(245,179,1,.35)}
+.door.match .dIc svg{filter:drop-shadow(0 0 4px rgba(245,179,1,.7))}.door.match .dIc svg .pz1{stroke:var(--gold)}.door.match .dIc svg .pz2{stroke:#60a5fa}.door.match .dIc svg .rai{stroke:#e0f2fe;stroke-width:1.8}
+.door.match .dTx{border-left:0;padding-left:0;text-align:center;justify-items:center}
+.door.match .dTx b{font-style:italic;font-size:3.4rem;background:none;color:#fff;white-space:nowrap}
+.door.match .dTx b .g{background:linear-gradient(180deg,#FFE38A,#F5B301 55%,#B98200);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.door.match .dTx b::after{width:auto;margin-inline:-30px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:none}
+.door.match .dGo{color:var(--gold);text-shadow:0 0 10px rgba(245,179,1,.6)}
+@media(max-width:700px){.doors{grid-template-columns:1fr;gap:12px}.door{gap:14px;padding:18px 16px}.dIc{width:66px;height:66px;box-shadow:0 0 0 6px rgba(56,189,248,.08),0 0 16px rgba(56,189,248,.5) inset}.dIc svg{width:40px;height:40px}.dTx{padding-left:14px;gap:8px}.dTx b{font-size:2.1rem}.dTx em{font-size:.98rem}.door.match .dTx b{font-size:2.15rem}.dGo{font-size:2rem}.dTit{font-size:.92rem;letter-spacing:.08em;text-align:center}.dTit::before,.dTit::after{max-width:28px}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
 .panel h2{font-family:var(--fd);font-size:1.6rem;margin:0}.panel p{margin:0;color:var(--mut)}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -148,10 +167,11 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
   <div class="ex"><span>Exemplos:</span><button data-ex="growatt">suporte Growatt</button><button data-ex="nr35">técnico com NR-35 em Anápolis</button><button data-ex="mod">fornecedor de módulos</button></div>
  </header>
  <p class="msg" id="msg" role="status"></p>
+ <p class="dTit">Como podemos conectar você?</p>
  <div class="doors">
-  <button class="door" data-d="serv"><b>BUSCO</b><span>Preciso de um serviço: ache quem resolve perto de você</span></button>
-  <button class="door" data-d="tec"><b>OFEREÇO</b><span>Sou mão de obra: técnicos, eletricistas, engenheiros e empresas que executam</span></button>
-  <button class="door" data-d="emp"><b>DEU MATCH</b><span>Empresa ou fornecedor: apareça na rede e anuncie</span></button>
+  <button class="door" data-d="serv"><i class="dIc" aria-hidden="true"><svg viewBox="6 6 36 36"><circle cx="21" cy="21" r="11"/><path class="grosso" d="M29.5 29.5l9 9"/></svg></i><span class="dTx"><b>BUSCO</b><em>Busco um serviço</em></span><i class="dGo" aria-hidden="true">›</i></button>
+  <button class="door" data-d="tec"><i class="dIc" aria-hidden="true"><svg viewBox="5 5 38 40"><path d="M13 19a11 11 0 0 1 22 0"/><path d="M11 19h26"/><path d="M24 8v5"/><path d="M15 21a9 9 0 0 0 18 0"/><path d="M8 43c0-7 6-12 13-12"/><path d="M33 29l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z"/><path d="M30 37l2.2 2.2L36.5 35"/></svg></i><span class="dTx"><b>OFEREÇO</b><em>Sou prestador de serviço</em></span><i class="dGo" aria-hidden="true">›</i></button>
+  <button class="door match" data-d="emp"><i class="dIc" aria-hidden="true"><svg viewBox="4 9 40 32"><path class="pz1" d="M6 17h7a3.5 3.5 0 1 1 7 0h4v7a3.5 3.5 0 1 0 0 7v7H6v-7a3.5 3.5 0 1 0 0-7z"/><path class="pz2" d="M24 17h7a3.5 3.5 0 1 1 7 0h4v21H24v-7a3.5 3.5 0 1 1 0-7z"/><path class="rai" d="M22 12l3 6-3 3 4 6M25 36l-2 4"/></svg></i><span class="dTx"><b>DEU <span class="g">MATCH</span></b><em>Conectando necessidades e soluções</em></span><i class="dGo" aria-hidden="true">›</i></button>
  </div>
  <section class="panel" id="pServ" hidden>
   <h2>Preciso de um serviço</h2>
