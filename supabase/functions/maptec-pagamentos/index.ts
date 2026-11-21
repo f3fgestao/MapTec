@@ -38,7 +38,7 @@ async function checkout(b: Record<string, string>, root: boolean) {
   if (a.status !== "aguardando_pagamento") return json({ erro: "Esta assinatura não está aguardando pagamento" }, 409);
   const prod = a.maptec_produtos as unknown as { nome: string; periodo: string };
   const gw = gateway(String((await cfg("gateway")) ?? "simulado"));
-  if (prod.periodo === "mensal") {
+  if (prod.periodo === "mensal" && gw.nome !== "infinitepay") { // InfinitePay: mensal vira link de cobrança
     const z = await gw.criarAutorizacao({ id: a.id, valor: Number(a.valor), dia: a.dia_cobranca, descricao: prod.nome });
     await db.rpc("maptec_fin_guardar_autorizacao", { p: { assinatura_id: a.id, provedor: gw.nome, ...z } });
     return json({ tipo: "autorizacao", qr: z.qr_payload, expira_em: z.expira_em, ref: z.gateway_id });

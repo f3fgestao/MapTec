@@ -235,9 +235,9 @@ $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.
 $("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
 /* cada aba pertence a uma área; o banco confere de novo em toda leitura e escrita (maptec_pode) */
-const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes"};
+const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base"};
 const podeAba=k=>!!PERFIL&&(PERFIL.papel==="root"||(!["equipe","cfg"].includes(k)&&(PERFIL.permissoes||[]).includes(AREA[k])));
 const abasOk=()=>ABAS.filter(x=>podeAba(x[0]));
 let aba="geral",GRAFS=[];
@@ -825,7 +825,7 @@ VIEWS.cfg=async v=>{const {data}=await SB.from("maptec_config").select("*").orde
  const flag=(k,t)=>`<label style="display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--fg)"><input type="checkbox" data-flag="${k}"${C[k]?" checked":""}>${t}</label>`;
  v.innerHTML=`<div class="card"><h2>Funções</h2>${flag("FEATURE_PAGAMENTOS","Pagamentos no site (Pix) — manter desligado até gateway e CNPJ")}${flag("FEATURE_RECLAMACOES","Publicar reclamações — só após revisão do advogado")}${flag("FEATURE_MATCH","Deu match (fase 2)")}${flag("FEATURE_NFSE","Emissão de NFS-e")}</div>
  <form class="card" id="cRL"><h2>Responsável legal (termos/LGPD/CDC)</h2><label>Razão social<input id="rlR" value="${esc(rl.razao_social||"")}"></label><label>CNPJ<input id="rlC" value="${esc(rl.cnpj||"")}"></label><button class="btn s">Salvar</button></form>
- <form class="card" id="cGW"><h2>Gateway de pagamento</h2><label>Gateway ativo<select id="gw">${["simulado","asaas","efi","banco"].map(g=>`<option${g===C.gateway?" selected":""}>${g}</option>`).join("")}</select></label><p class="note">As chaves do gateway ficam só nos secrets das Edge Functions (painel do Supabase), nunca aqui.</p><button class="btn s">Salvar</button></form>
+ <form class="card" id="cGW"><h2>Gateway de pagamento</h2><label>Gateway ativo<select id="gw">${["simulado","infinitepay","asaas","efi","banco"].map(g=>`<option${g===C.gateway?" selected":""}>${g}</option>`).join("")}</select></label><label>InfiniteTag (handle da InfinitePay, sem $)<input id="ipH" value="${esc(C.infinitepay_handle||"")}" placeholder="ex.: maptec"></label><p class="note">As chaves do gateway ficam só nos secrets das Edge Functions (painel do Supabase), nunca aqui.</p><button class="btn s">Salvar</button></form>
  <form class="card" id="cTV"><h2>Versão dos termos</h2><input id="tv" value="${esc(C.termos_versao||"")}"><button class="btn s">Salvar</button></form>
  <form class="card" id="cEx"><h2>Exemplos da busca (tela inicial)</h2><p class="note">Botões que aparecem embaixo da caixa de pesquisa. De 1 a 6, até 40 caracteres. "Ação" diz o que o botão faz ao ser tocado.</p><div id="exL" style="display:grid;gap:6px"></div><div class="bar"><button type="button" class="btn g s" id="exAdd">+ Adicionar</button><button class="btn s">Salvar</button></div></form>`;
  const EXA={busca:"Pesquisar o texto",growatt:"Suporte Growatt (inversores)",nr35:"Pedido: técnico NR-35",mod:"Fornecedores de módulos"};
@@ -838,7 +838,7 @@ VIEWS.cfg=async v=>{const {data}=await SB.from("maptec_config").select("*").orde
  v.querySelectorAll("[data-flag]").forEach(c=>c.onchange=()=>{if(!confirm((c.checked?"Ligar ":"Desligar ")+c.dataset.flag+"?")){c.checked=!c.checked;return}acao(async()=>{const {error}=await SB.from("maptec_config").update({valor:c.checked}).eq("chave",c.dataset.flag);if(error)throw error})});
  const salva=(k,val)=>acao(async()=>{const {error}=await SB.from("maptec_config").update({valor:val}).eq("chave",k);if(error)throw error},"Salvo.");
  $("#cRL").onsubmit=e=>{e.preventDefault();salva("responsavel_legal",{razao_social:$("#rlR").value.trim(),cnpj:$("#rlC").value.trim()})};
- $("#cGW").onsubmit=e=>{e.preventDefault();salva("gateway",$("#gw").value)};
+ $("#cGW").onsubmit=e=>{e.preventDefault();salva("gateway",$("#gw").value);salva("infinitepay_handle",$("#ipH").value.trim().replace(/^\$/,""))};
  $("#cTV").onsubmit=e=>{e.preventDefault();salva("termos_versao",$("#tv").value.trim())}};
 
 /* ===== ações comuns ===== */
@@ -868,4 +868,72 @@ document.addEventListener("visibilitychange",async()=>{
  try{const s=await sessaoViva();if(s&&!LOGADO&&$("#app").hidden&&$("#senha").hidden&&$("#mfa").hidden)entrar()}finally{VERIF=false}});
 $("#recarregarBtn").onclick=()=>entrar();
 entrar();
+
+/* ===== 2026-11-21: Editar dados — criar, editar, excluir e restaurar em convites, empresas, fabricantes, profissionais e pedidos ===== */
+const ED_UF=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+/* campo: [coluna, rótulo, tipo] — tipos: t texto, a texto longo, l lista (separada por vírgula), n número, b sim/não, uf, s:<opções> */
+const ED={
+ conv:{t:"maptec_convites",nome:"Convites",tit:c=>c.nome||c.nome_contato||"(sem nome)",sub:c=>[c.whatsapp,c.origem,c.status].filter(Boolean).join(" · "),
+  busca:["nome","nome_contato","whatsapp","origem"],ord:"criado_em",
+  campos:[["nome","Nome","t"],["nome_contato","Nome salvo no contato","t"],["whatsapp","WhatsApp (só números, com DDD)","t"],["tipo","Tipo","s:profissional,empresa,cliente"],["origem","Origem (grupo/lista)","t"],["canal","Canal","t"],["status","Situação","s:convidado,enviado,aceito,lgpd_ok,recusado,descadastrado"]],
+  novo:{status:"convidado",tipo:"profissional",origem:"Painel"},excluir:{status:"descadastrado"},restaurar:{status:"convidado"},excluido:c=>c.status==="descadastrado",apagar:true},
+ emp:{t:"maptec_empresas",nome:"Empresas",tit:c=>c.nome,sub:c=>[c.cidade,c.uf,c.grupo,c.ativo?"":"OCULTA"].filter(Boolean).join(" · "),
+  busca:["nome","razao","cnpj","cidade","email"],ord:"nome",
+  campos:[["nome","Nome fantasia","t"],["razao","Razão social","t"],["cnpj","CNPJ","t"],["telefones","Telefones (separe por vírgula)","l"],["email","E-mail","t"],["uf","Estado","uf"],["cidade","Cidade","t"],["grupo","Grupo","t"],["segmentos","Segmentos","a"],["desde","Desde","t"],["porte","Porte","t"],["status","Situação","s:pre_selecionada,aprovada,recusada"],["lista","Lista","s:principal,reserva,base"],["selo_docs","Documentos verificados","b"],["selo_qualidade","Selo de Qualidade","b"],["ativo","Aparece no site","b"]],
+  novo:{status:"aprovada",lista:"principal",ativo:true,origem:"Painel"},excluir:{ativo:false},restaurar:{ativo:true},excluido:c=>!c.ativo,apagar:false},
+ fab:{t:"maptec_fabricantes",nome:"Fabricantes",tit:c=>c.nome,sub:c=>[c.segmento,(c.ufs||[]).join(" "),c.ativo?"":"INATIVO"].filter(Boolean).join(" · "),
+  busca:["nome","segmento","email","cidade","representante"],ord:"nome",
+  campos:[["nome","Nome","t"],["segmento","Segmento","t"],["telefones","Telefones (separe por vírgula)","l"],["celular","Celular","t"],["email","E-mail","t"],["site","Site","t"],["representante","Representante","t"],["contato_nome","Nome do contato","t"],["endereco","Endereço","t"],["cidade","Cidade","t"],["uf_sede","Estado da sede","uf"],["ufs_manual","Estados atendidos (separe por vírgula)","l"],["observacao","Observação (aparece no site)","a"],["ativo","Aparece no site","b"]],
+  novo:{ativo:true},excluir:{ativo:false},restaurar:{ativo:true},excluido:c=>!c.ativo,apagar:true},
+ prof:{t:"maptec_profissionais",nome:"Profissionais",tit:c=>c.nome||"(sem nome)",sub:c=>[c.profissao,c.cidade,c.uf,c.status,c.ativo?"":"INATIVO"].filter(Boolean).join(" · "),
+  busca:["nome","profissao","cidade","whatsapp","email","registro"],ord:"criado_em",
+  campos:[["nome","Nome","t"],["profissao","Profissão","t"],["whatsapp","WhatsApp","t"],["email","E-mail","t"],["empresa","Empresa","t"],["cep","CEP","t"],["endereco","Endereço","t"],["cidade","Cidade","t"],["uf","Estado","uf"],["raio_km","Raio de atendimento (km)","n"],["ufs_extra","Outros estados atendidos (vírgula)","l"],["conselho","Conselho (CREA, CFT, CAU…)","t"],["registro","Nº do registro","t"],["formacao","Formação (vírgula)","l"],["nrs","NRs (vírgula)","l"],["segmentos","Segmentos (vírgula)","l"],["experiencia_anos","Experiência (anos)","n"],["hora_homem","Hora-homem (R$)","n"],["status","Situação","s:pendente,aprovado,recusado"],["docs_verificados","Registro conferido (Profissional Qualificado)","b"],["selo_qualidade","Selo de Qualidade","b"],["ativo","Ativo","b"],["observacao","Observação interna","a"]],
+  novo:{status:"aprovado",ativo:true},excluir:{ativo:false},restaurar:{ativo:true},excluido:c=>!c.ativo,apagar:true},
+ ped:{t:"maptec_pedidos",nome:"Pedidos de serviço",tit:c=>c.nome||"(sem nome)",sub:c=>[c.descricao&&c.descricao.slice(0,60),c.cidade,c.uf,c.status].filter(Boolean).join(" · "),
+  busca:["nome","descricao","cidade","whatsapp"],ord:"criado_em",
+  campos:[["nome","Nome do cliente","t"],["whatsapp","WhatsApp","t"],["descricao","O que precisa","a"],["cidade","Cidade","t"],["uf","Estado","uf"],["urgencia","Para quando","s:Hoje,Esta semana,Sem pressa"],["raio_km","Raio (km)","n"],["status","Situação","s:aberto,em_match,atendido,cancelado"],["observacao","Observação interna","a"]],
+  novo:{status:"aberto"},excluir:{status:"cancelado"},restaurar:{status:"aberto"},excluido:c=>c.status==="cancelado",apagar:true}};
+let EDF={t:"conv",q:"",n:0,exc:false};
+const edVal=(c,tp)=>{const v=c==null?"":c;if(tp==="l")return Array.isArray(v)?v.join(", "):v;return v};
+function edCampo([k,r,tp],x){const v=edVal(x[k],tp),id="ed_"+k;
+ if(tp==="b")return `<label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="${id}"${x[k]?" checked":""}>${esc(r)}</label>`;
+ if(tp==="a")return `<label>${esc(r)}<textarea id="${id}" rows="3">${esc(v)}</textarea></label>`;
+ if(tp==="uf")return `<label>${esc(r)}<select id="${id}"><option value="">—</option>${ED_UF.map(u=>`<option${u===v?" selected":""}>${u}</option>`).join("")}</select></label>`;
+ if(tp.startsWith("s:")){const o=tp.slice(2).split(",");if(v&&!o.includes(v))o.unshift(v);return `<label>${esc(r)}<select id="${id}"><option value="">—</option>${o.map(s=>`<option${s===v?" selected":""}>${esc(s)}</option>`).join("")}</select></label>`}
+ return `<label>${esc(r)}<input id="${id}"${tp==="n"?' inputmode="decimal"':""} value="${esc(v)}"></label>`}
+function edLer(cfg){const o={};for(const [k,,tp] of cfg.campos){const el=document.getElementById("ed_"+k);if(!el)continue;
+ if(tp==="b"){o[k]=el.checked;continue}let v=el.value.trim();
+ if(tp==="l"){o[k]=v?v.split(",").map(s=>s.trim()).filter(Boolean):[];continue}
+ if(tp==="n"){v=v.replace(",",".");o[k]=v===""?null:Number(v);if(o[k]!==null&&isNaN(o[k]))throw new Error(`"${cfg.campos.find(c=>c[0]===k)[1]}" precisa ser número`);continue}
+ if(k==="whatsapp")v=v.replace(/\D/g,"");o[k]=v===""?null:v}
+ if(cfg.t==="maptec_empresas"&&Array.isArray(o.segmentos))o.segmentos=o.segmentos.join(", ");
+ return o}
+function edAbre(cfg,x,depois){let d=document.getElementById("dDados");if(!d){d=document.createElement("dialog");d.id="dDados";d.className="ficha";document.body.appendChild(d)}
+ const novo=!x.id;d.innerHTML=`<form id="edF" autocomplete="off"><div class="cab"><h2>${novo?"Novo":"Editar"} · ${esc(cfg.nome)}</h2><button type="button" class="btn g s" id="edX">Fechar</button></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">${cfg.campos.map(c=>edCampo(c,x)).join("")}</div>
+ <div class="bar"><button class="btn">Salvar</button>${!novo?(cfg.excluido(x)?`<button type="button" class="btn g s" id="edRest">Restaurar</button>`:`<button type="button" class="btn r s" id="edExc">Excluir</button>`):""}${!novo&&cfg.apagar&&PERFIL&&PERFIL.papel==="root"?`<button type="button" class="btn r s" id="edApaga" title="Apaga de vez do banco">Apagar de vez</button>`:""}<span class="note" id="edS"></span></div></form>`;
+ const fecha=()=>d.close();d.querySelector("#edX").onclick=fecha;
+ const roda=async(f,ok)=>{const s=d.querySelector("#edS");s.textContent="Salvando…";try{const {error}=await f();if(error)throw error;s.textContent="";msg(ok);fecha();depois()}catch(e){s.textContent="Erro: "+(e.message||e)}};
+ d.querySelector("#edF").onsubmit=e=>{e.preventDefault();let o;try{o=edLer(cfg)}catch(er){d.querySelector("#edS").textContent=er.message;return}
+  if(cfg.t!=="maptec_convites"&&cfg.t!=="maptec_pedidos")o.atualizado_em=new Date().toISOString();if(cfg.t==="maptec_convites")o.atualizado_em=new Date().toISOString();
+  roda(()=>novo?SB.from(cfg.t).insert({...(cfg.novo||{}),...Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null&&!(Array.isArray(v)&&!v.length)))}):SB.from(cfg.t).update(o).eq("id",x.id),novo?"Criado ✓":"Salvo ✓")};
+ const b1=d.querySelector("#edExc");if(b1)b1.onclick=()=>{if(confirm("Excluir? Ele some do site, mas pode ser restaurado depois."))roda(()=>SB.from(cfg.t).update(cfg.excluir).eq("id",x.id),"Excluído (dá para restaurar) ✓")};
+ const b2=d.querySelector("#edRest");if(b2)b2.onclick=()=>roda(()=>SB.from(cfg.t).update(cfg.restaurar).eq("id",x.id),"Restaurado ✓");
+ const b3=d.querySelector("#edApaga");if(b3)b3.onclick=()=>{if(confirm("APAGAR DE VEZ? Isso não tem volta."))roda(()=>SB.from(cfg.t).delete().eq("id",x.id),"Apagado de vez")};
+ d.showModal();const f=d.querySelector("input,select,textarea");if(f)f.focus()}
+VIEWS.dados=async v=>{const cfg=ED[EDF.t];const POR=50;
+ let q=SB.from(cfg.t).select("*",{count:"exact"});
+ const qq=EDF.q.trim().replace(/[,()%*]/g," ");if(qq)q=q.or(cfg.busca.map(c=>`${c}.ilike.%${qq}%`).join(","));
+ q=q.order(cfg.ord,{ascending:cfg.ord==="nome"}).range(EDF.n*POR,EDF.n*POR+POR-1);
+ const {data,error,count}=await q;if(error)throw error;
+ v.innerHTML=`<div class="card"><h2>Editar dados</h2><p class="note">Escolha o que quer mexer, busque e clique para editar. "Excluir" tira do site mas guarda (dá para restaurar).</p>
+ <div class="bar">${Object.entries(ED).map(([k,c])=>`<button class="btn s${k===EDF.t?"":" g"}" data-edt="${k}">${c.nome}</button>`).join("")}</div>
+ <div class="bar"><label style="flex:1 1 260px">Buscar<input id="edQ" type="search" value="${esc(EDF.q)}" placeholder="Nome, cidade, telefone…"></label><button class="btn s" id="edNovo">+ Novo</button><span class="note">${count??0} encontrados</span></div>
+ <div class="tbl"><table class="resp"><thead><tr><th>Nome</th><th>Detalhes</th><th></th></tr></thead><tbody>${data.map((x,i)=>`<tr${cfg.excluido(x)?' style="opacity:.55"':""}><td data-l="Nome"><b>${esc(cfg.tit(x))}</b></td><td data-l="Detalhes" class="note">${esc(cfg.sub(x))}</td><td><button class="btn g s" data-edi="${i}">Editar</button></td></tr>`).join("")||'<tr><td colspan="3" class="note">Nada encontrado.</td></tr>'}</tbody></table></div>
+ <div class="bar"><button class="btn g s" id="edAnt"${EDF.n?"":" disabled"}>‹ Anterior</button><span class="note">Página ${EDF.n+1} de ${Math.max(1,Math.ceil((count||0)/POR))}</span><button class="btn g s" id="edProx"${(EDF.n+1)*POR<(count||0)?"":" disabled"}>Próxima ›</button></div></div>`;
+ v.querySelectorAll("[data-edt]").forEach(b=>b.onclick=()=>{EDF={t:b.dataset.edt,q:"",n:0};render()});
+ let tm;v.querySelector("#edQ").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{EDF.q=e.target.value;EDF.n=0;render().then(()=>{const i=document.getElementById("edQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})},400)};
+ v.querySelector("#edNovo").onclick=()=>edAbre(cfg,{...(cfg.novo||{})},render);
+ v.querySelector("#edAnt").onclick=()=>{EDF.n=Math.max(0,EDF.n-1);render()};v.querySelector("#edProx").onclick=()=>{EDF.n++;render()};
+ v.querySelector("tbody").onclick=e=>{const b=e.target.closest("[data-edi]");if(b)edAbre(cfg,data[+b.dataset.edi],render)}};
 </script></body></html>
