@@ -235,12 +235,12 @@ $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.
 $("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["mon","Monitor"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
 /* cada aba pertence a uma área; o banco confere de novo em toda leitura e escrita (maptec_pode) */
-const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base"};
+const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base",mon:"geral"};
 const podeAba=k=>!!PERFIL&&(PERFIL.papel==="root"||(!["equipe","cfg"].includes(k)&&(PERFIL.permissoes||[]).includes(AREA[k])));
 const abasOk=()=>ABAS.filter(x=>podeAba(x[0]));
-let aba="geral",GRAFS=[];
+let aba="mon",GRAFS=[];
 function montar(){const L=abasOk();if(!L.some(x=>x[0]===aba))aba=L[0]?L[0][0]:"";$("#tabs").innerHTML=L.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
 function ir(k){if(!podeAba(k)){msg("Você não tem acesso a esta área.");return}aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(b)ir(b.dataset.aba)});
@@ -936,4 +936,29 @@ VIEWS.dados=async v=>{const cfg=ED[EDF.t];const POR=50;
  v.querySelector("#edNovo").onclick=()=>edAbre(cfg,{...(cfg.novo||{})},render);
  v.querySelector("#edAnt").onclick=()=>{EDF.n=Math.max(0,EDF.n-1);render()};v.querySelector("#edProx").onclick=()=>{EDF.n++;render()};
  v.querySelector("tbody").onclick=e=>{const b=e.target.closest("[data-edi]");if(b)edAbre(cfg,data[+b.dataset.edi],render)}};
+
+/* ===== 2026-11-21: Monitor — quem pediu para entrar, quem entrou, quem perguntou, quem quer pagar, pedidos e CONTRATA-SE ===== */
+let MONH=24;
+const zapLk=w=>{const d=String(w||"").replace(/\D/g,"");if(!d)return"";const n=d.length<=11?"55"+d:d;return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(zapFmt(n)||d)}</a>`};
+const quando=d=>d?new Date(d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+VIEWS.mon=async v=>{const {data:m,error}=await SB.rpc("maptec_monitor",{p_horas:MONH});if(error)throw error;
+ const sec=(tit,n,cor,itens,vazio,ir)=>`<div class="card" style="border-left:4px solid ${cor}"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">${tit} <b style="color:${cor}">${n}</b></h2>${ir||""}</div>${itens.length?`<ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:6px">${itens.join("")}</ul>`:`<p class="note">${vazio}</p>`}</div>`;
+ const P=m.pedindo_para_entrar||[],E=m.entraram||[],Q=m.perguntas||[],G=m.querendo_pagar||[],PD=m.pedidos_abertos||[],VG=m.vagas_abertas||[];
+ v.innerHTML=`<div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Monitor do MapTec</h2><div class="bar">${[[24,"24 h"],[72,"3 dias"],[168,"7 dias"],[720,"30 dias"]].map(([h,t])=>`<button class="btn s${h===MONH?"":" g"}" data-monh="${h}">${t}</button>`).join("")}<button class="btn g s" id="monAt">↻ Atualizar</button></div></div><p class="note">Desde ${quando(m.desde)} · ${m.cadastros_periodo} cadastro(s) novo(s) · ${m.reclamacoes_novas} reclamação(ões) nova(s) · ${m.sugestoes_pendentes} sugestão(ões) pendente(s)</p></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+ ${sec("🙋 Pedindo para entrar",P.length,"#fab219",P.map(x=>`<li><b>${esc(x.nome)}</b> · ${esc(x.tipo)}${x.profissao?" · "+esc(x.profissao):""}${x.registro?' · <span class="sit ok">com registro</span>':""}<br><span class="note">${esc([x.cidade,x.uf].filter(Boolean).join("/"))} · ${zapLk(x.whatsapp)} · ${quando(x.em)}</span></li>`),"Ninguém esperando aprovação.",'<button class="btn s" data-ir="filas">Aprovar na Filas</button>')}
+ ${sec("✅ Entraram",E.length,"#0ca30c",E.map(x=>`<li><b>${esc(x.quem)}</b> · ${esc(x.como)}<br><span class="note">${esc(x.origem||"")} · ${quando(x.em)}</span></li>`),"Ninguém entrou no período.")}
+ ${sec("💬 Perguntaram ao Mapbot",Q.length,"#3987e5",Q.map(x=>`<li>${x.respondeu?"":'<span class="sit bad">sem resposta</span> '}${esc(x.pergunta)}<br><span class="note">${quando(x.em)}</span></li>`),"Nenhuma pergunta no período.",m.perguntas_sem_resposta?`<span class="sit bad">${m.perguntas_sem_resposta} sem resposta</span>`:"")}
+ ${sec("💳 Querendo pagar",G.length,"#eb6834",G.map(x=>`<li><b>${esc(x.quem||"(sem nome)")}</b> · ${esc(x.oque||"")} · R$ ${Number(x.valor||0).toFixed(2).replace(".",",")}<br><span class="note">${esc(x.situacao)} · ${zapLk(x.whatsapp)} · ${quando(x.em)}</span></li>`),"Ninguém tentando pagar no período.",'<button class="btn g s" data-ir="fin">Financeiro</button>')}
+ ${sec("🛠 Pedidos de serviço abertos",PD.length,"#8b5cf6",PD.map(x=>`<li><b>${esc(x.nome)}</b> precisa de: ${esc(x.descricao)}<br><span class="note">${esc([x.cidade,x.uf].filter(Boolean).join("/"))} · ${esc(x.urgencia||"")} · ${zapLk(x.whatsapp)} · ${quando(x.em)}</span></li>`),"Nenhum pedido aberto.",'<button class="btn g s" id="monPed">Editar pedidos</button>')}
+ ${sec("📢 CONTRATA-SE (vagas abertas)",VG.length,"#F5B301",VG.map(x=>`<li><b>${esc(x.titulo)}</b><br><span class="note">${esc([x.cidade,x.uf].filter(Boolean).join("/"))} · ${quando(x.em)}</span></li>`),"Nenhuma vaga aberta.",'<button class="btn s" id="monVaga">+ Nova vaga</button>')}
+ </div>`;
+ v.querySelectorAll("[data-monh]").forEach(b=>b.onclick=()=>{MONH=+b.dataset.monh;render()});
+ v.querySelector("#monAt").onclick=()=>render();
+ const ped=v.querySelector("#monPed");if(ped)ped.onclick=()=>{EDF={t:"ped",q:"",n:0};ir("dados")};
+ const vg=v.querySelector("#monVaga");if(vg)vg.onclick=()=>edAbre(ED.vaga,{...ED.vaga.novo},render)};
+ED.vaga={t:"maptec_vagas",nome:"Vagas (Contrata-se)",tit:c=>c.titulo,sub:c=>[c.empresa,c.cidade,c.uf,c.status,c.destaque?"DESTAQUE":""].filter(Boolean).join(" · "),
+ busca:["titulo","descricao","empresa","cidade","requisitos"],ord:"criado_em",
+ campos:[["titulo","Vaga (ex.: Supervisor de elétrica)","t"],["descricao","Descrição","a"],["requisitos","Requisitos (ex.: experiência CEMIG)","a"],["empresa","Empresa (aparece no site; deixe vazio para não mostrar)","t"],["cidade","Cidade","t"],["uf","Estado","uf"],["contato_nome","Contato de quem anunciou (não aparece no site)","t"],["whatsapp","WhatsApp de quem anunciou (não aparece no site)","t"],["origem","Origem (ex.: Grupo de WhatsApp)","t"],["ate","Válida até (AAAA-MM-DD)","t"],["status","Situação","s:aberta,preenchida,encerrada"],["destaque","Destaque no site","b"],["observacao","Observação interna","a"]],
+ novo:{status:"aberta",destaque:true,origem:"Painel"},excluir:{status:"encerrada"},restaurar:{status:"aberta"},excluido:c=>c.status!=="aberta",apagar:true};
 </script></body></html>

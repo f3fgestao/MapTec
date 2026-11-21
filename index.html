@@ -201,6 +201,17 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
 .dmV:hover{color:#93c5fd}
 .c3Sub{text-align:center;font-family:var(--fd);font-size:1.4rem;color:#e5edff;margin:8px 0 0}
 @media(max-width:900px){.doors.d3{grid-template-columns:1fr;gap:12px}.c3 .dIc{width:64px;height:64px}.c3 .dIc svg{width:38px;height:38px}.c3 .dTx b{font-size:2.2rem}.c3 .dTx em{font-size:.98rem}.c3{padding:16px 14px;gap:14px}.dmN{font-size:2.6rem}.c3Sub{font-size:1.15rem}}
+
+/* 2026-11-21: CONTRATA-SE em destaque */
+.ctr{border:2px solid var(--gold);border-radius:16px;padding:14px 16px;background:linear-gradient(90deg,rgba(245,179,1,.16),rgba(245,179,1,.03));display:grid;gap:12px;margin-top:6px;box-shadow:0 0 24px rgba(245,179,1,.25)}
+.ctrH{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.ctrH b{font-family:var(--fd);font-size:1.35rem}
+.ctrTag{background:var(--gold);color:#1a1200;font-family:var(--fd);font-weight:800;letter-spacing:.08em;padding:5px 12px;border-radius:8px;font-size:1.15rem;animation:ctrPisca 2.2s ease-in-out infinite}
+@keyframes ctrPisca{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.6)}50%{box-shadow:0 0 0 8px rgba(245,179,1,0)}}
+@media(prefers-reduced-motion:reduce){.ctrTag{animation:none}}
+.ctrL{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.vg{background:rgba(8,16,50,.75);border:1px solid rgba(245,179,1,.45);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.vg b{font-size:1.1rem;color:#fff}.vg p{margin:0;color:#dbeafe;font-size:.95rem}.vg .vgL{color:#FFE38A;font-size:.9rem}
+.vg a.btn{justify-self:start;margin-top:4px}
 </style>
 <style>html,body{margin:0}body{font-size:14px}img{max-width:100%}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -241,6 +252,7 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
    <div class="c3In"><select id="ofSel" aria-label="O que você quer cadastrar"><option value="">Ex: empresa, serviço, especialidade...</option><option value="empresa">Cadastrar minha empresa</option><option value="disp">Cadastrar meu serviço / mão de obra</option><option value="anunciar">Quero anunciar</option><option value="assinar">Ser Licenciado ou Membro</option></select></div>
   </div>
  </div>
+ <section id="ctr" class="ctr" hidden aria-label="Contrata-se: vagas no setor elétrico"><div class="ctrH"><span class="ctrTag">📢 CONTRATA-SE</span><b>Vagas no setor elétrico</b><span class="note">Tem interesse? Fale com o MapTec que a gente conecta você.</span></div><div class="ctrL" id="ctrL"></div></section>
  <p class="c3Sub">Encontre profissionais e empresas qualificados em todo o Brasil</p>
  <section class="panel" id="pServ" hidden>
   <h2>Preciso de um serviço</h2>
@@ -520,7 +532,7 @@ $("#ban").addEventListener("click",e=>{const a=e.target.closest("[data-ban]");if
 refreshLists();render();
 const lastDoor=store.get("mt_door");if(lastDoor&&lastDoor!=="serv")openDoor(lastDoor);
 (async()=>{try{
- SB=window.supabase.createClient(window.MAPTEC.url,window.MAPTEC.key,{auth:{persistSession:false}});
+ SB=window.supabase.createClient(window.MAPTEC.url,window.MAPTEC.key,{auth:{persistSession:false}});setTimeout(carregaVagas,300);
  const SEG={inversores:"inv",modulos:"mod",equipamentos:"equip",ferramentas:"equip",reles:"rele",transformadores:"trafo",epi:"epi",fios_cabos:"cabos",cursos:"cursos"};
  const [fab,cfg,etq,ban,fetq,faq]=await Promise.all([
   SB.from("maptec_fabricantes").select("id,nome,segmento,telefones,email,ufs,representante,contato_nome,celular,endereco,cidade,observacao").eq("ativo",true),
@@ -544,7 +556,7 @@ const lastDoor=store.get("mt_door");if(lastDoor&&lastDoor!=="serv")openDoor(last
 let FAQ=[],WZ="";
 function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.startsWith("55"))WZ="55"+WZ;
  if(/^55\d{10,11}$/.test(WZ)){$("#wz").href=`https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}`;$("#wz").hidden=false;document.body.classList.add("temWz")}else WZ="";
- FAQ=faq.filter(f=>f.pergunta&&f.resposta);$("#botBtn").hidden=!FAQ.length}
+ FAQ=faq.filter(f=>f.pergunta&&f.resposta);$("#botBtn").hidden=!FAQ.length;carregaVagas()}
 const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();
 function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}return bs>=2?best:null}
 const FORMS_OK=["sug","reclamar","assinar","disp","empresa","anunciar"];
@@ -558,10 +570,14 @@ function botDados(txt){const n=nz(txt),pal=n.split(" ").filter(w=>w.length>=3&&!
  const c=pal.map(catDaBusca).find(Boolean);
  if(c)return `Na categoria <b>${esc(CATN[c])}</b> tenho ${D.filter(d=>naCat(d,c)).length} contatos de suporte. Escolha o botão da categoria no topo da página, ou digite o nome do fabricante na caixa de pesquisa, e toque no seu estado no mapa para filtrar.`;
  return null}
+async function carregaVagas(){try{if(!SB)return;const {data,error}=await SB.rpc("maptec_vagas_publicas");if(error||!data||!data.length){$("#ctr").hidden=true;return}
+ $("#ctrL").innerHTML=data.map(x=>{const onde=[x.cidade,x.uf].filter(Boolean).join("/");const txt=`Olá! Tenho interesse na vaga "${x.titulo}"${onde?" ("+onde+")":""} que vi no MapTec.`;const href=WZ?`https://wa.me/${WZ}?text=${encodeURIComponent(txt)}`:`mailto:contato@maptec.app.br?subject=${encodeURIComponent("Vaga: "+x.titulo)}&body=${encodeURIComponent(txt)}`;
+  return `<div class="vg"><b>${esc(x.titulo)}</b>${x.empresa?`<p>${esc(x.empresa)}</p>`:""}${onde?`<span class="vgL">📍 ${esc(onde)}</span>`:""}${x.descricao?`<p>${esc(x.descricao)}</p>`:""}${x.requisitos?`<p><b style="font-size:.95rem">Requisitos:</b> ${esc(x.requisitos)}</p>`:""}<a class="btn s" target="_blank" rel="noopener" href="${href}">Tenho interesse</a></div>`}).join("");$("#ctr").hidden=false}catch(_){}}
+const botLog=(t,r)=>{try{if(SB)SB.rpc("maptec_bot_registrar",{p_pergunta:String(t).slice(0,300),p_respondeu:!!r}).then(()=>{},()=>{})}catch(_){}};
 function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
  if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Mapbot, o robô do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
  if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
- const dd=f&&f.ordem===1?null:botDados(txt);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
+ const dd=f&&f.ordem===1?null:botDados(txt);botLog(txt,!!(f||dd));if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
  botDiz(f?botTxt(f.resposta):dd?dd:`Não achei essa resposta aqui. ${WZ?`Fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"Escreva para"} <a href="mailto:contato@maptec.app.br">contato@maptec.app.br</a>.`,"ele")}
 function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Mapbot, o robô do MapTec, o <b>network da energia</b>: aqui você acha o suporte de fabricantes, empresas e profissionais do setor elétrico num mapa do Brasil. Escreva sua dúvida (ex.: <i>telefone da Growatt</i>) ou toque numa pergunta.","ele");$("#botQs").innerHTML=FAQ.slice(0,7).map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
 $("#botBtn").onclick=()=>botAbre($("#bot").hidden);$("#botX").onclick=()=>botAbre(false);
