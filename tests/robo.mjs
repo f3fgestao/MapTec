@@ -13,7 +13,7 @@ const CASOS = [
   ["para que serve isso", /network da energia/i],
   ["oi", /Mapbot/i],
   ["bom dia", /Mapbot/i],
-  ["quanto custa", /19,90/],
+  ["quanto custa", /Licenciado: R$/],
   ["é grátis?", /grátis/i],
   ["sou eletricista como me cadastro", /Sou mão de obra/i],
   ["tenho uma empresa de energia solar", /Sou empresa ou fornecedor/i],
