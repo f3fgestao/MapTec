@@ -8,6 +8,8 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 O site no ar (www.maptec.app.br) e o endereço de testes estão na versão `956e93a` (3 cartões menores, ícone novo do BUSCO, barras brancas, logo com slogan único). Tudo o que estava sem versionamento (`.github/`, `brainstorm/`, `juridico/`, `painel-f3f/`, `maptec-alteracoes-cirurgicas/`, `.bat`, docs, migração `20261121`) entrou no git em 23/11. Plano do domínio `maptec.com.br`: `docs/ESPELHO_MAPTEC_COM_BR.md`. Continua sem remoto GitHub configurado (`git remote -v` vazio).
 
+**23/11/2026:** adicionado `.gitattributes` (`*.bat text eol=crlf`). Decisão em andamento: domínio oficial passar a ser `www.maptec.com.br` com `maptec.app.br` virando 301; nada foi trocado no código nem no Cloudflare/Supabase ainda. Ocorrências de `maptec.app.br` mapeadas, aguardando o domínio novo estar ativo.
+
 ## Estado verificado em 22/11/2026
 
 | Item | Situação | Como foi verificado |
@@ -61,7 +63,7 @@ Não existe registro de qual commit foi publicado em testes e em produção, nem
 
 ## Banco de dados (migrações em `supabase/migrations`)
 
-Última migração na pasta: `20261121_maptec_robo_faq_v2.sql` (21/11 19:09), junto com as alterações do `index.html` ainda sem commit. Não há registro de que ela tenha sido aplicada no Supabase.
+Última migração na pasta: `20261121_maptec_robo_faq_v2.sql` (21/11 19:09), junto com as alterações do `index.html` ainda sem commit. **Conferida em 23/11/2026:** já está aplicada no Supabase F3F (maptec_faq: ordens 2, 19, 20 e 23 com atualizado_em 21/11 22:08; entradas 30 a 38 existem; preços e Fundador de 1.000 vagas batem com a migração).
 
 ## Como registrar a cada deploy (preencher)
 
