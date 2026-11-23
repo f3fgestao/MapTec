@@ -1,0 +1,73 @@
+# MapTec: histórico de versões
+
+Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@\MapTec` (`.git/logs/HEAD`) e das datas dos arquivos. Horários em Brasília.
+
+**Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
+
+## Atualização de 23/11/2026
+
+O site no ar (www.maptec.app.br) e o endereço de testes estão na versão `956e93a` (3 cartões menores, ícone novo do BUSCO, barras brancas, logo com slogan único). Tudo o que estava sem versionamento (`.github/`, `brainstorm/`, `juridico/`, `painel-f3f/`, `maptec-alteracoes-cirurgicas/`, `.bat`, docs, migração `20261121`) entrou no git em 23/11. Plano do domínio `maptec.com.br`: `docs/ESPELHO_MAPTEC_COM_BR.md`. Continua sem remoto GitHub configurado (`git remote -v` vazio).
+
+## Estado verificado em 22/11/2026
+
+| Item | Situação | Como foi verificado |
+|---|---|---|
+| Último commit | `a7d0766` (21/11 13:28): "visual: slogan, logo maior, cartões menores, contrata-se no menu" | histórico do git |
+| `index.html` | **alterado depois do último commit** (21/11 19:09). Há mudanças sem commit | data do arquivo x data do commit |
+| `dist/index.html` | build de 21/11 13:30, logo após o último commit. Não tem a barra branca de pesquisa no topo | data do arquivo e conteúdo |
+| Barra branca "Pesquise aqui o que você precisa" | existe só em `dev1.html` (04/11) e `dev3.html` (05/11), que são cópias antigas de desenvolvimento | busca no texto |
+| Versão no ar (www) | **NÃO CONFIRMADA.** O print de 22/11 mostra BUSCO e OFEREÇO grandes com DEU MATCH embaixo e barra branca no topo, que bate com o layout de 18/11 (commit `6302834`) | inferência; precisa ser confirmada |
+| Versão no endereço de testes | **NÃO CONFIRMADA** | sem registro |
+| Push para o GitHub | **NÃO CONFIRMADO.** O histórico local só registra commits | sem registro |
+
+## Lacuna principal
+
+Não existe registro de qual commit foi publicado em testes e em produção, nem de quando. Por isso não dá para afirmar o que está no ar. A correção é gravar uma linha a cada deploy (ver "Como registrar" abaixo).
+
+## Commits (do mais novo para o mais antigo)
+
+| Data | Hash | O que mudou |
+|---|---|---|
+| 22/11 17:57 | `956e93a` | Logo sem o "Network da energia" embutido; slogan único "O Network do Setor Elétrico" (inclui og-image) |
+| 22/11 17:51 | `309faf1` | Home: ícone do BUSCO de perfil com binóculo olhando para o OFEREÇO; barras de pesquisa brancas |
+| 22/11 17:32 | `e468c5b` | Teste do robô: preço sem valor fixo |
+| 22/11 17:32 | `3cd32a1` | Home: 3 cartões menores na mesma linha; DEU MATCH desencaixado até a busca achar algo, depois encaixa e mostra o número |
+| 21/11 13:28 | `a7d0766` | Visual: slogan, logo maior, cartões menores, "contrata-se" no menu |
+| 21/11 13:02 | `fd1673e` | Binóculo olhando para o OFEREÇO; quebra-cabeça do DEU MATCH se encaixa quando a busca acha itens |
+| 21/11 12:51 | `d17c9ca` | Monitor no admin, CONTRATA-SE em destaque, Mapbot registra perguntas; backup no roadmap |
+| 21/11 08:18 | `cdecce1` | Home com 3 cartões, painel "Editar dados", cadastro de profissional enxuto, gateway InfinitePay |
+| 18/11 20:00 | `6302834` | Home: BUSCO e OFEREÇO maiores e centralizados; mãos do DEU MATCH apagadas até a busca achar algo |
+| 18/11 19:55 | `f997ece` | DEU MATCH: quebra-cabeça apagado à esquerda e aperto de mãos iluminado à direita |
+| 18/11 18:31 | `1255bd8` | Home (celular): os 3 cartões com a mesma altura e o mesmo layout |
+| 18/11 18:21 | `8aa58db` | Home: cartões BUSCO / OFEREÇO / DEU MATCH no layout neon aprovado |
+| 17/11 19:00 | `3b3b84b` | Fabricantes: campo Observação. Empresas: formulário completo |
+| 17/11 18:55 | `5eb1741` | Fabricantes: botão "Puxar contatos do site" (função maptec-contato-site) |
+| 17/11 18:26 | `9f0a233` | Home: botões BUSCO / OFEREÇO / DEU MATCH e exemplos da busca editáveis na Gestão |
+| 15/11 22:24 | `069330f` | Correção: abas do painel em várias linhas e aviso de conta desativada |
+| 14/11 03:56 | `e2aa16a` | Teste: print da tela "Localizar empresa" |
+| 14/11 03:53 | `e20ca34` | Painel com placar animado, aprovação rápida e rosquinhas; robô vira Mapbot; rodapé |
+| 13/11 20:44 | `2f43054` | Botão Reclamar explica para que serve |
+| 13/11 20:22 | `4213644` | Texto "O que é o MapTec?" no robô e bloco na página inicial |
+| 13/11 19:53 | `9125eb2` | Robô Tira-dúvidas: FAQ ampliada, consulta fabricantes do site |
+| 13/11 17:14 | `be8abc7` | Nova identidade visual: logo, favicon, ícones, manifests e og-image |
+| 13/11 16:35 | `2496cc2` | Gestão: link do site de cada fabricante |
+| 12/11 16:13 | `e6638d3` | Painel: sessão persistente no celular; manifest do app |
+| 12/11 10:31 | `663776d` | Papéis de admin (root e diretora), aba Equipe, primeiro acesso por convite |
+| 11/11 20:33 | `3b07827` | Regra anti-duplicata, convites na base de contatos, docs sem Vercel |
+| 11/11 19:26 | `65697de` | Fluxo de convite, aba Convites e endereço de testes |
+| 11/11 14:30 | `18c159f` | Faxina da pasta |
+| 11/11 14:29 | `0085cf6` | Antes da faxina |
+| 02/11 00:33 | `42e20f5` | MapTec v2: app público, admin root com 2FA, financeiro Pix em sandbox |
+
+## Banco de dados (migrações em `supabase/migrations`)
+
+Última migração na pasta: `20261121_maptec_robo_faq_v2.sql` (21/11 19:09), junto com as alterações do `index.html` ainda sem commit. Não há registro de que ela tenha sido aplicada no Supabase.
+
+## Como registrar a cada deploy (preencher)
+
+| Data/hora | Ambiente | Commit | Arquivos com mudança sem commit? | Quem publicou | Conferido por |
+|---|---|---|---|---|---|
+| 22/11 ~18:00 | testes | `956e93a` | não | Claude | conferido no endereço de testes |
+| 22/11 ~19:00 | produção (www) | `956e93a` | não (só arquivos novos fora do dist) | Claude, a pedido do FC | texto da página conferido: slogan único, cartão DEU MATCH, logo (200) |
+| 23/11 | testes e produção | commit "Versiona tudo" (ver git log) | não | Claude, a pedido do FC | ver abaixo |
+| (a preencher no próximo deploy) | testes ou produção | hash | sim ou não | | |

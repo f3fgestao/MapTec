@@ -1,0 +1,40 @@
+name: Deploy MapTec
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "teste = link de teste (site oficial não muda) | producao = site oficial"
+        type: choice
+        options: [teste, producao]
+        default: teste
+      confirmar:
+        description: "Para producao, digite PUBLICAR"
+        required: false
+        default: ""
+concurrency:
+  group: deploy-maptec
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trava de segurança (produção)
+        if: ${{ inputs.ambiente == 'producao' && inputs.confirmar != 'PUBLICAR' }}
+        run: |
+          echo "Produção exige digitar PUBLICAR no campo 'confirmar'." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build + deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ inputs.ambiente }}" = "producao" ]; then
+            npm run deploy
+          else
+            npm run deploy:testes
+          fi

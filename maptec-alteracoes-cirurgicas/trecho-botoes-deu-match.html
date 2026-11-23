@@ -1,0 +1,39 @@
+<!-- =====================================================================
+     BLOCO DE SUBSTITUIÇÃO PARA O INDEX.HTML (MAPTEC)
+     Substitua APENAS a área dos botões abaixo de "Como podemos conectar você?"
+     ===================================================================== -->
+
+<div class="maptec-actions-bar">
+  <!-- Botão Esquerdo (Menor) -->
+  <button type="button" class="btn-compact btn-primary-action" id="btnPrecisoServico">
+    Preciso de serviço
+  </button>
+
+  <!-- Botão Central: DEU MATCH (Apenas ícone dinâmico) -->
+  <button 
+    type="button" 
+    class="btn-match-icon" 
+    id="btnDeuMatch" 
+    title="Deu Match — Conexões" 
+    aria-label="Deu Match"
+  >
+    <!-- ESTADO 1: BUSCANDO (Duas peças de quebra-cabeça tentando se encaixar) -->
+    <svg class="icon-searching" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path class="puzzle-left" d="M4 7h4a1.5 1.5 0 0 1 1.5 1.5c0 .8-.7 1.5-1.5 1.5v2c.8 0 1.5.7 1.5 1.5S8.8 15 8 15H4V7z"/>
+      <path class="puzzle-right" d="M13 6h6v8h-6v-2a1.5 1.5 0 0 0 0-3V6z"/>
+    </svg>
+
+    <!-- ESTADO 2: DEU MATCH (Duas mãozinhas se apertando) -->
+    <svg class="icon-matched" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 17a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h3l3-3 4 4-3 3"/>
+      <path d="M14 7l3-3 3 3v7a2 2 0 0 1-2 2h-3"/>
+      <path d="M8 14l2 2"/>
+      <path d="M10 12l2 2"/>
+    </svg>
+  </button>
+
+  <!-- Botão Direito (Menor) -->
+  <button type="button" class="btn-compact btn-secondary-action" id="btnSouProfissional">
+    Sou profissional
+  </button>
+</div>

@@ -1,0 +1,9 @@
+INSTRUÇÃO CIRÚRGICA PARA O CLAUDE (NÃO SOBRESCREVER O INDEX.HTML INTEIRO):
+
+Leia o arquivo `index.html` (e o CSS/JS associado) deste projeto e faça APENAS uma edição pontual (`Edit` / diff cirúrgico), preservando 100% do restante do código, textos, scripts e integrações existentes:
+
+1. No `<header>`: ajuste o CSS para `padding: 8px 16px`, `min-height: auto`, `background: transparent`, `border-bottom: 1px solid rgba(255, 255, 255, 0.08)` e reduza a imagem do logo (`header h1 img`) para `height: 32px; width: auto;`.
+2. Logo abaixo de "Como podemos conectar você?": substitua APENAS o container dos botões grandes atuais pelo trecho HTML do arquivo `trecho-botoes-deu-match.html` em anexo, mantendo os mesmos eventos de clique/abertura de seção que os botões antigos tinham.
+3. Adicione as regras do arquivo `estilos-compactos.css` e a função `atualizarEstadoDeuMatch` do arquivo `controle-match.js`, conectando-a ao evento real de match já existente no código.
+
+IMPORTANTE: Use a ferramenta de edição pontual (Edit) para alterar somente essas linhas sem reescrever o arquivo inteiro.
