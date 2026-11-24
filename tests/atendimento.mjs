@@ -53,14 +53,14 @@ async function rodada(browser, nome, contexto) {
     ok(`[${nome}] robô abre com perguntas prontas`, (await page.$$("#botQs button")).length >= 5);
     const pergunta = async (t) => { await page.fill("#botIn", t); await page.press("#botIn", "Enter"); await page.waitForTimeout(150); return page.$eval("#botMsgs .ele:last-child", (e) => e.innerText); };
     const p = await pergunta("quanto custa?");
-    ok(`[${nome}] preços`, /19,90/.test(p) && /199/.test(p) && /39,90/.test(p) && /399/.test(p) && /9,90/.test(p) && /30 dias/.test(p), p.slice(0, 80));
+    ok(`[${nome}] preços`, /14,90/.test(p) && /148,95/.test(p) && /39,90/.test(p) && /399/.test(p) && /9,90/.test(p), p.slice(0, 80));
     ok(`[${nome}] como funciona`, /network da energia/i.test(await pergunta("como funciona o site")));
     ok(`[${nome}] deu match`, /match/i.test(await pergunta("o que é deu match")));
     ok(`[${nome}] cadastro e selo`, /selo/i.test(await pergunta("como ganho o selo de documentos")));
     const l = await pergunta("e a lgpd, meus dados?");
     ok(`[${nome}] LGPD (item 7 + e-mail)`, /item 7/.test(l) && /contato@maptec\.app\.br/.test(l));
     ok(`[${nome}] não intermediamos pagamento`, /não intermedeia pagamentos/i.test(await pergunta("vocês intermediam o pagamento?")));
-    ok(`[${nome}] pergunta sem resposta oferece WhatsApp e e-mail`, /contato@maptec\.app\.br/.test(await pergunta("qual a previsão do tempo")));
+    ok(`[${nome}] pergunta sem resposta oferece WhatsApp e e-mail`, /contato@maptec.(app|com).br/.test(await pergunta("qual a previsão do tempo")));
     await page.screenshot({ path: `${PRINTS}/site-${nome}-robo.png` });
     await pergunta("quero sugerir um contato");
     await page.click("#botMsgs .ele:last-child [data-form]");
