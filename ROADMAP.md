@@ -14,7 +14,7 @@
 
 ## Pendente do FC
 - [ ] CNPJ/razão social do responsável legal (Configurações → Responsável legal)
-- [ ] E-mail contato@maptec.app.br (Email Routing da Cloudflare, depois dos nameservers)
+- [ ] E-mail contato@maptec.com.br (Email Routing da Cloudflare, depois dos nameservers do .com.br)
 - [x] Gateway escolhido: InfinitePay (adaptador pronto, 21/11) → falta testar cobrança de R$ 1,00 e ligar `FEATURE_PAGAMENTOS`
 - [ ] Revisão do advogado: termos, privacidade, política de moderação → ligar `FEATURE_RECLAMACOES`
 - [ ] Chave do Resend (grátis) para e-mails transacionais, após o domínio estar na Cloudflare

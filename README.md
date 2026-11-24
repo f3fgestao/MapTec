@@ -2,8 +2,8 @@
 
 Mapa do Brasil com o suporte dos fabricantes (inversores, módulos, relés, transformadores, equipamentos, EPI), Localizar empresa (BASE), cadastros de mão de obra e empresas, reclamações e planos Licenciado/Membro com Pix.
 
-- Site: **https://www.maptec.app.br** (Cloudflare Pages, plano Free)
-- Gestão: **https://www.maptec.app.br/admin** (só root, com verificação em 2 etapas)
+- Site: **https://www.maptec.com.br** (Cloudflare Pages, plano Free)
+- Gestão: **https://www.maptec.com.br/admin** (só root, com verificação em 2 etapas)
 - Banco: Supabase, tabelas `maptec_*` (nenhuma outra tabela é tocada)
 
 ## Estrutura

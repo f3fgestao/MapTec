@@ -1,5 +1,7 @@
 # Deploy do MapTec
 
+> **24/11/2026:** o domínio oficial e único passou a ser **www.maptec.com.br** (seção 20 do PROMPT). O roteiro abaixo é o histórico do `.app.br`, que agora só redireciona 301. Passos do `.com.br`: `docs/ESPELHO_MAPTEC_COM_BR.md`.
+
 ## Cloudflare Pages (Free)
 - Projeto: `maptec`, ligado ao GitHub privado `maptec` (deploy a cada push na `main`).
 - Build: comando `node scripts/build.mjs`, pasta de saída `dist`.

@@ -1,52 +1,49 @@
-# Espelho: www.maptec.app.br → www.maptec.com.br
+# Domínio oficial: www.maptec.com.br
 
-Criado em 23/11/2026. Descreve como o site oficial (`www.maptec.app.br`) é montado e publicado, para que o endereço `www.maptec.com.br` seja um espelho idêntico dele.
+Atualizado em 24/11/2026 (seção 20 do `PROMPT_CLAUDE_CODE.md`, que vale sobre a versão de 23/11 deste arquivo, quando o plano era um espelho).
 
-**Situação em 23/11/2026:** o domínio `maptec.com.br` ainda **não está configurado** em lugar nenhum (nem no código, nem no Cloudflare, até onde há registro). Este arquivo documenta o caminho; a ligação do domínio depende de ações na conta do Cloudflare e no Registro.br (ver "Passos").
+**Decisão do FC:** `www.maptec.com.br` é o endereço **oficial e único** do MapTec. O `maptec.app.br` fica só de **contingência**: redireciona 301 para o `.com.br` e não aparece em nenhum texto, link, e-mail, metadado, manifest, Open Graph ou canônico. Não apagar a zona nem o registro do `.app.br` sem decisão do FC.
 
-## O que é espelhado
+## Como fica
 
-Um só projeto Cloudflare Pages (`maptec`, endereço técnico `maptec-eim.pages.dev`) serve o site. Espelhar = ligar um segundo domínio **ao mesmo projeto**, sem copiar código. Assim os dois endereços mostram sempre a mesma versão.
+| Peça | Situação |
+|---|---|
+| Site (`dist/`, gerado por `scripts/build.mjs`) | Um só projeto Pages `maptec` (`maptec-eim.pages.dev`) ligado a `www.maptec.com.br` |
+| Canônico | `https://www.maptec.com.br/...` no `index.html` e em `privacidade.html` (as páginas `noindex` não precisam) |
+| `sitemap.xml` / `robots.txt` | Já apontam para o `.com.br` |
+| `maptec.com.br` (raiz) | 301 → `https://www.maptec.com.br` (mesmo caminho) |
+| `maptec.app.br` e `www.maptec.app.br` | 301 → mesmo caminho em `https://www.maptec.com.br` (inclusive `/admin` e `/convite/...`) |
+| E-mail | `contato@maptec.com.br` no Email Routing, mesmo destino do atual. `contato@maptec.app.br` continua encaminhando, mas não aparece mais |
+| Banco e funções (Supabase `nmzifhqivuhdfwlelmxp`) | Sem mudança no código; só a configuração de Auth (abaixo) |
+| Cron (Worker em `cloudflare/`) | Não depende do domínio |
+| "Em breve" | Continua valendo até o FC mandar abrir; o `.com.br` também mostra "Em breve" e o `/admin` segue funcionando |
 
-| Peça | Onde está | Espelha sozinha? |
-|---|---|---|
-| Site (HTML, imagens, `assets/marca`) | pasta `dist/`, gerada por `scripts/build.mjs` e publicada por `npm run deploy` | Sim, é o mesmo deploy |
-| Banco e funções (Supabase `nmzifhqivuhdfwlelmxp`) | `supabase/` | Sim, o site chama a mesma URL do Supabase |
-| Painel `/admin` | `admin.html` (noindex, no-store) | Sim; ver "Cuidados" |
-| Cron (Worker) | `cloudflare/` | Não depende do domínio |
-| E-mail `contato@maptec.app.br` | Cloudflare Email Routing | **Não.** O domínio novo precisa do próprio e-mail |
+## Passos fora do código (FC)
 
-## Passos (ações fora do código)
+1. **Cloudflare:** adicionar `maptec.com.br` na conta Maptecadm (plano Free). O Cloudflare mostra 2 nameservers.
+2. **Registro.br:** em `maptec.com.br` → DNS → "Alterar servidores DNS", trocar `a.auto.dns.br` / `b.auto.dns.br` pelos 2 do Cloudflare.
+3. **Token da API** (`CLOUDFLARE_API_TOKEN` no `.env` e no GitHub): incluir a zona `maptec.com.br` com as mesmas permissões da zona `.app.br` (DNS, regras de redirecionamento, Email Routing) além do Pages.
+4. **Supabase → Authentication → URL Configuration:** Site URL = `https://www.maptec.com.br`; em Redirect URLs, adicionar `https://www.maptec.com.br/**` (manter o `.app.br` só enquanto houver convites antigos pendentes).
 
-1. **Titularidade:** confirmar que `maptec.com.br` está registrado no Registro.br e em nome de quem (hoje o `.app.br` é PF da Raquel).
-2. **Zona no Cloudflare:** adicionar `maptec.com.br` na conta Maptecadm e trocar os servidores de nomes no Registro.br pelos que o Cloudflare indicar.
-3. **Pages → projeto `maptec` → Domínios personalizados:** adicionar `www.maptec.com.br`. O Cloudflare cria o CNAME e o certificado HTTPS sozinho.
-4. **Raiz:** regra de redirecionamento `maptec.com.br` → `https://www.maptec.com.br` (igual à que existe para o `.app.br`).
-5. **Supabase → Authentication → URL Configuration:** incluir `https://www.maptec.com.br/**` nas Redirect URLs e como origem permitida, senão o login do painel e o convite falham no domínio novo.
-6. **E-mail:** configurar `contato@maptec.com.br` no Email Routing (ou manter só o `.app.br` nos textos).
-7. **Conferir:** abrir os dois endereços e comparar com `curl -s URL | md5sum` (devem ser iguais).
+## Passos quando a zona estiver ativa (Claude)
 
-## Decisão pendente: espelho puro ou redirecionamento
+1. Pages → `maptec` → Domínios personalizados: adicionar `www.maptec.com.br` (CNAME e HTTPS automáticos).
+2. Regra de redirecionamento na zona `.com.br`: raiz → `https://www.maptec.com.br`, mantendo caminho e query.
+3. Regra de redirecionamento na zona `.app.br`: raiz e www → `https://www.maptec.com.br` com o mesmo caminho (substitui a regra atual raiz → www do `.app.br`).
+4. Email Routing em `maptec.com.br`: `contato@` → mesmo destino do `.app.br`.
+5. Publicar ainda em "Em breve" (`npm run deploy:admin`) e conferir no ar: `https://www.maptec.com.br`, `https://maptec.com.br`, `https://www.maptec.app.br/qualquer` (deve dar 301 para o `.com.br`) e `/admin`.
 
-Dois endereços com o mesmo conteúdo, sem marcação, fazem o Google tratar um como cópia do outro e dividem a posição na busca. Escolher:
-
-- **Espelho com canônico (recomendado se os dois devem abrir o site):** o `.app.br` é o canônico. Colocar `<link rel="canonical" href="https://www.maptec.app.br/...">` no `index.html`. Hoje o código não tem canônico nem referência ao `.com.br`.
-- **Redirecionamento 301** de `maptec.com.br` para `www.maptec.app.br`: mais simples, mas deixa de ser um espelho.
-- **Trocar o canônico para o `.com.br`:** só se a marca migrar de vez; exige mexer em `index.html` (7 ocorrências de `maptec.app.br`) e `admin.html` (3).
-
-## Como publicar (vale para os dois endereços)
+## Como publicar
 
 ```
 set -a; . ./.env; set +a
-npm run deploy          # produção (www.maptec.app.br e, depois do passo 3, www.maptec.com.br)
-npm run deploy:testes   # testes.maptec-eim.pages.dev (noindex)
-npm run deploy:admin    # volta o www para "Em breve" + painel
+npm run deploy:admin    # www em "Em breve" + painel + convite
+npm run deploy:testes   # site completo no endereço de testes (noindex)
+npm run deploy          # reabre o site completo no www (só a pedido do FC)
 ```
-
-Também há `Deploy TESTE.bat` e `Deploy PRODUCAO.bat` (pedem confirmação) e o fluxo manual do GitHub Actions `.github/workflows/deploy.yml` (produção só com a palavra PUBLICAR; precisa dos segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no GitHub).
 
 ## Cuidados
 
-- O `/admin` passaria a existir nos dois domínios. Se o painel só deve abrir no `.app.br`, bloquear `/admin` no `.com.br` com regra do Cloudflare.
-- Trocar de endereço **não** apaga a sessão do painel por engano: o login é guardado por domínio, então no `.com.br` a diretora entra de novo uma vez.
-- Nada do espelho usa `_arquivo/` nem `_dados/` (ignorados pelo git e pelo site).
+- O login do painel é guardado por domínio: no `.com.br` a diretora entra de novo uma vez.
+- Convites enviados com link `.app.br` continuam funcionando pelo 301, desde que o Supabase ainda aceite o `.app.br` nas Redirect URLs.
+- Nada do site usa `_arquivo/` nem `_dados/` (ignorados pelo git e pelo site).
