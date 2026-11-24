@@ -1,6 +1,6 @@
 // Print da tela "Localizar empresa" no site publicado (computador e iPhone).
 import { chromium, devices } from "playwright";
-const BASE = process.argv[2] || "https://www.maptec.app.br";
+const BASE = process.argv[2] || "https://www.maptec.com.br";
 const b = await chromium.launch();
 for (const [n, c] of [["desktop", { viewport: { width: 1366, height: 900 } }], ["iphone", devices["iPhone 13"]]]) {
   const p = await (await b.newContext({ ...c, locale: "pt-BR" })).newPage();

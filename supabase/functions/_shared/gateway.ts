@@ -48,12 +48,12 @@ const simulado: Gateway = {
   nome: "simulado",
   async criarAutorizacao(a) {
     const id = "aut_" + crypto.randomUUID().replaceAll("-", "").slice(0, 20);
-    return { gateway_id: id, qr_payload: brcode("sandbox@maptec.app.br", a.valor, id, true), expira_em: new Date(Date.now() + 864e5).toISOString() };
+    return { gateway_id: id, qr_payload: brcode("sandbox@maptec.com.br", a.valor, id, true), expira_em: new Date(Date.now() + 864e5).toISOString() };
   },
   async criarCobranca(c) {
     const id = "cob_" + crypto.randomUUID().replaceAll("-", "").slice(0, 20);
     const expira = c.vencimento ? null : new Date(Date.now() + (c.minutos ?? 30) * 6e4).toISOString();
-    return { gateway_id: id, txid: id, qr_payload: brcode("sandbox@maptec.app.br", c.valor, id), expira_em: expira };
+    return { gateway_id: id, txid: id, qr_payload: brcode("sandbox@maptec.com.br", c.valor, id), expira_em: expira };
   },
   async verificar(req, bruto, segredo) {
     const sig = req.headers.get("x-maptec-assinatura") ?? "";
@@ -106,7 +106,7 @@ const infinitepay: Gateway = {
       ...(handle ? { handle } : {}),
       items: [{ description: String(c.descricao ?? "MapTec").slice(0, 120), price: centavos, quantity: 1 }],
       order_nsu: nsu,
-      redirect_url: "https://www.maptec.app.br/assinatura.html?pagamento=ok",
+      redirect_url: "https://www.maptec.com.br/assinatura.html?pagamento=ok",
       webhook_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/maptec-webhook?p=infinitepay`,
     };
     if (temChave) corpo.options = { single_payment: true };

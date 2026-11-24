@@ -44,7 +44,7 @@ async function interceptar(ctx, escritas, perfil = PERFIL_ROOT) {
       if (m === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" } });
       let c = null; try { c = req.postDataJSON(); } catch (_) {}
       escritas.push({ m: "FN", t: "maptec-equipe", corpo: c });
-      return route.fulfill({ json: { ok: true, user_id: "22222222-2222-4222-8222-222222222222", link: "https://www.maptec.app.br/admin?token_hash=abc123&type=invite", removidos: 1 }, headers: { "access-control-allow-origin": "*" } });
+      return route.fulfill({ json: { ok: true, user_id: "22222222-2222-4222-8222-222222222222", link: "https://www.maptec.com.br/admin?token_hash=abc123&type=invite", removidos: 1 }, headers: { "access-control-allow-origin": "*" } });
     }
     if (u.pathname === "/rest/v1/rpc/maptec_meu_perfil") return route.fulfill({ json: perfil });
     if (u.pathname === "/rest/v1/rpc/maptec_equipe_listar") return route.fulfill({ json: EQUIPE });
@@ -210,7 +210,7 @@ async function rodada(browser, nome, contexto) {
   await page.evaluate(() => { window.__copiado = null; const t = (x) => { window.__copiado = x; return Promise.resolve(); }; try { Object.defineProperty(navigator, "clipboard", { value: { writeText: t }, configurable: true }); } catch (_) { navigator.clipboard.writeText = t; } });
   await page.click("#cvBody [data-cvl]");
   await page.waitForFunction(() => window.__copiado, null, { timeout: 5000 }).catch(() => {});
-  ok(`[${nome}] Convites: "Copiar link" copia https://www.maptec.app.br/convite/<token>`, (await page.evaluate(() => window.__copiado)) === "https://www.maptec.app.br/convite/aaaaaaaa-0000-4000-8000-000000000001" && /Link copiado/.test(await page.textContent("#msg")));
+  ok(`[${nome}] Convites: "Copiar link" copia https://www.maptec.com.br/convite/<token>`, (await page.evaluate(() => window.__copiado)) === "https://www.maptec.com.br/convite/aaaaaaaa-0000-4000-8000-000000000001" && /Link copiado/.test(await page.textContent("#msg")));
   await page.waitForFunction(() => /marcado como enviado/.test(document.querySelector("#msg").textContent), null, { timeout: 5000 }).catch(() => {});
   const kp2 = await page.$$eval("#view .kpis .kpi", (k) => k.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
   ok(`[${nome}] Convites: copiar o link marca "convidado" como "enviado"`, escritas.some((e) => e.t === "maptec_convites" && e.m === "PATCH" && e.corpo?.status === "enviado" && e.corpo?.enviado_em && /id=eq\.v1/.test(e.q) && /status=eq\.convidado/.test(e.q)) && kp2.some((x) => /Enviado 1/.test(x)) && kp2.some((x) => /Convidado 0/.test(x)) && /Enviado/.test(await page.textContent("#cvBody .sit")), kp2.join(" | "));

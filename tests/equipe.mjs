@@ -81,7 +81,7 @@ ok("convite com área proibida (configuracoes/equipe) é recusado", (await FN(ro
 ok("convite repetido para o mesmo e-mail é recusado", (await FN(rootTok, { acao: "convidar", email: DIR_EMAIL, nome: "TESTE DIRETORA", permissoes: [] })).status === 400);
 const antes = (await rpc("maptec_equipe_listar", rootTok)).j.find((x) => x.user_id === DIR_ID);
 ok("na lista da equipe a convidada aparece com convite pendente e sem MFA", antes && antes.convite_pendente === true && antes.mfa_ativo === false && antes.papel === "diretora" && antes.ativo === true);
-const linkConvite = conv.j.link.replace("https://www.maptec.app.br", BASE);
+const linkConvite = conv.j.link.replace("https://www.maptec.com.br", BASE);
 
 // ================= 4) Primeiro acesso no navegador =================
 const nav = await chromium.launch();

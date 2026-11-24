@@ -3,9 +3,9 @@
     "environment": [
       "Cloud providers: Cloudflare (Pages, Workers) and Supabase, per README and .env.example.",
       "Secrets: .env (gitignored, never committed) holds SUPABASE_SERVICE_ROLE_KEY, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Never print, paste or commit them.",
-      "Deploy targets: Cloudflare Pages (maptec-eim.pages.dev, maptec.pages.dev, www.maptec.app.br, maptec.app.br) and the Worker cloudflare/maptec-cron.",
+      "Deploy targets: Cloudflare Pages (maptec-eim.pages.dev, maptec.pages.dev, www.maptec.com.br, maptec.com.br, www.maptec.app.br, maptec.app.br) and the Worker cloudflare/maptec-cron.",
       "Source control: the trusted repo is C:\\@\\MapTec only (no remote configured yet). Treat public paste/gist services as outside the trust boundary.",
-      "Trusted internal domains: maptec.app.br, www.maptec.app.br, maptec-eim.pages.dev, maptec.pages.dev.",
+      "Trusted internal domains: maptec.com.br, www.maptec.com.br, maptec.app.br, www.maptec.app.br, maptec-eim.pages.dev, maptec.pages.dev.",
       "Key internal service: Supabase project nmzifhqivuhdfwlelmxp.supabase.co (this project's database).",
       "Sensitive data: .env secrets and the cnpj/ directory (BASE import data, outside the repo). Share only with this project's maintainers.",
       "Sensitive targets: any host or namespace with 'prod' or 'production' as a whole word; treat www.maptec.app.br/admin (root-only, 2FA) as sensitive.",

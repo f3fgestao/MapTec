@@ -105,7 +105,7 @@ async function enviarEmails() {
   let ok = 0;
   for (const m of fila ?? []) {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "MapTec <contato@maptec.app.br>", to: [m.para], subject: m.assunto, text: m.corpo + "\n\n— MapTec · www.maptec.app.br" }) });
+      body: JSON.stringify({ from: "MapTec <contato@maptec.com.br>", to: [m.para], subject: m.assunto, text: m.corpo + "\n\n— MapTec · www.maptec.com.br" }) });
     await db.from("maptec_emails").update(r.ok ? { status: "enviado", enviado_em: new Date().toISOString() } : { tentativas: m.tentativas + 1, erro: (await r.text()).slice(0, 300), status: m.tentativas >= 4 ? "erro" : "fila" }).eq("id", m.id);
     if (r.ok) ok++;
   }
