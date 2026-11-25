@@ -10,7 +10,9 @@ O site no ar (www.maptec.app.br) e o endereço de testes estão na versão `956e
 
 **23/11/2026:** adicionado `.gitattributes` (`*.bat text eol=crlf`). Decisão em andamento: domínio oficial passar a ser `www.maptec.com.br` com `maptec.app.br` virando 301; nada foi trocado no código nem no Cloudflare/Supabase ainda. Ocorrências de `maptec.app.br` mapeadas, aguardando o domínio novo estar ativo.
 
-**24/11/2026 (domínio .com.br):** zona `maptec.com.br` criada na conta Maptecadm (pendente: Registro.br já aponta bailey/hal, aguardando propagação). Já feito por API: domínios `www.maptec.com.br` e `maptec.com.br` adicionados ao Pages `maptec`; CNAMEs de www e raiz para `maptec-eim.pages.dev` (proxied); registros MX `.` e SPF `-all` padrão removidos; regra de e-mail `contato@maptec.com.br` → caixa da Maptecadm criada (Email Routing ainda não habilitado: exige zona ativa). Produção (`www.maptec.app.br`) continua na versão antiga; 301 do .app.br ainda não ativado. Atenção: o `.env` agora usa `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL` (chave global), não `CLOUDFLARE_API_TOKEN`, pois o wrangler tratava a chave global como token e falhava o deploy.
+**24/11/2026 (noite): `www.maptec.com.br` NO AR.** Zona ativa, SSL ativo, Email Routing ativo (contato@maptec.com.br). 301 ativo no .app.br (qualquer caminho e query vão para www.maptec.com.br) e raiz do .com.br vai para www. Pendentes: Site URL e Redirect URLs no Supabase Auth, verificar o domínio no Resend, e trocar contato@maptec.app.br nas respostas do robô no banco (FAQ ordens 5, 18, 23, 29, 36).
+
+**24/11/2026 (domínio .com.br, etapa anterior):** zona `maptec.com.br` criada na conta Maptecadm (pendente: Registro.br já aponta bailey/hal, aguardando propagação). Já feito por API: domínios `www.maptec.com.br` e `maptec.com.br` adicionados ao Pages `maptec`; CNAMEs de www e raiz para `maptec-eim.pages.dev` (proxied); registros MX `.` e SPF `-all` padrão removidos; regra de e-mail `contato@maptec.com.br` → caixa da Maptecadm criada (Email Routing ainda não habilitado: exige zona ativa). Produção (`www.maptec.app.br`) continua na versão antiga; 301 do .app.br ainda não ativado. Atenção: o `.env` agora usa `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL` (chave global), não `CLOUDFLARE_API_TOKEN`, pois o wrangler tratava a chave global como token e falhava o deploy.
 
 ## Estado verificado em 22/11/2026
 
@@ -75,4 +77,5 @@ Não existe registro de qual commit foi publicado em testes e em produção, nem
 | 22/11 ~19:00 | produção (www) | `956e93a` | não (só arquivos novos fora do dist) | Claude, a pedido do FC | texto da página conferido: slogan único, cartão DEU MATCH, logo (200) |
 | 23/11 | testes e produção | commit "Versiona tudo" (ver git log) | não | Claude, a pedido do FC | ver abaixo |
 | 24/11 ~20:15 | testes | `a9bb3c6` + testes ajustados | não | Claude | testes.maptec-eim.pages.dev com canonical .com.br; sessao 14/14, robo 28/28, atendimento 34/34 |
+| 24/11 ~21:00 | produção (www.maptec.com.br e www.maptec.app.br) | `b70050b` | não | FC (rodou o deploy) | canonical .com.br no ar; sessão 14/14, robô 28/28, atendimento 34/34; home e /admin sem erro no PC e no celular |
 | (a preencher no próximo deploy) | testes ou produção | hash | sim ou não | | |
