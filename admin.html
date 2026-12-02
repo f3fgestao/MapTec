@@ -872,6 +872,8 @@ entrar();
 /* ===== 2026-11-21: Editar dados — criar, editar, excluir e restaurar em convites, empresas, fabricantes, profissionais e pedidos ===== */
 const ED_UF=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 /* campo: [coluna, rótulo, tipo] — tipos: t texto, a texto longo, l lista (separada por vírgula), n número, b sim/não, uf, s:<opções> */
+/* 2026-12-02: mostra na lista por que o profissional aparece ou não na busca pública (regra de maptec_buscar_empresas: ativo + aprovado; o selo vem da conferência do registro) */
+function profBusca(c){const m=[];if(!c.ativo)m.push("inativo");if(c.status!=="aprovado")m.push("não aprovado");if(m.length)return "⚠ FORA DA BUSCA: "+m.join(", ");return c.docs_verificados?"✔ na busca · Profissional Qualificado":"✔ na busca · sem selo (registro "+(c.registro?"não conferido":"não informado")+")"}
 const ED={
  conv:{t:"maptec_convites",nome:"Convites",tit:c=>c.nome||c.nome_contato||"(sem nome)",sub:c=>[c.whatsapp,c.origem,c.status].filter(Boolean).join(" · "),
   busca:["nome","nome_contato","whatsapp","origem"],ord:"criado_em",
@@ -885,7 +887,7 @@ const ED={
   busca:["nome","segmento","email","cidade","representante"],ord:"nome",
   campos:[["nome","Nome","t"],["segmento","Segmento","t"],["telefones","Telefones (separe por vírgula)","l"],["celular","Celular","t"],["email","E-mail","t"],["site","Site","t"],["representante","Representante","t"],["contato_nome","Nome do contato","t"],["endereco","Endereço","t"],["cidade","Cidade","t"],["uf_sede","Estado da sede","uf"],["ufs_manual","Estados atendidos (separe por vírgula)","l"],["observacao","Observação (aparece no site)","a"],["ativo","Aparece no site","b"]],
   novo:{ativo:true},excluir:{ativo:false},restaurar:{ativo:true},excluido:c=>!c.ativo,apagar:true},
- prof:{t:"maptec_profissionais",nome:"Profissionais",tit:c=>c.nome||"(sem nome)",sub:c=>[c.profissao,c.cidade,c.uf,c.status,c.ativo?"":"INATIVO"].filter(Boolean).join(" · "),
+ prof:{t:"maptec_profissionais",nome:"Profissionais",tit:c=>c.nome||"(sem nome)",sub:c=>[c.profissao,c.cidade,c.uf,c.status,c.ativo?"":"INATIVO",profBusca(c)].filter(Boolean).join(" · "),
   busca:["nome","profissao","cidade","whatsapp","email","registro"],ord:"criado_em",
   campos:[["nome","Nome","t"],["profissao","Profissão","t"],["whatsapp","WhatsApp","t"],["email","E-mail","t"],["empresa","Empresa","t"],["cep","CEP","t"],["endereco","Endereço","t"],["cidade","Cidade","t"],["uf","Estado","uf"],["raio_km","Raio de atendimento (km)","n"],["ufs_extra","Outros estados atendidos (vírgula)","l"],["conselho","Conselho (CREA, CFT, CAU…)","t"],["registro","Nº do registro","t"],["formacao","Formação (vírgula)","l"],["nrs","NRs (vírgula)","l"],["segmentos","Segmentos (vírgula)","l"],["experiencia_anos","Experiência (anos)","n"],["hora_homem","Hora-homem (R$)","n"],["status","Situação","s:pendente,aprovado,recusado"],["docs_verificados","Registro conferido (Profissional Qualificado)","b"],["selo_qualidade","Selo de Qualidade","b"],["ativo","Ativo","b"],["observacao","Observação interna","a"]],
   novo:{status:"aprovado",ativo:true},excluir:{ativo:false},restaurar:{ativo:true},excluido:c=>!c.ativo,apagar:true},
