@@ -407,10 +407,9 @@ const naCat=(d,c)=>(d.cat||"inv")===c||(d.cats||[]).includes(c);
 function filt(){const {q,uf}=st(),ci=$("#cid").value,sg=$("#seg").value,cq=q?catDaBusca(q):null;return D.concat(EM).filter(d=>(q?(bate(d.n,q)||(d.tg||[]).some(t=>bate(t,q))||(cq&&naCat(d,cq))):naCat(d,cat))&&(!uf||(d.uf||[]).includes(uf)||(!ci&&semUF(d)))&&(!ci||(d.cidade||"")===ci)&&(!sg||temSeg(d,sg)))}
 function refreshCid(){const uf=$("#uf").value,cur=$("#cid").value;const cs=cat==="empresa"?ECID:[...new Set(D.filter(d=>naCat(d,cat)&&(!uf||(d.uf||[]).includes(uf))&&d.cidade).map(d=>d.cidade))].sort((a,b)=>a.localeCompare(b,"pt"));$("#cid").innerHTML='<option value="">Indiferente (todas)</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join("");$("#cid").value=cs.includes(cur)?cur:""}
 function cidFor(uf){return [...new Set(D.filter(d=>d.cidade&&(!uf||(d.uf||[]).includes(uf))).map(d=>d.cidade))].sort((a,b)=>a.localeCompare(b,"pt"))}
-const semAc=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const IBGE={};
 function ibgeCidades(uf){if(!uf)return Promise.resolve(null);if(!IBGE[uf])IBGE[uf]=fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios?orderBy=nome").then(r=>r.ok?r.json():null).then(a=>Array.isArray(a)&&a.length?a.map(m=>m.nome):null).catch(()=>null);return IBGE[uf]}
-async function cidOficial(uf,cid){const l=await ibgeCidades(uf);if(!l)return cid;const k=semAc(cid);return l.find(n=>semAc(n)===k)||null}
+async function cidOficial(uf,cid){const l=await ibgeCidades(uf);if(!l)return cid;const k=semAc(cid).trim();return l.find(n=>semAc(n).trim()===k)||null}
 function fillCidList(uf){$("#cidList").innerHTML=uf?cidFor(uf).map(c=>`<option value="${esc(c)}">`).join(""):"";if(uf)ibgeCidades(uf).then(l=>{if(l&&($("#xUF")?.value===uf||$("#sv2u")?.value===uf))$("#cidList").innerHTML=l.map(c=>`<option value="${esc(c)}">`).join("")})}
 document.addEventListener("change",e=>{if(e.target.id==="xUF"||e.target.id==="sv2u"){fillCidList(e.target.value);const c=$(e.target.id==="xUF"?"#xCid":"#sv2");if(c)c.value=""}});
 document.addEventListener("change",e=>{if(e.target.id==="xPrejOn"){$("#xPrejBox").hidden=!e.target.checked;if(!e.target.checked)$("#xPrej").value=""}});
