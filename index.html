@@ -216,6 +216,10 @@ footer .warn{color:var(--fg);margin:0}footer p{margin:0}.rod{display:flex;flex-w
 /* 2026-11-22: barra de pesquisa branca no BUSCO (foco piscando) e novo ícone do binóculo */
 .c3.busco .c3In input{background:#fff;color:#0a1a55;border:2px solid var(--gold);caret-color:#1340b8;font-weight:600;box-shadow:0 0 0 3px rgba(245,179,1,.25)}
 .c3.busco .c3In input::placeholder{color:#5b6b99;font-weight:400}
+/* 2026-12-02: barra do OFEREÇO branca, igual à do BUSCO */
+.c3.oferta .c3In select,#ofSel{background:#fff;color:#475569;border:2px solid var(--gold);font-weight:600;box-shadow:0 0 0 3px rgba(245,179,1,.25)}
+.c3.oferta .c3In select option,#ofSel option{color:#0B1030;background:#fff}
+.c3.oferta .c3In select:focus,#ofSel:focus{box-shadow:0 0 0 4px rgba(245,179,1,.55),0 0 18px rgba(245,179,1,.55)}
 .c3.busco .c3In input:focus{box-shadow:0 0 0 4px rgba(245,179,1,.55),0 0 18px rgba(245,179,1,.55)}
 .c3.busco .c3In input:placeholder-shown:not(:focus){animation:buscoPisca 1.8s ease-in-out infinite}
 /* responsivo: celular, tablet, notebook e desktop */
