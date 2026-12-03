@@ -130,3 +130,4 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
 - Rolagem das notícias 2x mais rápida (110 px/s), commit 409f2ea.
 - Busca de empresas/profissionais: sem pontuação, ordem alfabética (migração aplicada no banco; arquivo em supabase/migrations/20261203_maptec_busca_ordem_alfabetica.sql).
 - Deploy de TESTE rodado (home nova: Denunciar, dólar, Avisos/PL 1.024, rolagem rápida). Produção: FC aprovou "pode subir tudo" às 19:19; publicação depende do S+Enter no 1-Deploy-PRODUCAO.bat.
+- 03/12 noite (cont.): texto de locação com instrumentos MT/BT + 8 etiquetas (supabase/migrations/20261203_maptec_etiquetas_instrumentos_mt_bt.sql), botões Mapbot/WhatsApp com mesmo tamanho (c315b0c). Deploy de TESTE rodado às 19:56 (Brasília). Produção: aguardando S+Enter do FC no 1-Deploy-PRODUCAO.bat.
