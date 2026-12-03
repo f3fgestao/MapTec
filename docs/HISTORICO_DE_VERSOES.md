@@ -125,3 +125,8 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
 | 03/12 ~01:15 | produção (www) | `de3df32` | não | FC (rodou o deploy) | faixa de planos e cidades do IBGE conferidas no www por Claude |
 | 03/12 ~12:55 | testes | `f9db108` | não | Claude (2-Deploy-TESTE.bat) | faixa de notícias, planos, menu agrupado e vagas "45/1000" conferidos no navegador |
 | (a preencher no próximo deploy) | testes ou produção | hash | sim ou não | | |
+
+### Sessão do Claude em 03/12/2026 (noite) — testes e produção
+- Rolagem das notícias 2x mais rápida (110 px/s), commit 409f2ea.
+- Busca de empresas/profissionais: sem pontuação, ordem alfabética (migração aplicada no banco; arquivo em supabase/migrations/20261203_maptec_busca_ordem_alfabetica.sql).
+- Deploy de TESTE rodado (home nova: Denunciar, dólar, Avisos/PL 1.024, rolagem rápida). Produção: FC aprovou "pode subir tudo" às 19:19; publicação depende do S+Enter no 1-Deploy-PRODUCAO.bat.

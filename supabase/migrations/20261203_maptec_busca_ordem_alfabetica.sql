@@ -1,0 +1,5 @@
+-- 03/12/2026: busca publica sem pontuacao; ordem alfabetica (so o nome que casa exato com o texto digitado sobe).
+-- Aplicada direto no Supabase (migrations maptec_busca_ordem_alfabetica e maptec_busca_sem_pontuacao).
+-- Mudanca em relacao a versao anterior: removidas a coluna pontuacao do CTE base (1000/400 dos profissionais) e
+-- o criterio "b.pontuacao desc"; ordem final = (nome casa exato ? 0 : 1), maptec_sem_acento(nome), nome.
+-- O corpo completo da funcao esta em: select pg_get_functiondef('public.maptec_buscar_empresas(text,text,text,int)'::regprocedure);
