@@ -24,6 +24,7 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
 .wrap{max-width:1180px;margin:0 auto;display:grid;gap:18px}
 .hero{background:linear-gradient(120deg,var(--g1),var(--g2));border-radius:0 0 18px 18px;padding:22px 20px 20px;display:grid;gap:12px}
+.top>div:first-child{flex:1 1 520px;min-width:0}.sloRow{display:flex;align-items:center;gap:14px;min-width:0}.sloRow .slogan{flex:none}#tick{flex:1;min-width:0;overflow:hidden;white-space:nowrap;border-left:2px solid var(--gold);padding-left:12px;font-size:.88rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent)}#tick .tkIn{display:inline-flex;animation:tkRola var(--tk,120s) linear infinite;will-change:transform}#tick:hover .tkIn,#tick:focus-within .tkIn{animation-play-state:paused}#tick a{margin-right:34px;color:var(--fg);text-decoration:none}#tick a:hover{text-decoration:underline;color:var(--gold2)}#tick a small{color:var(--gold);font-weight:700;margin-right:6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}@keyframes tkRola{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#tick{overflow-x:auto}#tick .tkIn{animation:none}}@media(max-width:700px){.sloRow{flex-wrap:wrap;gap:6px}#tick{flex:1 1 100%;border-left:0;padding-left:0}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 h1{font-family:var(--fd);font-size:2.6rem;line-height:1;margin:0;letter-spacing:.02em}
 .logoImg{display:block;height:54px;width:auto}@media(max-width:640px){.logoImg{height:40px}}
@@ -276,7 +277,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="bot" hidden aria-label="Mapbot"><header><b>Mapbot</b><small>robô do MapTec</small><button class="btn g s" type="button" id="botX">Fechar</button></header><div id="botMsgs" aria-live="polite"></div><div id="botQs"></div><form id="botF"><input id="botIn" placeholder="Escreva sua dúvida" aria-label="Sua dúvida" maxlength="200" autocomplete="off"><button class="btn s">Enviar</button></form></section>
   <button id="toTop" type="button" aria-label="Voltar ao início" title="Voltar ao início" hidden><img src="/assets/marca/maptec-simbolo.svg" alt="" width="44" height="44"></button>
   <div class="top">
-   <div><h1 id="logoTop" role="link" tabindex="0" title="Voltar ao início" style="cursor:pointer"><img class="logoImg" src="/assets/marca/maptec-logo-horizontal-fundo-escuro.svg" alt="MapTec — Network da energia" width="186" height="54"></h1><p class="slogan">O Network do Setor Elétrico</p></div>
+   <div><h1 id="logoTop" role="link" tabindex="0" title="Voltar ao início" style="cursor:pointer"><img class="logoImg" src="/assets/marca/maptec-logo-horizontal-fundo-escuro.svg" alt="MapTec — Network da energia" width="186" height="54"></h1><div class="sloRow"><p class="slogan">O Network do Setor Elétrico</p><div id="tick" role="region" aria-label="Notícias do setor elétrico" hidden><div class="tkIn" id="tkIn"></div></div></div></div>
    <div class="bar">
     <button class="btn s" data-form="reclamar" title="Denuncie golpe ou problema com uma empresa ou profissional do setor elétrico (falso eletricista, engenheiro ou empresa). Não é para reclamar do site: para isso, fale com o atendimento." aria-label="Reclamar: Denuncie golpe ou problema com uma empresa ou profissional do setor elétrico (falso eletricista, engenheiro ou empresa). Não é para reclamar do site: para isso, fale com o atendimento." style="background:#e11d48;border-color:#e11d48;color:#fff">📢 Reclamar</button>
     <label class="sw" title="Som ao passar pelo mapa"><span aria-hidden="true">🔊</span><input type="checkbox" id="snd"><span class="tr"></span><span>Som</span></label>
@@ -664,6 +665,12 @@ $("#pbOff").onclick=$("#pbLeitor").onclick=()=>show(false);
 on.onclick=()=>{show(true);bar.scrollIntoView({behavior:"smooth",block:"start"})};
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-plano]");if(!b)return;openForm("assinar");const sel=$("#xPlano");if(sel)sel.value=b.dataset.plano});
 const t=setInterval(()=>{if(typeof SB==="undefined"||!SB)return;clearInterval(t);SB.rpc("maptec_vagas_fundador").then(r=>{const n=r&&r.data;if(typeof n==="number"&&n>0){const e=$("#pbVagas");e.textContent="restam apenas "+n+"/1000 vagas";e.hidden=false}})},400);setTimeout(()=>clearInterval(t),15000)})();
+
+(function(){const box=$("#tick"),In=$("#tkIn");if(!box)return;let n=0;const t=setInterval(()=>{if(typeof SB==="undefined"||!SB){if(++n>40)clearInterval(t);return}clearInterval(t);
+SB.rpc("maptec_noticias_faixa",{p_limite:20}).then(({data,error})=>{if(error||!data||data.length<3)return;
+const h=data.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" title="${esc(x.fonte)}"><small>${esc(x.fonte)}</small>${esc(x.titulo)}</a>`).join("");
+In.innerHTML=h+h;In.querySelectorAll("a").forEach((a,i)=>{if(i>=data.length){a.tabIndex=-1;a.setAttribute("aria-hidden","true")}});box.hidden=false;
+requestAnimationFrame(()=>{const w=In.scrollWidth/2;In.style.setProperty("--tk",Math.max(40,Math.round(w/55))+"s")})}).catch(()=>{})},400)})();
 </script>
 </body>
 </html>
