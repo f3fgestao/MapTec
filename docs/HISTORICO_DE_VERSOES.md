@@ -6,6 +6,17 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 ## Atualização de 03/12/2026
 
+### Sessão do Claude em 03/12/2026 (tarde, horário de Brasília)
+
+- **Home** `d28bc3e` (só no git local; ainda NÃO publicado em testes nem em produção): botão "Reclamar" vira **Denunciar** (título do formulário e mensagem de sucesso também; tabelas, funções e IDs mantidos); **cotação do dólar** fixa abaixo do botão, na mesma fonte da faixa de notícias ("DÓLAR" dourado, valor em branco), AwesomeAPI `USD-BRL`, atualiza a cada 10 min e some se a consulta falhar (`_headers` ganhou `https://economia.awesomeapi.com.br` no `connect-src`); **Contrata-se vira "📢 Avisos"**, com as vagas sob o subtítulo Contrata-se (só aparecem se houver vagas) e o cartão **Mobilização da categoria** sobre o PL 1.024/2020, com botão para o site oficial do Senado (nova aba, sem coletar assinatura nem dado; texto do alerta atribuído a "colegas da área elétrica"); **"Localizar empresa" saiu do menu** (a visão inicial continua sendo mapa e lista de empresas; "Limpar" volta a ela depois de usar outra aba). Backup em `_arquivo/2026-12-03/`.
+- **Banco, só no Supabase e agora também em arquivo:** `20261203_maptec_supervisorio_contatos_solicitacoes.sql` (tabelas `maptec_contatos`, `maptec_solicitacoes`, `maptec_bot_admins`, RLS por `maptec_pode('contatos')`, `maptec_pode('filas')` e `maptec_eh_admin()`, sem acesso público); `20261203_maptec_search_path_auxiliares.sql` (`maptec_sem_acento` e `maptec_txt_arr` com `search_path` fixo); `20261203_maptec_faq_contato_com_br.sql` (FAQ ordens 5, 18, 23, 29, 36 passam a citar `contato@maptec.com.br`).
+- **Dados:** apagados os 7 cadastros de teste com status `recusada` (6 de pedido + 1 de mão de obra); não há mais recusados.
+- **Revisão de segurança:** as 19 funções `SECURITY DEFINER` executáveis sem login são funções públicas legítimas do site; nenhuma foi fechada. Ainda é do FC: ligar "Prevent use of leaked passwords" (Supabase > Authentication > Sign In / Providers > Email) e o MFA da conta root.
+- **Ainda pendentes do domínio:** Site URL e Redirect URLs no Supabase Auth, verificar `maptec.com.br` no Resend e, só depois, redeploy das Edge Functions (o código do repositório já usa `.com.br`, mas as versões publicadas de `maptec-pagamentos` v2, `maptec-equipe` v1, `maptec-contato-site` v1 e `maptec-webhook` v3 ainda citam `.app.br`).
+- **Conferido:** o repositório não tem mais `maptec.app.br` em `index.html`, `admin.html`, `assinatura.html` e `convite.html`; o Mapbot com 2ª chance de busca e o novo texto "Ainda não sei responder isso" estão no código desde `3cd32a1` (22/11) e dentro do conteúdo de `de3df32` publicado em produção.
+- **Próximo passo:** `2-Deploy-TESTE.bat`, conferir no endereço de testes (Denunciar, dólar, Avisos, Limpar, Mapbot) e só então pedir aprovação do FC para o `1-Deploy-PRODUCAO.bat`.
+
+
 **Resumo da sessão de 02 e 03/12:** cadastro rápido (freemium), planos na home, cidades oficiais, faixa de notícias e menu agrupado. Horários do git (mesmo padrão da tabela abaixo).
 
 - **Cadastro rápido de profissional (freemium)** `cf7cc5b`: só nome, WhatsApp, e-mail, cidade/UF, raio e aceite curto da LGPD; já entra na busca. O selo "Profissional Qualificado" só vem depois de conferir o registro. Admin mostra se cada profissional aparece na busca. Banco: `20261202_maptec_cadastro_rapido.sql` (busca sem exigir `docs_verificados`; `maptec_cadastrar` com `rapido=1`).
