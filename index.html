@@ -678,7 +678,7 @@ const t=setInterval(()=>{if(typeof SB==="undefined"||!SB)return;clearInterval(t)
 SB.rpc("maptec_noticias_faixa",{p_limite:20}).then(({data,error})=>{if(error||!data||data.length<3)return;
 const h=data.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" title="${esc(x.fonte)}"><small>${esc(x.fonte)}</small>${esc(x.titulo)}</a>`).join("");
 In.innerHTML=h+h;In.querySelectorAll("a").forEach((a,i)=>{if(i>=data.length){a.tabIndex=-1;a.setAttribute("aria-hidden","true")}});box.hidden=false;
-requestAnimationFrame(()=>{const w=In.scrollWidth/2;In.style.setProperty("--tk",Math.max(40,Math.round(w/55))+"s")})}).catch(()=>{})},400)})();
+requestAnimationFrame(()=>{const w=In.scrollWidth/2;In.style.setProperty("--tk",Math.max(20,Math.round(w/110))+"s")})}).catch(()=>{})},400)})();
 </script>
 </body>
 </html>
