@@ -258,6 +258,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dmN{animation:aparece .4s ease}@keyframes aparece{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .dmL{max-width:230px}
 @media(prefers-reduced-motion:reduce){.c3.dm .dmT svg .pz2,.c3 .dIc svg.binoc .olhar{animation:none}}
+
+#planBar{margin:6px 0 14px}#planBar .pbH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}#planBar .pbH b{font-family:var(--fd);font-size:1.05rem}#planBar .pbH button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:.8rem;text-decoration:underline}
+#planBar .pbG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:900px){#planBar .pbG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#planBar .pbG{grid-template-columns:1fr}}
+#planBar .pb{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:4px;background:var(--panel2);text-align:left;color:var(--fg);cursor:pointer;font:inherit}#planBar .pb:hover{border-color:var(--gold)}#planBar .pb b{font-family:var(--fd);font-size:1.15rem}#planBar .pb .pr{font-weight:700;color:var(--gold2)}#planBar .pb small{color:var(--mut);line-height:1.3}#planBar .pb.fund{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(245,179,1,.2)}#planBar .pb .vg{font-weight:700;color:#1a1200;background:var(--gold);border-radius:99px;padding:2px 8px;font-size:.75rem;justify-self:start}
 </style>
 <style>html,body{margin:0}body{font-size:14px}img{max-width:100%}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -282,6 +286,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="ex" hidden><span>Exemplos:</span><button data-ex="growatt">suporte Growatt</button><button data-ex="nr35">técnico com NR-35 em Anápolis</button><button data-ex="mod">fornecedor de módulos</button></div>
  </header>
  <p class="msg" id="msg" role="status"></p>
+ <section id="planBar" aria-label="Planos do MapTec" hidden>
+  <div class="pbH"><b>Escolha como quer entrar</b><button type="button" id="pbOff">Prefiro só pesquisar grátis</button></div>
+  <div class="pbG">
+   <button type="button" class="pb" id="pbLeitor"><b>Leitor</b><span class="pr">Grátis</span><small>Pesquisar fornecedores, suporte e empresas.</small></button>
+   <button type="button" class="pb" data-plano="licenciado_mensal"><b>Assinante</b><span class="pr">R$ 14,90/mês</span><small>ou R$ 149/ano · perfil verificado e Deu match.</small></button>
+   <button type="button" class="pb" data-plano="membro_mensal"><b>Membro</b><span class="pr">R$ 39,90/mês</span><small>ou R$ 399/ano · agenda, cursos e informativos.</small></button>
+   <button type="button" class="pb fund" data-plano="fundador_mensal"><b>Fundador vitalício</b><span class="pr">R$ 9,90/mês</span><small>ou R$ 99/ano · tudo do Membro, preço mantido.</small><span class="vg" id="pbVagas" hidden></span></button>
+  </div>
+ </section>
  <p class="dTit">Como podemos conectar você?</p>
  <div class="doors d3">
   <div class="c3 busco" data-d="busca">
@@ -642,6 +655,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bot").hidden)b
 document.addEventListener("click",e=>{const b=e.target.closest(".tgAll");if(!b)return;e.preventDefault();const d=b.closest("details");d.open=true;const cb=[...d.querySelectorAll("input[type=checkbox]")];const all=cb.every(x=>x.checked);cb.forEach(x=>x.checked=!all);b.textContent=all?"Marcar todos":"Desmarcar todos"});
 </script>
 
-<script>/* 2026-11-22: foco no BUSCO ao abrir */(()=>{const q=document.getElementById("q");if(q&&window.matchMedia("(pointer:fine)").matches)setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)q.focus({preventScroll:true})},400)})();</script>
+<script>/* 2026-11-22: foco no BUSCO ao abrir */(()=>{const q=document.getElementById("q");if(q&&window.matchMedia("(pointer:fine)").matches)setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)q.focus({preventScroll:true})},400)})();
+(function(){const bar=$("#planBar");if(!bar)return;let off=false;try{off=localStorage.getItem("mt_planos_off")==="1"||!!localStorage.getItem("mt_token")}catch(_){}
+if(!off)bar.hidden=false;
+$("#pbOff").onclick=$("#pbLeitor").onclick=()=>{bar.hidden=true;try{localStorage.setItem("mt_planos_off","1")}catch(_){}};
+bar.addEventListener("click",e=>{const b=e.target.closest("[data-plano]");if(!b)return;openForm("assinar");const sel=$("#xPlano");if(sel)sel.value=b.dataset.plano});
+const t=setInterval(()=>{if(typeof SB==="undefined"||!SB)return;clearInterval(t);SB.rpc("maptec_vagas_fundador").then(r=>{const n=r&&r.data;if(typeof n==="number"&&n>0){const e=$("#pbVagas");e.textContent="restam apenas "+n+"/1000 vagas";e.hidden=false}})},400);setTimeout(()=>clearInterval(t),15000)})();
+</script>
 </body>
 </html>
