@@ -4,6 +4,24 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 **Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
 
+## Atualização de 03/12/2026
+
+**Resumo da sessão de 02 e 03/12:** cadastro rápido (freemium), planos na home, cidades oficiais, faixa de notícias e menu agrupado. Horários do git (mesmo padrão da tabela abaixo).
+
+- **Cadastro rápido de profissional (freemium)** `cf7cc5b`: só nome, WhatsApp, e-mail, cidade/UF, raio e aceite curto da LGPD; já entra na busca. O selo "Profissional Qualificado" só vem depois de conferir o registro. Admin mostra se cada profissional aparece na busca. Banco: `20261202_maptec_cadastro_rapido.sql` (busca sem exigir `docs_verificados`; `maptec_cadastrar` com `rapido=1`).
+- **OFEREÇO branco** `535d20c`; **botões do Painel F3F (aba Dev)** que abrem Git Bash, pasta e Claude Code `502ef55` (protocolo `f3f://`, rodar `instalar-botoes.bat` uma vez).
+- **Cidades oficiais (IBGE)** `362a3fd`, `3823a44`: ao escolher o estado, a lista de cidades vem do IBGE; ao enviar, a cidade é conferida (sem diferenciar acento) e corrigida para a grafia oficial; se o IBGE falhar, o campo aceita texto livre. `_headers` ganhou `https://servicodados.ibge.gov.br` no `connect-src`. Vale para cadastro rápido, empresa, mão de obra e pedido de serviço. "Jatai" corrigido para "Jataí" em `maptec_cadastros` e `maptec_empresas`.
+- **Listas em ordem alfabética pelo banco** `260b305`: `maptec_cidades_empresas` e `maptec_ufs_empresas` ordenam a cada consulta, ignorando acento (`20261203_maptec_listas_alfabeticas.sql`). Ainda há cidades antigas sujas no banco (ex.: "Jatai" e "Jataí" juntas em GO, nomes sem acento); padronizar com os nomes do IBGE depende de autorização.
+- **Faixa de planos na home** `8205ff7`, `62c39ec`, `7f31020`, `0a94a67`: Leitor (grátis), Assinante R$ 14,90/mês · R$ 149/ano, Membro R$ 39,90/mês · R$ 399/ano e Fundador vitalício R$ 9,90/mês · R$ 99/ano, com descrição completa de cada um. "Prefiro só pesquisar grátis" esconde a faixa e deixa o botão "Entender os planos e ver quanto custa" para reabrir (preferência no navegador). Vagas do Fundador: número editável em `maptec_config.fundador_vagas_restantes` (hoje 45), lido por `maptec_vagas_fundador()` (`20261203_maptec_vagas_fundador.sql`). O limite real continua em `fundador_limite` = 1000, conferido na assinatura.
+- **Faixa de notícias do setor elétrico** `8e0d6bf`, `4e70e6b`, `c23589f`: rola da direita para a esquerda ao lado do slogan (20 manchetes, pausa com o mouse, rola mesmo com "reduzir animações"). Só título, fonte, data e link. Coleta a cada 30 min pela Edge Function `maptec-noticias` (Google Notícias, ANEEL, Canal Energia, O Setor Elétrico) via `pg_cron`/`pg_net`; tabela `maptec_noticias`, RPC `maptec_noticias_faixa`; migração `20261203_maptec_noticias.sql`; código em `supabase/functions/maptec-noticias`. Radar 7 ficou de fora (falta o endereço). Admin ainda não tem tela para desligar fonte ou esconder manchete.
+- **Menu de categorias agrupado** `f9db108`: Contrata-se, Localizar empresa, Solar e GD (Inversores, Módulos), Materiais e EPI (Fios e cabos, EPI), Redes e subestações (Relés e proteção, Transformadores), Equipamentos para locação (megômetro, termômetro etc.), Cursos e Deu match. A categoria "Equipamentos" passou a se chamar "Equipamentos para locação".
+- **Arquivos `.bat` renomeados** `de3df32`: `1-Deploy-PRODUCAO.bat`, `2-Deploy-TESTE.bat`, `3-ClaudeMapTec.bat`, `4-Abrir_painel_admin.bat`.
+- **Só no banco (sem migração antiga)**: texto de erro de `maptec_assinar` quando acabam as vagas de Fundador (usa `fundador_limite`); `maptec_decidir_cadastro` publica `anunciar` com "empresa" em `onde`; Innovatis inserida em `maptec_empresas` (falta o CNPJ).
+
+**Estado em 03/12/2026:** testes (`testes.maptec-eim.pages.dev`) em `f9db108`, sem mudança sem commit. Produção (www.maptec.com.br) publicada pelo FC no começo de 03/12 com o conteúdo de `de3df32` (faixa de planos básica, cidades do IBGE); **ainda não estão em produção** a descrição completa dos planos, o botão de reabrir, a faixa de notícias e o menu agrupado (`62c39ec` em diante). Para publicar: `1-Deploy-PRODUCAO.bat`, digitar S e Enter (Claude não consegue digitar). Não há repositório remoto configurado, então o git é só local.
+
+**Pendências:** deploy de produção do que falta; regras do Fundador (queda automática para Membro após 3 meses sem pagar, reajuste IGPM, contrato por plano); testar o pagamento ponta a ponta com a InfinitePay; simplificar o admin (4 números e lista "ação de hoje", resto em "Mais"); investigar o Mapbot que não sabe responder; padronizar cidades antigas com nomes do IBGE; tela no admin para as fontes de notícia; limpar 6 cadastros de teste recusados; versão no rodapé gravada a cada deploy; remoto do git.
+
 ## Atualização de 23/11/2026
 
 O site no ar (www.maptec.app.br) e o endereço de testes estão na versão `956e93a` (3 cartões menores, ícone novo do BUSCO, barras brancas, logo com slogan único). Tudo o que estava sem versionamento (`.github/`, `brainstorm/`, `juridico/`, `painel-f3f/`, `maptec-alteracoes-cirurgicas/`, `.bat`, docs, migração `20261121`) entrou no git em 23/11. Plano do domínio `maptec.com.br`: `docs/ESPELHO_MAPTEC_COM_BR.md`. Continua sem remoto GitHub configurado (`git remote -v` vazio).
@@ -34,6 +52,21 @@ Não existe registro de qual commit foi publicado em testes e em produção, nem
 
 | Data | Hash | O que mudou |
 |---|---|---|
+| 03/12 12:48 | `f9db108` | Menu de categorias agrupado (Solar e GD, Materiais e EPI, Redes e subestações, Equipamentos para locação) |
+| 03/12 12:13 | `c23589f` | Faixa de notícias rola mesmo com redução de movimento ligada |
+| 03/12 12:11 | `4e70e6b` | Faixa de notícias não alarga a página |
+| 03/12 12:06 | `8e0d6bf` | Faixa de notícias do setor elétrico ao lado do slogan; coleta a cada 30 min |
+| 03/12 01:38 | `0a94a67` | Botão para reabrir a faixa de planos depois de fechada |
+| 03/12 01:33 | `7f31020` | Faixa de planos: negrito normal nas listas |
+| 03/12 01:31 | `62c39ec` | Faixa de planos: descrição completa de cada plano |
+| 03/12 01:14 | `260b305` | Listas de cidades e UFs em ordem alfabética pelo banco |
+| 03/12 01:13 | `de3df32` | `.bat` de deploy renomeados (1 a 4) |
+| 03/12 01:01 | `8205ff7` | Faixa de planos na home com vagas do Fundador editáveis |
+| 02/12 23:49 | `3823a44` | Corrige função duplicada na lista de cidades |
+| 02/12 23:49 | `362a3fd` | Cidade vem da lista oficial do IBGE por UF, com validação |
+| 02/12 13:00 | `502ef55` | Botões do Painel F3F (aba Dev) que abrem programas no PC |
+| 02/12 12:04 | `535d20c` | Barra do OFEREÇO branca |
+| 02/12 09:43 | `cf7cc5b` | Cadastro rápido (freemium) e busca sem exigir registro conferido |
 | 22/11 17:57 | `956e93a` | Logo sem o "Network da energia" embutido; slogan único "O Network do Setor Elétrico" (inclui og-image) |
 | 22/11 17:51 | `309faf1` | Home: ícone do BUSCO de perfil com binóculo olhando para o OFEREÇO; barras de pesquisa brancas |
 | 22/11 17:32 | `e468c5b` | Teste do robô: preço sem valor fixo |
@@ -67,7 +100,7 @@ Não existe registro de qual commit foi publicado em testes e em produção, nem
 
 ## Banco de dados (migrações em `supabase/migrations`)
 
-Última migração na pasta: `20261121_maptec_robo_faq_v2.sql` (21/11 19:09), junto com as alterações do `index.html` ainda sem commit. **Conferida em 23/11/2026:** já está aplicada no Supabase F3F (maptec_faq: ordens 2, 19, 20 e 23 com atualizado_em 21/11 22:08; entradas 30 a 38 existem; preços e Fundador de 1.000 vagas batem com a migração).
+Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_cadastro_rapido`, `20261203_maptec_vagas_fundador`, `20261203_maptec_listas_alfabeticas`, `20261203_maptec_noticias`. Antes disso, a última migração era `20261121_maptec_robo_faq_v2.sql` (21/11 19:09), junto com as alterações do `index.html` ainda sem commit. **Conferida em 23/11/2026:** já está aplicada no Supabase F3F (maptec_faq: ordens 2, 19, 20 e 23 com atualizado_em 21/11 22:08; entradas 30 a 38 existem; preços e Fundador de 1.000 vagas batem com a migração).
 
 ## Como registrar a cada deploy (preencher)
 
@@ -78,4 +111,6 @@ Não existe registro de qual commit foi publicado em testes e em produção, nem
 | 23/11 | testes e produção | commit "Versiona tudo" (ver git log) | não | Claude, a pedido do FC | ver abaixo |
 | 24/11 ~20:15 | testes | `a9bb3c6` + testes ajustados | não | Claude | testes.maptec-eim.pages.dev com canonical .com.br; sessao 14/14, robo 28/28, atendimento 34/34 |
 | 24/11 ~21:00 | produção (www.maptec.com.br e www.maptec.app.br) | `b70050b` | não | FC (rodou o deploy) | canonical .com.br no ar; sessão 14/14, robô 28/28, atendimento 34/34; home e /admin sem erro no PC e no celular |
+| 03/12 ~01:15 | produção (www) | `de3df32` | não | FC (rodou o deploy) | faixa de planos e cidades do IBGE conferidas no www por Claude |
+| 03/12 ~12:55 | testes | `f9db108` | não | Claude (2-Deploy-TESTE.bat) | faixa de notícias, planos, menu agrupado e vagas "45/1000" conferidos no navegador |
 | (a preencher no próximo deploy) | testes ou produção | hash | sim ou não | | |
