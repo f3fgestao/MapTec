@@ -1,0 +1,4 @@
+-- 04/12: glossário técnico do Mapbot (maptec_glossario: termo, sinonimos, categoria, definicao, ativo).
+-- ~496 termos carregados como rascunho (ativo=false), exceto Megôhmetro, Terrômetro e MC4 (ativos).
+-- A Edge Function maptec-mapbot consulta apenas ativo=true. Aprovar por categoria: update ... set ativo=true where categoria='...'.
+-- Dados aplicados via MCP (migration maptec_glossario + inserts em lotes).
