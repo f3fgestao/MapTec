@@ -1,0 +1,1 @@
+// Codigo implantado no Supabase (fonte principal AwesomeAPI, reserva Frankfurter). Ver Edge Function maptec-cotacao no painel.
