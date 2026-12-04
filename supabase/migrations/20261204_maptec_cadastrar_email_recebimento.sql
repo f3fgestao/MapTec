@@ -1,0 +1,4 @@
+-- 04/12: maptec_cadastrar passa a enfileirar e-mail "Recebemos o seu pedido MT-XXXXXXXX" em maptec_emails
+-- (cadastros pendentes com e-mail valido; cadastro rapido aprovado na hora nao recebe). Protocolo = maptec_protocolo(id).
+-- O envio real sai pela fila quando RESEND_API_KEY estiver configurada (maptec-pagamentos).
+-- Definicao completa aplicada via MCP (migration maptec_cadastrar_email_recebimento).

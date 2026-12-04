@@ -377,6 +377,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="bar"><button class="btn" type="submit">Enviar</button><button class="btn g" type="button" data-close>Cancelar</button></div>
  <p class="note" id="fErr"></p>
 </form></dialog>
+<dialog id="dOk"><button type="button" class="xd" data-close aria-label="Fechar e voltar">✕</button><div class="txt" style="text-align:center;padding:8px 4px">
+<h2 style="margin:0 0 6px">Pedido recebido</h2>
+<p style="margin:0 0 4px;opacity:.8">Número do seu pedido</p>
+<p id="okProt" style="font-size:1.6rem;font-weight:700;letter-spacing:.06em;color:var(--gold,#F5B301);margin:0 0 12px"></p>
+<ol style="text-align:left;margin:0 0 12px;padding-left:1.2rem;line-height:1.5"><li>Nossa equipe confere os dados.</li><li>Você recebe a resposta (aprovado, ajuste ou recusa) em até 2 dias úteis.</li><li>Se faltar algo, avisamos pelo WhatsApp informado.</li></ol>
+<p id="okMail" style="margin:0 0 12px;font-size:.9rem;opacity:.85"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a id="okZap" class="btn" href="#" target="_blank" rel="noopener" hidden>Falar no WhatsApp</a><button type="button" class="btn g" data-close>Voltar ao mapa</button></div>
+</div></dialog>
 <dialog id="dTermos"><button type="button" class="xd" data-close aria-label="Fechar e voltar">✕</button><div class="bar" style="justify-content:space-between"><h2>Termos de uso e isenção de responsabilidade</h2><button class="btn g s" data-close>Fechar</button></div>
 <div class="txt">
 <p>O MapTec é uma plataforma digital que atua 100% online, sem atendimento presencial nem endereço físico de atendimento. Ao usar o MapTec ou se cadastrar, você declara que leu, entendeu e concorda com estes termos.</p>
@@ -548,6 +556,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cnpj]");if
  else{CNPJ=null;$("#xRazao").value="";$("#xDocMsg").textContent="Tudo bem: preencha os dados manualmente."}});
 async function enviaArq(pasta,f){if(f.size>8*1024*1024)throw {message:"Arquivo acima de 8 MB: "+f.name};const nome=f.name.normalize("NFD").replace(/[^\w.-]/g,"_").slice(-80)||"arquivo";const path=`${pasta}/${crypto.randomUUID()}/${nome}`;const {error}=await SB.storage.from("maptec-privado").upload(path,f,{contentType:f.type||"application/octet-stream"});if(error)throw error;return path}
 function fimEnvio(m){$("#dForm").close();flash(m)}
+function fimOk(id,email,tipo){$("#dForm").close();const pr="MT-"+String(id).replace(/-/g,"").slice(0,8).toUpperCase();$("#okProt").textContent=pr;
+ $("#okMail").textContent=email?"Enviamos uma confirmação para "+email+". Se não achar, olhe o spam.":"";
+ const z=$("#okZap");if(typeof WZ==="string"&&WZ){z.href="https://wa.me/"+WZ+"?text="+encodeURIComponent("Olá, meu pedido no MapTec é "+pr);z.hidden=false}else z.hidden=true;
+ const d=$("#dOk");d.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>d.close());d.showModal()}
 $("#fForm").onsubmit=async e=>{e.preventDefault();const err=m=>{$("#fErr").textContent=m};err("");const bt=$("#fForm button[type=submit]");
  if(v("hp")){fimEnvio("Recebido!");return}
  if(!SB){err("Sem conexão com o servidor. Tente de novo.");return}
@@ -576,7 +588,8 @@ $("#fForm").onsubmit=async e=>{e.preventDefault();const err=m=>{$("#fErr").textC
    fimEnvio("Cadastro recebido! Sua vaga está garantida e avisamos você no lançamento dos pagamentos. Veja em Minha assinatura (rodapé).");return}
   if(formMode==="empresa")d.site=v("xSite");
   if(formMode==="anunciar")d.onde=v("xOnde");
-  const {error}=await SB.rpc("maptec_cadastrar",{p_tipo:TIPO[formMode]||"contato",p_dados:d});if(error)throw error;
+  const {data:cid,error}=await SB.rpc("maptec_cadastrar",{p_tipo:TIPO[formMode]||"contato",p_dados:d});if(error)throw error;
+  if(formMode==="empresa"||formMode==="disp"){fimOk(cid,v("xEmail"),formMode);return}
   fimEnvio(formMode==="empresa"?"Cadastro recebido! Sua empresa aparece no mapa depois de conferida.":formMode==="disp"?"Cadastro recebido! Se você informou seu registro, conferimos e liberamos o selo de Profissional Qualificado.":"Recebido! Você está na lista da rede MapTec.")}
  catch(x){err("Não foi possível enviar: "+(x.message||x.code||"erro")+".");console.error(x)}
  finally{bt.disabled=false;bt.textContent="Enviar"}};
