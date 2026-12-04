@@ -127,7 +127,7 @@ form.f{display:grid;gap:10px}
 .aceite input{margin-top:3px}
 a{color:var(--gold)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:18px;width:min(580px,calc(100vw - 32px))}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6)}dialog{box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto}dialog form,dialog form>*,dialog label,dialog .two>*,dialog .checks{min-width:0;max-width:100%}dialog .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}dialog input:not([type=checkbox]):not([type=radio]),dialog select,dialog textarea{box-sizing:border-box;width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}@media(max-width:500px){dialog .two{grid-template-columns:minmax(0,1fr)}}html,body{max-width:100%;overflow-x:clip}
 dialog h2{font-family:var(--fd);margin:0}
 .sg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px;background:var(--panel2)}
 .sg .old{color:var(--dim);text-decoration:line-through}.sg .new{font-weight:600}
