@@ -639,9 +639,10 @@ function redes(R,num){const S=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="c
 
  telegram:["Telegram",S('<path d="M21 4 3 11l5.5 2L10 19l3-3.5 4.5 3.3L21 4z"/><path d="M8.5 13 21 4"/>')]};
  const box=document.querySelector(".rod .soc");if(!box)return;R=R&&typeof R==="object"?R:{};
- let h=Object.keys(I).filter(k=>/^https:\/\//.test(R[k]||"")).map(k=>`<a href="${esc(R[k])}" target="_blank" rel="noopener" aria-label="MapTec no ${I[k][0]}" title="${I[k][0]}">${I[k][1]}</a>`).join("");
+ let h=Object.keys(I).map(k=>/^https:\/\//.test(R[k]||"")?`<a href="${esc(R[k])}" target="_blank" rel="noopener" aria-label="MapTec no ${I[k][0]}" title="${I[k][0]}">${I[k][1]}</a>`:`<a href="#" data-obra="${I[k][0]}" aria-label="${I[k][0]} do MapTec: em construção" title="${I[k][0]}: em construção">${I[k][1]}</a>`).join("");
  const w=String(num||"").replace(/\D/g,"");if(/^\d{10,13}$/.test(w)){const n=w.startsWith("55")?w:"55"+w;h+=`<a href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="MapTec no WhatsApp" title="WhatsApp">${S('<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/>')}</a>`}
- if(h)box.innerHTML=h}
+ if(h)box.innerHTML=h;
+ if(!box.dataset.on){box.dataset.on=1;box.addEventListener("click",e=>{const a=e.target.closest("a[data-obra]");if(!a)return;e.preventDefault();let t=document.getElementById("obraToast");if(!t){t=document.createElement("div");t.id="obraToast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:#121a44;color:#fff;border:1.5px solid #F5B301;border-radius:12px;padding:10px 16px;font-size:.95rem;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:calc(100vw - 32px);text-align:center";document.body.appendChild(t)}t.textContent="🚧 "+a.dataset.obra+" do MapTec: em construção";t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},2800)})}}
 /* ===== atendimento: botão de WhatsApp + robô Mapbot (regras, sem IA; respostas em maptec_faq) ===== */
 let FAQ=[],WZ="";
 function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.startsWith("55"))WZ="55"+WZ;
