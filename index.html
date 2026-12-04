@@ -656,7 +656,7 @@ function redes(R,num){const S=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="c
  const w=String(num||"").replace(/\D/g,"");if(/^\d{10,13}$/.test(w)){const n=w.startsWith("55")?w:"55"+w;h+=`<a href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="MapTec no WhatsApp" title="WhatsApp">${S('<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/>')}</a>`}
  if(h)box.innerHTML=h;
  if(!box.dataset.on){box.dataset.on=1;box.addEventListener("click",e=>{const a=e.target.closest("a[data-obra]");if(!a)return;e.preventDefault();let t=document.getElementById("obraToast");if(!t){t=document.createElement("div");t.id="obraToast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:#121a44;color:#fff;border:1.5px solid #F5B301;border-radius:12px;padding:10px 16px;font-size:.95rem;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:calc(100vw - 32px);text-align:center";document.body.appendChild(t)}t.textContent="🚧 "+a.dataset.obra+" do MapTec: em construção";t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},2800)})}}
-/* ===== atendimento: botão de WhatsApp + robô Mapbot (regras, sem IA; respostas em maptec_faq) ===== */
+/* ===== atendimento: botão de WhatsApp + robô Mapbot (regras + IA via Edge Function maptec-mapbot; respostas fixas em maptec_faq) ===== */
 let FAQ=[],WZ="";
 function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.startsWith("55"))WZ="55"+WZ;
  if(/^55\d{10,11}$/.test(WZ)){$("#wz").href=`https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}`;$("#wz").hidden=false;document.body.classList.add("temWz")}else WZ="";
@@ -678,10 +678,18 @@ async function carregaVagas(){try{if(!SB)return;const {data,error}=await SB.rpc(
  $("#ctrL").innerHTML=data.map(x=>{const onde=[x.cidade,x.uf].filter(Boolean).join("/");const txt=`Olá! Tenho interesse na vaga "${x.titulo}"${onde?" ("+onde+")":""} que vi no MapTec.`;const href=WZ?`https://wa.me/${WZ}?text=${encodeURIComponent(txt)}`:`mailto:contato@maptec.com.br?subject=${encodeURIComponent("Vaga: "+x.titulo)}&body=${encodeURIComponent(txt)}`;
   return `<div class="vg"><b>${esc(x.titulo)}</b>${x.empresa?`<p>${esc(x.empresa)}</p>`:""}${onde?`<span class="vgL">📍 ${esc(onde)}</span>`:""}${x.descricao?`<p>${esc(x.descricao)}</p>`:""}${x.requisitos?`<p><b style="font-size:.95rem">Requisitos:</b> ${esc(x.requisitos)}</p>`:""}<a class="btn s" target="_blank" rel="noopener" href="${href}">Tenho interesse</a></div>`}).join("");$("#ctrV").hidden=false;if(cat==="contrata")$("#ctr").hidden=false}catch(_){}}
 const botLog=(t,r)=>{try{if(SB)SB.rpc("maptec_bot_registrar",{p_pergunta:String(t).slice(0,300),p_respondeu:!!r}).then(()=>{},()=>{})}catch(_){}};
+let BOTH=[];
+function botNaoSei(txt){botLog(txt,false);botDiz(`Ainda não sei responder isso. Tente uma destas: ${FAQ.slice(0,4).map(q=>`<i>${esc(q.pergunta)}</i>`).join(" · ")}. Ou ${WZ?`fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"escreva para"} <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.`,"ele")}
+async function botIA(txt){if(!SB)return botNaoSei(txt);const w=document.createElement("div");w.className="ele";w.textContent="Pensando…";$("#botMsgs").appendChild(w);$("#botMsgs").scrollTop=1e6;
+ try{const {data,error}=await SB.functions.invoke("maptec-mapbot",{body:{pergunta:txt,historico:BOTH.slice(-3)}});w.remove();
+  if(error||!data||!data.ok||!data.texto)return botNaoSei(txt);
+  BOTH.push({q:txt,a:data.texto});botDiz(esc(data.texto).replace(/\n/g,"<br>"),"ele")}
+ catch(_){w.remove();botNaoSei(txt)}}
 function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
  if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Mapbot, o robô do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
  if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
- const dd=f&&f.ordem===1?null:botDados(txt);botLog(txt,!!(f||dd));if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
+ const dd=f&&f.ordem===1?null:botDados(txt);if(f||dd)botLog(txt,true);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
+ if(!f&&!dd)return botIA(txt);
  botDiz(f?botTxt(f.resposta):dd?dd:`Ainda não sei responder isso. Tente uma destas: ${FAQ.slice(0,4).map(q=>`<i>${esc(q.pergunta)}</i>`).join(" · ")}. Ou ${WZ?`fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"escreva para"} <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.`,"ele")}
 function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Mapbot, o robô do MapTec, o <b>network da energia</b>: aqui você acha o suporte de fabricantes, empresas e profissionais do setor elétrico num mapa do Brasil. Escreva sua dúvida (ex.: <i>telefone da Growatt</i>) ou toque numa pergunta.","ele");$("#botQs").innerHTML=FAQ.slice(0,7).map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
 $("#botBtn").onclick=()=>botAbre($("#bot").hidden);$("#botX").onclick=()=>botAbre(false);
