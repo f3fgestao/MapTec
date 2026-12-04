@@ -179,3 +179,11 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
     - Senha própria / login de qualquer aparelho: 2º passo, depende de Auth (URL) e Resend (.com.br).
     - Seções de serviços e disponibilidade só aparecem para quem tem perfil profissional.
 21. **Botão ✕ de sair** em janelas e páginas internas; **responsivo** dos formulários (22990c6, f774bbe).
+
+### 04/12/2026 — dólar no banco, comunicação, Mapbot com IA e glossário
+22. **[banco] Cotação do dólar protegida**: Edge Function `maptec-cotacao` + cron de 10 min gravam `cotacao_usd` em `maptec_config`; o site tenta a AwesomeAPI e cai para o banco. 8422823.
+23. **Confirmação de pedido (passos 1 e 2 da comunicação)**: após cadastro de empresa ou profissional, janela "Pedido recebido" com número `MT-XXXXXXXX`, próximos passos, prazo "até 2 dias úteis" e botão de WhatsApp; `maptec_cadastrar` enfileira e-mail "Recebemos o seu pedido" em `maptec_emails` (envio real depende de Resend .com.br + `RESEND_API_KEY`). 22a97fc. Faltam: e-mails de aprovado/ajuste/recusado (passo 3) e página de acompanhamento (passo 4).
+24. **Mapbot com IA**: Edge Function `maptec-mapbot` (FAQ + planos + fabricantes + glossário como contexto; limite 30 perguntas/hora por IP; log em `maptec_bot_perguntas`). Sem `ANTHROPIC_API_KEY` devolve `sem_chave` e o site usa o robô de regras. 928d276.
+25. **Glossário técnico**: tabela `maptec_glossario` com 496 termos em 26 categorias; 483 ativos (regulatórios/tarifários sob revisão ficaram inativos); RPC `maptec_glossario_publico`; o Mapbot responde "o que é X" sem IA, com ou sem acento. 115548b, 2fa9b31.
+
+Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativar GD I/II/III, Fio B, Lei 14.300, REN 1000/1059, bandeira, tarifa branca, ponta, abertura do mercado, consumidor livre/especial; passos 3 e 4 da comunicação; produção ainda sem os itens 20 a 25.
