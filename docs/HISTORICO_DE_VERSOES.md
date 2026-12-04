@@ -131,3 +131,45 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
 - Busca de empresas/profissionais: sem pontuação, ordem alfabética (migração aplicada no banco; arquivo em supabase/migrations/20261203_maptec_busca_ordem_alfabetica.sql).
 - Deploy de TESTE rodado (home nova: Denunciar, dólar, Avisos/PL 1.024, rolagem rápida). Produção: FC aprovou "pode subir tudo" às 19:19; publicação depende do S+Enter no 1-Deploy-PRODUCAO.bat.
 - 03/12 noite (cont.): texto de locação com instrumentos MT/BT + 8 etiquetas (supabase/migrations/20261203_maptec_etiquetas_instrumentos_mt_bt.sql), botões Mapbot/WhatsApp com mesmo tamanho (c315b0c). Deploy de TESTE rodado às 19:56 (Brasília). Produção: aguardando S+Enter do FC no 1-Deploy-PRODUCAO.bat.
+
+### Alterações numeradas de 03 e 04/12/2026
+
+## Home e menu
+1. **Reclamar → Denunciar** (botão, aria-label, formulário "Fazer uma denúncia", mensagem "Denúncia registrada"). Commit d28bc3e.
+2. **Cotação do dólar fixa** no cabeçalho (AwesomeAPI, atualiza a cada 10 min; `_headers` ganhou `economia.awesomeapi.com.br` no connect-src). d28bc3e.
+3. **"Localizar empresa" removido do menu** de categorias (continua só em lista interna e na opção de anúncio). d28bc3e.
+4. **Contrata-se → "📢 Avisos"**, com cartão do PL 1.024/2020 (Lei da Engenharia) e botão para o site oficial do Senado; o MapTec só informa e não coleta assinatura nem dado. d28bc3e.
+5. **Redes e subestações → "Infra"** no cartão da home, na lista de notícias e no tipo de serviço. 616f4af.
+6. **Locação**: texto do cartão com instrumentos de média e baixa tensão (megômetro, terrômetro, microhmímetro, TTR, câmera térmica, analisador de qualidade de energia). fbe8be1.
+7. **[banco] 8 etiquetas novas** em "Equipamentos e materiais": Terrômetro e megômetro; Microhmímetro e TTR; Hipot e VLF; Caixa de teste de relés; Câmera térmica; Analisador de qualidade de energia; Osciloscópio; Detector de tensão e pértiga. Migração `20261203_maptec_etiquetas_instrumentos_mt_bt.sql`.
+
+## Busca
+8. **[banco] Busca sem pontuação e em ordem alfabética**: removida a nota fixa (1000/400) dos profissionais que os colocava na frente; só o nome que casa exato com o digitado sobe. Migração `20261203_maptec_busca_ordem_alfabetica.sql`.
+
+## Notícias
+9. **Rolagem da faixa 2x mais rápida** (110 px/s). 409f2ea.
+10. **Clique na notícia abre em nova aba** sem fechar o MapTec (reforço por script; em app instalado no iPhone o sistema pode abrir por cima). d7f9470.
+
+## Botões flutuantes
+11. **Mapbot e WhatsApp com o mesmo tamanho** (150×48 px). c315b0c.
+12. **WhatsApp no verde oficial** (#25d366), exceção ao padrão "sem verde", só nesse botão. 3a1c2ac.
+
+## Rodapé
+13. **Links (Minha assinatura, Privacidade, Termos de uso, e-mail)** em azul de link, no tamanho do texto de direitos reservados, com linhas mais juntas. 59695ca, 2811d70.
+14. **Redes sociais**: Instagram, Facebook, LinkedIn, YouTube, TikTok, Telegram e WhatsApp; ícones brancos em traço, em disco azul-marinho, logo depois do e-mail. Sem Twitter e sem Kwai. 1165d1b, 2644e52, c2ad9c2, 69c1dc5.
+15. **Rede sem perfil mostra "🚧 em construção"** ao clicar. 1f07bb8.
+16. **[banco] Endereços das redes** na chave `redes_sociais` de `maptec_config` (hoje só Instagram e Facebook preenchidos). Para ativar outra rede basta gravar o link, sem republicar. Migração `20261203_maptec_config_redes_sociais.sql`.
+
+## Celular
+17. **Barra do topo no celular**: Denunciar, Som e dólar menores e no canto direito, ao lado da logo. 2de7306.
+
+## Banco e segurança (03/12)
+18. **[banco]** FAQ do Mapbot: 37 ativas; código com segunda chance e resposta padrão "Ainda não sei responder isso…".
+19. **[banco]** Tabelas do supervisório, contatos e solicitações criadas (sem acesso público); `search_path` fixado em 2 funções auxiliares. Migrações de 03/12 em `supabase/migrations`.
+
+## Pendências
+- Publicar em produção (S+Enter no `1-Deploy-PRODUCAO.bat`).
+- Rever FAQ ordens 7, 24 e 35 (citam Reclamar e Contrata-se) e mostrar ao FC antes de mudar.
+- Links reais de LinkedIn, YouTube, TikTok e Telegram.
+- Segurança no Supabase: senha vazada (Auth), MFA da conta root; URL do Auth e Resend para o domínio .com.br; redeploy das Edge Functions do repo.
+- Backup (notebook i3) e repositório privado no GitHub.
