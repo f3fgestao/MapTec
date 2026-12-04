@@ -1,0 +1,3 @@
+-- Documentação (aplicada via MCP em 04/12/2026): tema das notícias (bateria, solar, infra, ia) por trigger + RPC com filtro.
+-- Colunas/funções: maptec_noticias.temas text[]; maptec_noticia_temas(titulo); trigger maptec_noticias_temas_trg;
+-- RPC maptec_noticias_do_dia(p_limite int=24, p_tema text=null, p_horas int=36) (horas entre 6 e 336).
