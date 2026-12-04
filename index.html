@@ -660,7 +660,7 @@ function redes(R,num){const S=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="c
 let FAQ=[],WZ="";
 function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.startsWith("55"))WZ="55"+WZ;
  if(/^55\d{10,11}$/.test(WZ)){$("#wz").href=`https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}`;$("#wz").hidden=false;document.body.classList.add("temWz")}else WZ="";
- FAQ=faq.filter(f=>f.pergunta&&f.resposta);$("#botBtn").hidden=!FAQ.length;carregaVagas()}
+ FAQ=faq.filter(f=>f.pergunta&&f.resposta);carregaGlos();$("#botBtn").hidden=!FAQ.length;carregaVagas()}
 const nz=x=>semAc(x).replace(/[^a-z0-9]+/g," ").trim();
 function faqAchar(txt){const n=" "+nz(txt)+" ";let best=null,bs=0;for(const f of FAQ){let s=nz(f.pergunta)===n.trim()?10:0;for(const g of String(f.gatilhos||"").split(",").map(nz).filter(Boolean)){if(n.includes(" "+g+" "))s+=2*g.split(" ").length;else if(g.length>=6&&n.includes(" "+g.slice(0,g.length-2)))s+=1}if(s>bs){bs=s;best=f}}if(bs>=2)return best;/* 2ª chance: palavras soltas, tolerando plural/erro de digitação (prefixo de 5 letras) */const pw=n.trim().split(" ").filter(w=>w.length>=4&&!BOT_PARADA.has(w));if(!pw.length)return null;let b2=null,s2=0;for(const f of FAQ){const al=new Set(nz(f.pergunta+" "+String(f.gatilhos||"").replace(/,/g," ")).split(" ").filter(w=>w.length>=4));let c=0;for(const w of pw)for(const a of al){if(a===w||(w.length>=5&&a.length>=5&&a.slice(0,5)===w.slice(0,5))){c++;break}}if(c>s2){s2=c;b2=f}}return s2>=1?b2:null}
 const FORMS_OK=["sug","reclamar","assinar","disp","empresa","anunciar"];
@@ -685,9 +685,14 @@ async function botIA(txt){if(!SB)return botNaoSei(txt);const w=document.createEl
   if(error||!data||!data.ok||!data.texto)return botNaoSei(txt);
   BOTH.push({q:txt,a:data.texto});botDiz(esc(data.texto).replace(/\n/g,"<br>"),"ele")}
  catch(_){w.remove();botNaoSei(txt)}}
+let GLOS=[];
+async function carregaGlos(){try{if(!SB)return;const {data}=await SB.rpc("maptec_glossario_publico");GLOS=(data||[]).map(g=>({...g,_c:[g.termo,...String(g.sinonimos||"").split(",")].map(nz).filter(x=>x.length>=2)}))}catch(_){}}
+function glosAchar(txt){if(!GLOS.length)return null;const n=" "+nz(txt)+" ",nw=n.trim().split(" ").length;const def=/(^| )(o que e|o que sao|que e|oque e|significa|significado|para que serve|pra que serve|como funciona|defin)/.test(n);if(!def&&nw>3)return null;
+ let best=null,bl=0;for(const g of GLOS)for(const c of g._c){if(c.length>bl&&n.includes(" "+c+" ")){best=g;bl=c.length}}return best}
 function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
  if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Mapbot, o robô do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
  if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
+ if(!f){const g=glosAchar(txt);if(g){botLog(txt,true);return botDiz(`<b>${esc(g.termo)}</b> <span class="note">(${esc(g.categoria)})</span><br>${esc(g.definicao)}`,"ele")}}
  const dd=f&&f.ordem===1?null:botDados(txt);if(f||dd)botLog(txt,true);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
  if(!f&&!dd)return botIA(txt);
  botDiz(f?botTxt(f.resposta):dd?dd:`Ainda não sei responder isso. Tente uma destas: ${FAQ.slice(0,4).map(q=>`<i>${esc(q.pergunta)}</i>`).join(" · ")}. Ou ${WZ?`fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"escreva para"} <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.`,"ele")}

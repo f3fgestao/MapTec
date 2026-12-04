@@ -1,0 +1,2 @@
+-- 04/12: RPC maptec_glossario_publico() (termos ativos) para o Mapbot do site responder termos técnicos sem IA.
+-- Ativados todos os termos exceto os regulatórios/tarifários sob revisão (GD I/II/III, Fio B, Lei 14.300, REN 1000/1059, bandeira, tarifa branca, ponta, abertura do mercado, consumidor livre/especial).
