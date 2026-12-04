@@ -1,0 +1,5 @@
+-- 04/12/2026: area "Meu perfil" (perfil.html). Aplicada direto no Supabase (migration maptec_meu_perfil_assinante).
+-- maptec_preferencias (RLS ligada, sem politica = sem acesso direto) + funcoes por token (SECURITY DEFINER):
+--   maptec_perfil_ler(p_token uuid) -> jsonb {pessoa, profissional, preferencias}
+--   maptec_perfil_salvar(p_token uuid, p jsonb) -> {ok:true} | {ok:false, erro}
+-- Corpo completo: select pg_get_functiondef('public.maptec_perfil_salvar(uuid,jsonb)'::regprocedure);

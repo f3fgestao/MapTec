@@ -90,7 +90,7 @@ async function carregar(){
   (a?`<p>Plano: <b>${esc(a.produto)}</b> ${tag(a.status)} ${a.fundador?'<span class="tag ok">Fundador</span>':""}</p><p class="muted">${brl(a.valor)}${a.periodo==="anual"?"/ano":"/mês"} · ${a.status==="trial"?"1ª cobrança em "+dt(a.trial_fim):a.periodo_fim?"Próximo vencimento: "+dt(a.periodo_fim):""}</p>${a.cancelar_no_fim?'<p class="note">Cancelamento agendado: o plano vale até o fim do período pago.</p>':""}`+
    (["trial","ativa","aguardando_pagamento","interesse"].includes(a.status)&&!a.cancelar_no_fim?`<div class="bar"><button class="btn g" id="canc">Cancelar plano</button></div><p class="note">O cancelamento vale no fim do período pago. Pedido em até 7 dias da contratação tem reembolso integral (CDC, art. 49).</p>`:"")
    :`<p class="muted">Você ainda não tem plano. <a href="./">Conheça os planos</a>.</p>`)+
-  `<p class="note">Indique colegas com o código <b>${esc(data.codigo_indicacao)}</b>: 3 colegas pagantes = 1 mês grátis.</p>`;
+  `<div class="bar"><a class="btn" href="perfil.html" style="text-decoration:none">Gerenciar meu perfil</a></div>`+`<p class="note">Indique colegas com o código <b>${esc(data.codigo_indicacao)}</b>: 3 colegas pagantes = 1 mês grátis.</p>`;
  const c=data.cobrancas;$("#hist").hidden=!c.length;
  $("#tb").innerHTML=c.map(x=>`<tr><td>${esc(x.descricao)}</td><td>${brl(x.valor)}</td><td>${tag(x.status)}</td><td>${dt(x.pago_em||x.vencimento||x.expira_em)}</td></tr>`).join("");
  const z=a&&a.autorizacao;const pend=c.find(x=>x.qr&&["pendente","vencida"].includes(x.status));

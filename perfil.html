@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MapTec – Meu perfil</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1030">
+<link rel="icon" href="/assets/marca/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/marca/maptec-icone-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/marca/maptec-icone-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+/* Meu perfil: dados, área de atuação, serviços, disponibilidade e notícias. Acesso pelo link privado (token). */
+:root{--bg:#0B1030;--panel:#121a44;--panel2:#18225a;--fg:#F8FAFC;--mut:#CBD5E1;--dim:#8e9bc0;--line:#26326e;--gold:#F5B301;--gold2:#FFC933;--g1:#1E3A8A;--g2:#5B21B6;--red:#f43f5e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Barlow",system-ui,sans-serif;padding:0 max(16px,env(safe-area-inset-left)) 32px}
+main{max-width:720px;margin:0 auto;display:grid;gap:16px}
+header{background:linear-gradient(120deg,var(--g1),var(--g2));border-radius:0 0 18px 18px;padding:20px}
+h1{font-family:"Barlow Condensed",sans-serif;margin:0;font-size:2.2rem}h1 a{color:inherit;text-decoration:none}
+h2{font-family:"Barlow Condensed",sans-serif;margin:0 0 8px;font-size:1.4rem}
+.slogan{color:var(--gold);font-family:"Barlow Condensed",sans-serif;font-size:1.1rem;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;min-width:0}
+.muted{color:var(--mut)}.note{color:var(--dim);font-size:.85rem}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.tag.ok{border-color:var(--gold);color:var(--gold)}.tag.no{border-color:var(--red);color:var(--red)}
+.btn{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1a1200;cursor:pointer}
+.btn:hover{background:var(--gold2)}.btn.g{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn:focus-visible,input:focus{outline:2px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qr{background:#fff;padding:12px;border-radius:12px;width:max-content;max-width:100%}
+textarea{width:100%;font:inherit;font-size:.8rem;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);width:100%}
+a{color:var(--gold)}
+footer{color:var(--dim);font-size:.85rem;text-align:center}
+[hidden]{display:none!important}
+
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;min-width:0}
+select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);width:100%;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:500px){.two{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px}
+.chk label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--fg);cursor:pointer}
+.chk input{width:auto}
+.grp{display:grid;gap:6px}.grp b{font-family:"Barlow Condensed",sans-serif;font-size:1.05rem;color:var(--gold)}
+.ok{color:var(--gold)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body><a href="/" aria-label="Fechar e voltar ao MapTec" title="Voltar ao MapTec" style="position:fixed;top:12px;right:12px;z-index:90;width:40px;height:40px;border-radius:50%;border:1px solid #F5B301;background:#18225a;color:#fff;text-decoration:none;font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45)">✕</a>
+<main>
+ <header><h1><a href="./">MapTec</a></h1><p class="slogan">Meu perfil</p></header>
+ <section class="card" id="sem" hidden>
+  <h2>Meu perfil</h2>
+  <p class="muted">Abra pelo link pessoal que você recebeu ao se cadastrar. Se perdeu o link, fale com <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.</p>
+ </section>
+ <form id="f" hidden autocomplete="on" style="display:grid;gap:16px">
+  <section class="card">
+   <h2>Meus dados</h2>
+   <label>Nome<input id="nome" maxlength="120" autocomplete="name"></label>
+   <div class="two"><label>WhatsApp<input id="zap" inputmode="tel" autocomplete="tel" placeholder="(62) 9…"></label><label>E-mail<input id="email" type="email" autocomplete="email"></label></div>
+   <label>CEP<input id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code"></label>
+   <p class="note">Seu plano: <b id="plano"></b>. <a href="assinatura.html">Ver minha assinatura e pagamentos</a>.</p>
+  </section>
+  <section class="card">
+   <h2>Onde eu atuo</h2>
+   <div class="two"><label>Estado<select id="uf"></select></label><label>Cidade<input id="cidade" maxlength="80" autocomplete="address-level2"></label></div>
+   <div id="profA">
+    <label>Raio de atendimento (km)<input id="raio" type="number" min="0" max="5000" inputmode="numeric"></label>
+    <p class="note" style="margin:8px 0 4px">Outros estados onde também atendo</p>
+    <div class="chk" id="ufsX"></div>
+   </div>
+  </section>
+  <section class="card" id="profB">
+   <h2>Meus serviços</h2>
+   <p class="note">Marque o que você faz. É por isso que clientes e empresas encontram você na busca.</p>
+   <div id="servicos" class="grp"></div>
+  </section>
+  <section class="card" id="profC">
+   <h2>Disponibilidade e valores</h2>
+   <div class="two"><label>Disponibilidade<select id="disp"><option value="agora">Disponível agora</option><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="ocupado">Ocupado</option></select></label><label>Disponível até<input id="ate" type="date"></label></div>
+   <div class="two"><label>Hora-homem (R$)<input id="hh" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Valor por km (R$)<input id="vkm" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+   <div class="chk"><label><input type="checkbox" id="ckm"> Cobro deslocamento por km</label></div>
+  </section>
+  <section class="card">
+   <h2>Notícias e avisos</h2>
+   <div class="chk"><label><input type="checkbox" id="rec"> Quero receber novidades do MapTec</label></div>
+   <p class="note" style="margin:6px 0 4px">Sobre quais assuntos</p>
+   <div class="chk" id="nots"></div>
+  </section>
+  <section class="card">
+   <h2>Acesso</h2>
+   <p class="muted">Você entra aqui pelo seu link pessoal. A senha própria para entrar de qualquer aparelho está em construção 🚧.</p>
+  </section>
+  <div class="bar"><button class="btn" type="submit" id="salvar">Salvar alterações</button><a class="btn g" href="/" style="text-decoration:none">Voltar ao MapTec</a></div>
+  <p class="note" id="msg" role="status"></p>
+ </form>
+ <footer>© 2026 Portal MapTec Intelligence. Todos os direitos reservados · <a href="./">www.maptec.com.br</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const q=new URLSearchParams(location.search);
+let token=q.get("t");try{if(token)localStorage.setItem("mt_token",token);else token=localStorage.getItem("mt_token")}catch(_){}
+const SB=window.supabase.createClient(window.MAPTEC.url,window.MAPTEC.key,{auth:{persistSession:false}});
+const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const NOTS=["Solar / GD","BESS","Infra","Mercado Livre","Eficiência energética","Normas e legislação"];
+let temProf=false;
+$("#uf").innerHTML='<option value="">Selecione</option>'+UFS.map(u=>`<option>${u}</option>`).join("");
+$("#ufsX").innerHTML=UFS.map(u=>`<label><input type="checkbox" value="${u}"> ${u}</label>`).join("");
+$("#nots").innerHTML=NOTS.map(n=>`<label><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("");
+const marcados=sel=>[...document.querySelectorAll(sel+" input:checked")].map(i=>i.value);
+const marcar=(sel,vals)=>document.querySelectorAll(sel+" input[type=checkbox]").forEach(i=>i.checked=vals.includes(i.value));
+async function carregar(){
+ if(!token||!/^[0-9a-f-]{36}$/.test(token)){$("#sem").hidden=false;return}
+ const {data,error}=await SB.rpc("maptec_perfil_ler",{p_token:token});
+ if(error||!data){$("#sem").hidden=false;return}
+ const p=data.pessoa,pr=data.profissional,pf=data.preferencias;temProf=!!pr;
+ $("#nome").value=p.nome||"";$("#zap").value=p.whatsapp||"";$("#email").value=p.email||"";$("#cep").value=p.cep||"";
+ $("#uf").value=(pr&&pr.uf)||p.uf||"";$("#cidade").value=(pr&&pr.cidade)||p.cidade||"";
+ $("#plano").textContent=(p.perfil?p.perfil[0].toUpperCase()+p.perfil.slice(1):"")+(p.fundador?" · Fundador":"");
+ $("#rec").checked=!!pf.receber_novidades;marcar("#nots",pf.noticias||[]);
+ for(const id of ["profB","profC"])$("#"+id).hidden=!temProf;$("#profA").hidden=!temProf;
+ if(pr){$("#raio").value=pr.raio_km??"";marcar("#ufsX",pr.ufs_extra||[]);$("#disp").value=pr.disponibilidade||"agora";
+  $("#ate").value=pr.disponivel_ate?String(pr.disponivel_ate).slice(0,10):"";$("#hh").value=pr.hora_homem??"";$("#vkm").value=pr.valor_km??"";$("#ckm").checked=!!pr.cobra_km;
+  try{const {data:et}=await SB.from("maptec_etiquetas").select("grupo,nome,ordem").eq("ativo",true).order("ordem");const g={};(et||[]).forEach(t=>(g[t.grupo]=g[t.grupo]||[]).push(t.nome));
+   const sel=pr.segmentos||[];const extra=sel.filter(s=>!(et||[]).some(t=>t.nome===s));if(extra.length)g["Outros que já tenho"]=extra;
+   $("#servicos").innerHTML=Object.keys(g).map(k=>`<div class="grp"><b>${esc(k)}</b><div class="chk" data-g>${g[k].map(n=>`<label><input type="checkbox" value="${esc(n)}"${sel.includes(n)?" checked":""}> ${esc(n)}</label>`).join("")}</div></div>`).join("")}catch(_){}}
+ $("#f").hidden=false;
+}
+$("#f").onsubmit=async e=>{e.preventDefault();$("#salvar").disabled=true;$("#msg").textContent="Salvando…";
+ const corpo={pessoa:{nome:$("#nome").value,whatsapp:$("#zap").value,email:$("#email").value,cep:$("#cep").value,uf:$("#uf").value,cidade:$("#cidade").value},
+  preferencias:{receber_novidades:$("#rec").checked,noticias:marcados("#nots")}};
+ if(temProf)corpo.profissional={segmentos:[...document.querySelectorAll("#servicos input:checked")].map(i=>i.value),raio_km:$("#raio").value||0,ufs_extra:marcados("#ufsX"),
+  disponibilidade:$("#disp").value,disponivel_ate:$("#ate").value||"",hora_homem:$("#hh").value||0,valor_km:$("#vkm").value||0,cobra_km:$("#ckm").checked};
+ const {data,error}=await SB.rpc("maptec_perfil_salvar",{p_token:token,p:corpo});
+ $("#salvar").disabled=false;
+ const ERR={email_invalido:"E-mail inválido.",whatsapp_invalido:"WhatsApp inválido: use DDD + número.",uf_invalida:"Estado inválido.",disponibilidade_invalida:"Disponibilidade inválida.",link_invalido:"Seu link não é mais válido."};
+ if(error||!data||!data.ok){$("#msg").textContent=(data&&ERR[data.erro])||"Não foi possível salvar agora. Tente de novo.";return}
+ $("#msg").innerHTML='<span class="ok">✓ Alterações salvas.</span>';carregar();
+};
+carregar();
+</script>
+</body>
+</html>

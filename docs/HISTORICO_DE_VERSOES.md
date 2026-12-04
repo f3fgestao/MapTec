@@ -173,3 +173,9 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
 - Links reais de LinkedIn, YouTube, TikTok e Telegram.
 - Segurança no Supabase: senha vazada (Auth), MFA da conta root; URL do Auth e Resend para o domínio .com.br; redeploy das Edge Functions do repo.
 - Backup (notebook i3) e repositório privado no GitHub.
+
+### 04/12/2026 — Meu perfil do assinante/membro
+20. **Meu perfil** (`perfil.html`, acesso pelo link pessoal já existente): dados (nome, WhatsApp, e-mail, CEP), onde atua (estado, cidade, raio, outros estados), serviços (etiquetas do banco), disponibilidade e valores, notícias e novidades. Botão "Gerenciar meu perfil" em Minha assinatura e link "Meu perfil" no rodapé. [banco] tabela `maptec_preferencias` e funções `maptec_perfil_ler` / `maptec_perfil_salvar` (migração `20261204_maptec_meu_perfil_assinante.sql`).
+    - Senha própria / login de qualquer aparelho: 2º passo, depende de Auth (URL) e Resend (.com.br).
+    - Seções de serviços e disponibilidade só aparecem para quem tem perfil profissional.
+21. **Botão ✕ de sair** em janelas e páginas internas; **responsivo** dos formulários (22990c6, f774bbe).
