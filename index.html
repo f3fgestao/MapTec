@@ -620,6 +620,7 @@ const lastDoor=store.get("mt_door");if(lastDoor&&lastDoor!=="serv")openDoor(last
  const C=Object.fromEntries((cfg.data||[]).map(x=>[x.chave,x.valor]));if(C.termos_versao)TERMOS=C.termos_versao;
  atendimento(C.whatsapp_atendimento,faq.data||[]);
  exemplos(C.home_exemplos);
+ redes(C.redes_sociais,C.whatsapp_atendimento);
  const ETN=Object.fromEntries((etq.data||[]).map(t=>[t.id,t.nome])),FTG={};(fetq.data||[]).forEach(r=>{if(ETN[r.etiqueta_id])(FTG[r.fabricante_id]=FTG[r.fabricante_id]||[]).push(ETN[r.etiqueta_id])});
  const rl=C.responsavel_legal||{};if(rl.razao_social)$("#copy").textContent=`© ${new Date().getFullYear()} ${rl.razao_social}. Todos os direitos reservados.`;
  if(etq.data&&etq.data.length)renderTags(etq.data);
@@ -628,6 +629,19 @@ const lastDoor=store.get("mt_door");if(lastDoor&&lastDoor!=="serv")openDoor(last
  const F=(fab.data||[]).map(f=>({id:f.id,cat:SEG[f.segmento]||"inv",n:f.nome,t:[...(f.telefones||[]),...(f.celular&&!(f.telefones||[]).some(x=>x.replace(/\D/g,"")===f.celular.replace(/\D/g,""))?[f.celular]:[])],e:f.email||"",uf:(f.ufs||[]).includes("BR")?Object.keys(N):(f.ufs||[]),br:(f.ufs||[]).includes("BR"),rep:f.representante||"",ct:f.contato_nome||"",obs:f.observacao||"",cidade:f.cidade||"",end:f.endereco||"",tg:FTG[f.id]||[],seg:(FTG[f.id]||[]).join(", "),cats:[...new Set((FTG[f.id]||[]).map(t=>TAG_CAT[t]).filter(Boolean))]}));
  D=F.length?F:D.filter(d=>d.cat!=="empresa");refreshLists();render();
 }catch(e){console.error(e)}})();
+/* ===== rodapé: redes sociais vêm de maptec_config.redes_sociais (só aparece a que tiver endereço https) ===== */
+function redes(R,num){const S=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a}</svg>`;
+ const I={instagram:["Instagram",S('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/>')],
+ facebook:["Facebook",S('<path d="M14 21v-8h2.6l.4-3H14V8c0-1 .4-1.6 1.6-1.6H17V3.6c-.4 0-1.3-.1-2.3-.1-2.4 0-4 1.5-4 4.1V10H8v3h2.7v8H14z"/>')],
+ linkedin:["LinkedIn",S('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 12.8c0-1.4 1-2.4 2.4-2.4s2.1 1 2.1 2.4V16"/>')],
+ youtube:["YouTube",S('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.2 9.5v5l4.3-2.5z"/>')],
+ tiktok:["TikTok",S('<path d="M14 4v10.2a3.2 3.2 0 1 1-3.2-3.2M14 4c.4 2.3 1.9 3.8 4.2 4"/>')],
+ kwai:["Kwai",S('<rect x="3.5" y="7" width="12" height="10" rx="3"/><path d="M15.5 11l5-2.5v7l-5-2.5"/>')],
+ telegram:["Telegram",S('<path d="M21 4 3 11l5.5 2L10 19l3-3.5 4.5 3.3L21 4z"/><path d="M8.5 13 21 4"/>')]};
+ const box=document.querySelector(".rod .soc");if(!box)return;R=R&&typeof R==="object"?R:{};
+ let h=Object.keys(I).filter(k=>/^https:\/\//.test(R[k]||"")).map(k=>`<a href="${esc(R[k])}" target="_blank" rel="noopener" aria-label="MapTec no ${I[k][0]}" title="${I[k][0]}">${I[k][1]}</a>`).join("");
+ const w=String(num||"").replace(/\D/g,"");if(/^\d{10,13}$/.test(w)){const n=w.startsWith("55")?w:"55"+w;h+=`<a href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="MapTec no WhatsApp" title="WhatsApp">${S('<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/>')}</a>`}
+ if(h)box.innerHTML=h}
 /* ===== atendimento: botão de WhatsApp + robô Mapbot (regras, sem IA; respostas em maptec_faq) ===== */
 let FAQ=[],WZ="";
 function atendimento(num,faq){WZ=String(num||"").replace(/\D/g,"");if(WZ&&!WZ.startsWith("55"))WZ="55"+WZ;
