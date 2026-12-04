@@ -187,3 +187,9 @@ Migrações novas de 02 e 03/12 (aplicadas no Supabase F3F): `20261202_maptec_ca
 25. **Glossário técnico**: tabela `maptec_glossario` com 496 termos em 26 categorias; 483 ativos (regulatórios/tarifários sob revisão ficaram inativos); RPC `maptec_glossario_publico`; o Mapbot responde "o que é X" sem IA, com ou sem acento. 115548b, 2fa9b31.
 
 Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativar GD I/II/III, Fio B, Lei 14.300, REN 1000/1059, bandeira, tarifa branca, ponta, abertura do mercado, consumidor livre/especial; passos 3 e 4 da comunicação; produção ainda sem os itens 20 a 25.
+
+## 04/12/2026 (testes) — Notícias com foto + faixa
+- 26. Correções Fio B (não vira mais "Sil Fios") e GD I/II/III aceitam "GD I", "gd 1", "GD i" como o mesmo termo.
+- 27. Edge Function `maptec-noticias` v2: além das manchetes, busca a foto da matéria (resolve o link do Google Notícias e lê a imagem de capa). Colunas novas `imagem`, `url_final`, `img_tentativas`; RPC `maptec_noticias_do_dia`. Migration doc: `20261204_maptec_noticias_imagem.sql`.
+- 28. Novo botão "📰 Notícias" no menu de categorias: manchete principal com foto grande + cards das notícias das últimas 36 h (abrem em nova aba).
+- 29. Faixa de notícias do topo: ao voltar da matéria, dá uma pausa de ~1,5 s e volta a rolar (antes ficava congelada por causa do foco no link).
