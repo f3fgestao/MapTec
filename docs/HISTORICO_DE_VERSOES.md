@@ -240,3 +240,4 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 05/12/2026 — item 51: flor da vida à direita
 - O botão de voltar ao topo (flor da vida) fica sempre à direita. Na home saiu o botão repetido da esquerda; fica o original à direita.
 - FC aprovou publicar os itens 50 e 51. Local: `tests/normas.mjs` 40/40.
+- Publicado em produção (www.maptec.com.br), commit 9fd8542: 40/40 e negações do visitante 27/27.
