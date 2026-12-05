@@ -62,10 +62,17 @@ for (const [nome, largura, altura] of [["desktop", 1280, 900], ["celular", 390, 
   ok(`[${nome}] link direto abre o item`, await page.waitForSelector("details#nr-10[open]", { timeout: 15000 }).then(() => true).catch(() => false));
   await page.mouse.wheel(0, 3000); await page.waitForTimeout(800);
   ok(`[${nome}] botão ir ao topo aparece`, await page.isVisible(".mtTopo.on"));
+  { const f = await page.locator(".mtTopo.on").boundingBox(); ok(`[${nome}] flor da vida do lado direito`, f.x + f.width > largura - 40, `x=${f.x}`); }
   ok(`[${nome}] sem rolagem horizontal`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok(`[${nome}] sem erros no console`, erros.length === 0, erros.slice(0, 3).join(" | "));
   // ida e volta: chip da home abre /normas; "Perguntar ao Mapbot" volta para a home com o robô aberto
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.click("#cats [data-normas]").catch(() => {});
+  await page.goBack().catch(() => {}); await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.mouse.wheel(0, 3000); await page.waitForTimeout(900);
+  { const flores = await page.$$eval("#toTop, body > .mtTopo", (b) => b.filter((x) => x.getClientRects().length).map((x) => ({ id: x.id || x.className, x: x.getBoundingClientRect().right })));
+    ok(`[${nome}] home: uma só flor da vida, à direita`, flores.length === 1 && flores[0].x > largura - 40, JSON.stringify(flores)); }
+  await page.evaluate(() => scrollTo(0, 0));
   await page.click("#cats [data-normas]").catch(() => {});
   ok(`[${nome}] chip "Normas e Legislação" da home abre /normas`, await page.waitForURL(/\/normas/, { timeout: 10000 }).then(() => true).catch(() => false), page.url());
   await page.waitForSelector("#lista details", { timeout: 15000 }).catch(() => {});

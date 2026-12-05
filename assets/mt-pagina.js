@@ -21,7 +21,7 @@
     ".mtBar .mtSlo{font-weight:700;color:#f5b301;font-size:1.05rem;line-height:1.2;margin:-4px 0 0 4px}" +
     ".mtBar a.mtVolta{color:#cfe0ff;font-size:.85rem;text-decoration:none;border:1px solid rgba(245,179,1,.7);border-radius:999px;padding:5px 12px}" +
     ".mtBar a.mtVolta:hover{background:#f5b301;color:#1a1200}" +
-    ".mtTopo{position:fixed;left:14px;bottom:14px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #f5b301;background:#0b1d4d;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;display:none;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}" +
+    ".mtTopo{position:fixed;right:16px;bottom:16px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #f5b301;background:#0b1d4d;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;display:none;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}" +
     ".mtTopo.on{display:inline-flex}.mtTopo img{width:100%;height:100%;display:block}" +
     ".mtTopo::after{content:'↑';position:absolute;right:-3px;top:-5px;width:17px;height:17px;border-radius:50%;background:#f5b301;color:#1a1200;font-size:.72rem;font-weight:800;line-height:17px;text-align:center}" +
     ".mtTopo:hover,.mtTopo:focus-visible{background:#18225a}" +
@@ -178,6 +178,7 @@
 
   /* ---- botão de topo da página ---- */
   function topoPagina() {
+    if (document.getElementById("toTop")) return;                 // a home já tem a flor da vida, à direita
     var t = mkTopo(window); document.body.appendChild(t);
     function f() { t.classList.toggle("on", (window.pageYOffset || document.documentElement.scrollTop) > 500); }
     window.addEventListener("scroll", f, { passive: true }); f();

@@ -236,3 +236,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 05/12/2026 — item 50: slogan embaixo do nome
 - `assets/mt-pagina.js`: nas páginas internas e nas janelas, o slogan passa para baixo da logo/nome, como na home. No celular, os botões da janela de Notícias ficam na mesma linha.
 - Ambiente: testes publicado; produção aguardando OK do FC. Cópia anterior em `_arquivo/2026-12-05/`.
+
+### 05/12/2026 — item 51: flor da vida à direita
+- O botão de voltar ao topo (flor da vida) fica sempre à direita. Na home saiu o botão repetido da esquerda; fica o original à direita.
+- FC aprovou publicar os itens 50 e 51. Local: `tests/normas.mjs` 40/40.
