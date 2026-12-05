@@ -195,3 +195,28 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - 29. Faixa de notícias do topo: ao voltar da matéria, dá uma pausa de ~1,5 s e volta a rolar (antes ficava congelada por causa do foco no link).
 - 30. Glossário NR-10 / NR-35 / SEP / ART (banco, 04/12/2026): +103 termos como RASCUNHO (inativos). NR-10 segue o glossário da nova redação (Portaria MTE 737/2026, parafraseado); NR-35 (altura, ancoragem, talabarte, resgate, telhado solar); SEP (linha viva, manobra, tensão de passo/toque, curso SEP); ART e conselhos (ART obra/serviço, baixa, acervo, CAT, CONFEA, CAU, CFT/TRT, RRT). ART e NR-10 existentes tiveram definição melhorada. Sinônimos genéricos removidos para não gerar resposta errada. Ativação depende do OK do FC.
 - 31. Planilha de glossário do FC (glossario_eletrica_nr10_nr35_sep.xlsx, 96 termos): cruzada com o banco; ~70 já existiam. Entraram +21 termos como rascunho (perigo e risco, dispositivo de seccionamento, equipamento segregado, trabalho ao contato, vestimenta condutiva, subestação, elementos do SPIQ, distância de frenagem, força de impacto, suspensão inerte, tempo de resgate etc.). Corrigido conflito de norma: a planilha segue a NR-10 em vigor (AT acima de 1.000 V); a nova NR-10 (Portaria 737/2026) só vale em 01/06/2027. Definições de alta, média, baixa e extrabaixa tensão agora citam o texto em vigor e o que muda em 2027; termos exclusivos da nova redação receberam aviso de vigência.
+
+### 04 e 05/12/2026 — itens 32 a 40 (testes)
+32. Glossário ativo (622 termos) + 15 leis do setor elétrico.
+33. Topo fixo e alinhado; Som com alto-falante.
+34. Planos e Preços com lâmpada (vermelha/azul) e seletor mensal/anual.
+35. Chips e cartões BUSCO/OFEREÇO compactados; UF estreito.
+36. MapTec Notícias: cadastro de e-mail, 11 filtros por tema, Edge Function `maptec-noticias` v4 (código só no Supabase).
+37. Notícias sem repetição (assunto + palavras do título) e porteiro automático a cada 15 min (bloqueio, fora do setor, quase repetidas).
+38. Topo responsivo de 320 a 1920 px.
+39. Dicas (tooltip) em BUSCO e OFEREÇO.
+40. Menu "Normas e Legislação" no lugar de "MapTec Notícias" na linha de categorias; janela com Leis, ABNT, NR e Regulação lidas do glossário.
+- Incidente: `convite.html` sumiu e quebrou o deploy; restaurado do git. Produção precisa ser republicada.
+
+
+### Itens 41–43 (05/12/2026)
+41. Regra de identidade/navegação (logo+nome+slogan, ✕, topo com flor da vida) via `assets/mt-pagina.js` em todas as páginas, janelas e painéis (Avisos ganhou ✕; privacidade ganhou faixa com logo e voltar).
+42. Normas e Legislação reescrita: tabela `maptec_normas` (26 itens), chamada curta "NR-10 | Segurança elétrica", "+" explica, "Ler na íntegra" para Planalto/gov.br.
+43. Regra gravada no CLAUDE.md.
+
+### Itens 44–47 (05/12/2026)
+44. Botão "Voltar ao início" nas categorias da home (+ clicar na categoria ativa desliga; ✕ do Avisos reseta); sol/lua (tema) e A/A+/A++ (fonte) nas janelas brancas.
+45. Tabela `maptec_normas` ganhou slug, objetivo, onde_aplica e pontos (3 por item): guia técnico autoral de 25 itens (8 ABNT, NR-10, NR-35, 15 leis). RPC `maptec_normas_publico` devolve os campos novos.
+46. Nova página pública `/normas` (normas.html): busca, filtro por tipo, acordeão com Objetivo/Onde se aplica/Pontos críticos, "Ler na íntegra", link direto por item (`/normas#nr-10`), fonte ajustável. Chip "Normas e Legislação" da home abre a página; `/?mapbot=pergunta` abre o Mapbot.
+47. normas.html incluída no build (PUBLICOS) e no sitemap.
+48. Acréscimos em /normas (nada existente foi alterado): grupo "Regulação (ANEEL)" com REN 1.000/2021 e REN 1.059/2023; NR-1, NR-6, NR-12, NR-33; ABNT NBR 14136, 16149, 16150 e ISO/CIE 8995-1; Leis 9.648/1998, 12.783/2013 e 13.203/2015. Todos com objetivo, onde se aplica e 3 pontos críticos.
