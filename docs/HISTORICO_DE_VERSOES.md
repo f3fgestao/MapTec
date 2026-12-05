@@ -263,3 +263,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Correção: trocar de filtro não pula mais para o item aberto.
 - Fontes conferidas: Lei 13.639/2018 e Lei 6.496/1977 (Planalto), Resolução CFT 74/2019 (cópia LegisWeb). A conferir: atos posteriores do CFT (ex.: Resolução 178/2022).
 - Local: `tests/normas.mjs` 44/44. Testes publicado; produção aguardando OK do FC (junto com o item 54).
+
+### 05/12/2026 — item 56: símbolo grande ao lado de cada selo
+- Cards dos planos: raio (Assinante), flor da vida (Membro) e águia (Sócio Fundador) à esquerda; selo completo à direita.
+- Imagens `assets/selos/simbolo-*.webp`, recortadas das artes em `maptec-marca/`.
+- Local: `tests/selos.mjs` 15/15. Testes publicado; produção aguardando OK do FC (itens 54 a 56).
