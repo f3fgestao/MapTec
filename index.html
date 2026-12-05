@@ -322,6 +322,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>/* 2026-12-05: slogan da home mais alto e alinhado com a flor da logo */header.hero .slogan,.top .slogan{margin:-8px 0 0 4px}@media(max-width:700px){header.hero .slogan,.top .slogan{margin:-6px 0 0 4px}}</style>
 <style>/* 2026-12-05: voltar ao início */.cat.cvolta{background:#f5b301;color:#1a1200;border-color:#f5b301;font-weight:800}.cat.cvolta:hover{background:#ffd04d}</style>
 <style>/* 2026-12-05: links rápidos no topo */.atalhos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.atalhos b{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9db2de;margin-right:2px}.atalhos a{font-size:.82rem;font-weight:700;color:#fff;text-decoration:none;border:1px solid #f5b301;border-radius:999px;padding:5px 12px;line-height:1.2}.atalhos a:hover,.atalhos a:focus-visible{background:#f5b301;color:#1a1200}</style>
+<style>/* 2026-12-05: marca do topo: flor da vida à esquerda; nome e slogan em coluna, alinhados à esquerda */
+.top>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.top .marca{display:flex;align-items:center;gap:14px;flex:none;cursor:pointer;min-width:0}
+.top .mkIcone{display:block;flex:none;width:64px;height:64px}
+.top .mkCol{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+.top .marca h1{margin:0;line-height:0}
+.top .mkNome{display:block;height:37px;width:auto}
+header.hero .top .marca .slogan{margin:3px 0 0;font-size:1.4rem;line-height:1.05;white-space:nowrap}
+.top>div:first-child>.sloRow{flex:1 1 230px;min-width:0;align-self:flex-end}
+@media(max-width:700px){
+.top>div:first-child{display:contents}
+.top .marca{grid-column:1;grid-row:1;gap:10px}
+.top .mkIcone{width:56px;height:56px}.top .mkNome{height:35px}
+header.hero .top .marca .slogan{font-size:.94rem;margin:3px 0 0}
+.top>div:first-child>.sloRow{grid-column:1/-1;grid-row:2}
+.top .bar{flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}
+}
+@media(min-width:701px) and (max-width:1100px){header.hero .top{grid-template-columns:minmax(320px,1fr) minmax(0,auto)}header.hero .top>div:first-child{min-width:320px}header.hero .top>.bar{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}}
+@media(max-width:360px){.top .marca{gap:8px}.top .mkIcone{width:46px;height:46px}.top .mkNome{height:29px}header.hero .top .marca .slogan{font-size:.78rem}}
+</style>
 </head>
 <body>
 
@@ -333,7 +353,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button id="toTop" type="button" aria-label="Voltar ao início" title="Voltar ao início" hidden><img src="/assets/marca/maptec-simbolo.svg" alt="" width="44" height="44"></button>
   <button type="button" id="pbOn" class="pbOn" hidden aria-pressed="false" title="Abrir ou fechar os planos"><i class="lamp" aria-hidden="true"></i>Planos e Preços</button>
   <div class="top">
-   <div><h1 id="logoTop" role="link" tabindex="0" title="Voltar ao início" style="cursor:pointer"><img class="logoImg" src="/assets/marca/maptec-logo-horizontal-fundo-escuro.svg" alt="MapTec — Network da energia" width="186" height="54"></h1><div class="sloRow"><p class="slogan">O Network do Setor Elétrico</p><div id="tick" role="region" aria-label="Notícias do setor elétrico" hidden><div class="tkIn" id="tkIn"></div></div><button type="button" class="tkAbre" id="tkAbre" hidden title="Clique numa manchete da faixa para ler a matéria, ou abra o MapTec Notícias">📰 MapTec Notícias</button></div></div>
+   <div><div class="marca" id="logoTop" role="link" tabindex="0" title="Voltar ao início"><img class="mkIcone" src="/assets/marca/maptec-simbolo-rente.svg" alt="" width="64" height="64"><div class="mkCol"><h1><img class="mkNome" src="/assets/marca/maptec-nome-fundo-escuro.svg" alt="MapTec" width="144" height="37"></h1><p class="slogan">O Network do Setor Elétrico</p></div></div><div class="sloRow"><div id="tick" role="region" aria-label="Notícias do setor elétrico" hidden><div class="tkIn" id="tkIn"></div></div><button type="button" class="tkAbre" id="tkAbre" hidden title="Clique numa manchete da faixa para ler a matéria, ou abra o MapTec Notícias">📰 MapTec Notícias</button></div></div>
    <div class="bar">
     <button class="btn s" data-form="reclamar" title="Denuncie golpe ou problema com uma empresa ou profissional do setor elétrico (falso eletricista, engenheiro ou empresa). Não é para reclamar do site: para isso, fale com o atendimento." aria-label="Denunciar: Denuncie golpe ou problema com uma empresa ou profissional do setor elétrico (falso eletricista, engenheiro ou empresa). Não é para reclamar do site: para isso, fale com o atendimento." style="background:#2563eb;border-color:#fff;color:#fff">📢 Denunciar</button>
     <label class="sw" title="Som ao passar pelo mapa"><input type="checkbox" id="snd"><span class="tr"></span><span>Som</span></label>

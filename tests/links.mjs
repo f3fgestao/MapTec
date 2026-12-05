@@ -13,7 +13,7 @@ for (const [nome, w, h] of [["desktop", 1280, 900], ["celular", 390, 844]]) {
   await p.screenshot({ path: `tests/prints/atalhos-home-${nome}.png` });
   await p.click('header .atalhos a[href="/links#distribuidoras"]'); await p.waitForURL(/\/links/); await p.waitForSelector("#distribuidoras a");
   ok(`[${nome}] atalho abre /links nas distribuidoras`, /#distribuidoras/.test(p.url()));
-  ok(`[${nome}] 5 seções e logo no topo`, (await p.$$eval("#lista section", (s) => s.length)) === 5 && await p.isVisible(".mtBar img"));
+  ok(`[${nome}] 5 seções e logo no topo`, (await p.$$eval("#lista section", (s) => s.length)) === 5 && await p.isVisible(".mtBar .mkNome"));
   await p.selectOption("#uf", "GO");
   const go = await p.$$eval("#lista a b", (a) => a.map((x) => x.textContent));
   ok(`[${nome}] estado GO mostra CREA-GO, CRT-01 e Equatorial Goiás`, ["CREA-GO", "CRT-01", "Equatorial Goiás", "Chesp"].every((n) => go.includes(n)) && !go.includes("CREA-SP") && !go.includes("Cemig"), `${go.length} links`);

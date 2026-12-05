@@ -274,3 +274,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Atalhos no topo da home e de `/normas`; "Links rápidos" dentro dos tópicos de `/normas`.
 - Conferência: `node scripts/conferir_links.mjs` (96 endereços: 89 ok, 6 barram robô, CREA-DF não respondeu daqui). Estados dos CRTs conforme cft.org.br/contato.
 - Local: `tests/links.mjs` 26/26, `tests/normas.mjs` 44/44. Testes publicado; produção aguardando OK do FC (itens 54 a 57).
+
+### 05/12/2026 — item 58: alinhamento da marca
+- Topo: flor da vida à esquerda (64px; 56px no celular), "MapTec" e slogan em coluna alinhados à esquerda; faixa de notícias separada. Mesmo padrão nas páginas internas e janelas.
+- Novas artes: `assets/marca/maptec-nome-fundo-{escuro,claro}.svg` e `maptec-simbolo-rente.svg` (recortes da logo existente).
+- Local: `tests/marca.mjs` 31/31 (320 a 1920px). Testes publicado; produção aguardando OK do FC (itens 54 a 58).

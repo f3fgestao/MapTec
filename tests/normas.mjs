@@ -26,9 +26,9 @@ for (const [nome, largura, altura] of [["desktop", 1280, 900], ["celular", 390, 
   await page.locator("#trt-x-art").screenshot({ path: `tests/prints/profissionais-${nome}.png` });
   await page.click('.chip[data-g="todos"]');
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  ok(`[${nome}] logo e slogan no topo`, await page.isVisible(".mtBar img") && /O Network do Setor Elétrico/.test(await page.textContent(".mtBar")));
-  { const l = await page.locator(".mtBar img").boundingBox(), t = await page.locator(".mtBar .mtSlo").boundingBox();
-    ok(`[${nome}] slogan fica embaixo do nome MapTec`, t.y >= l.y + l.height - 8 && Math.abs(t.x - l.x) <= 8, `logo y=${l.y}+${l.height} slogan y=${t.y} x=${t.x}`); }
+  ok(`[${nome}] logo e slogan no topo`, await page.isVisible(".mtBar .mkNome") && /O Network do Setor Elétrico/.test(await page.textContent(".mtBar")));
+  { const cx = (s) => page.locator(s).boundingBox(); const i = await cx(".mtBar .mkIcone"), n = await cx(".mtBar .mkNome"), s = await cx(".mtBar .mtSlo");
+    ok(`[${nome}] slogan embaixo do nome, alinhado, ao lado da flor da vida`, s.y >= n.y + n.height - 1 && Math.abs(s.x - n.x) <= 2 && s.x >= i.x + i.width + 6, `nome x=${n.x} slogan x=${s.x}`); }
   ok(`[${nome}] botão ✕ voltar visível`, await page.isVisible("a.mtX"));
   await page.screenshot({ path: `tests/prints/normas-${nome}.png` });
   await page.fill("#q", "NR-10");

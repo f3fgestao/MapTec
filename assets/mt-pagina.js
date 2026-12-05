@@ -5,20 +5,27 @@
 (function () {
   "use strict";
   var SLOGAN = "O Network do Setor Elétrico";
-  var LOGO_ESC = "/assets/marca/maptec-logo-horizontal-fundo-escuro.svg";
-  var LOGO_CLA = "/assets/marca/maptec-logo-horizontal-fundo-claro.svg";
+  var LOGO_ESC = "/assets/marca/maptec-nome-fundo-escuro.svg";   // só o nome; o símbolo vai ao lado
+  var LOGO_CLA = "/assets/marca/maptec-nome-fundo-claro.svg";
+  var SIMB_R = "/assets/marca/maptec-simbolo-rente.svg";
+  function marca(cls, logo, w, h) {
+    return '<a class="mtMarca' + (cls ? " " + cls : "") + '" href="/" aria-label="MapTec, voltar ao início"><img class="mkIcone" src="' + SIMB_R + '" alt="">' +
+      '<span class="mkCol"><img class="mkNome" src="' + logo + '" alt="MapTec" width="' + w + '" height="' + h + '"><span class="mtSlo">' + SLOGAN + "</span></span></a>";
+  }
   var SIMB = "/assets/marca/maptec-simbolo.svg";
   var css = document.createElement("style");
   css.textContent =
     ".mtId{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:0 44px 8px 0;border-bottom:1px solid rgba(120,140,190,.35)}" +
-    ".mtId a{display:inline-flex;align-items:center;text-decoration:none}.mtId img{display:block;height:30px;width:auto}" +
-    ".mtMarca{display:flex;flex-direction:column;align-items:flex-start;min-width:0}" +
-    ".mtId .mtSlo{font-weight:700;font-size:.8rem;color:#b7791f;letter-spacing:.01em;line-height:1.2;margin:-2px 0 0 4px}" +
+    ".mtMarca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.mtMarca .mkIcone{display:block;flex:none;width:40px;height:40px}" +
+    ".mtMarca .mkCol{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}.mtMarca .mkNome{display:block;width:auto;height:22px}" +
+        ".mtId .mtSlo{font-weight:700;font-size:.78rem;color:#b7791f;letter-spacing:.01em;line-height:1.15;margin:2px 0 0}" +
     ".mtId.escuro .mtSlo{color:#f5b301}" +
-    "@media(max-width:480px){#dNews .mtId,#dNormas .mtId{padding-right:0;gap:6px}}" +
+    "@media(max-width:480px){#dNews .mtId,#dNormas .mtId{padding-right:0;gap:6px}#dNews .mtMarca,#dNormas .mtMarca{gap:7px}#dNews .mkIcone,#dNormas .mkIcone{width:34px;height:34px}#dNews .mkNome,#dNormas .mkNome{height:19px}#dNews .mtSlo,#dNormas .mtSlo{font-size:.68rem}#dNews .mtFonte,#dNormas .mtFonte{min-width:34px;padding:0 4px}}" +
+    "@media(max-width:375px){#dNews .mtId,#dNormas .mtId{gap:4px}#dNews .mtMarca,#dNormas .mtMarca{gap:5px}#dNews .mkIcone,#dNormas .mkIcone{width:30px;height:30px}#dNews .mkNome,#dNormas .mkNome{height:17px}#dNews .mtSlo,#dNormas .mtSlo{font-size:.6rem}#dNews .mtId button,#dNormas .mtId button{width:30px;min-width:30px;height:30px;padding:0}}" +
     ".mtBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:12px 64px 10px 16px;box-sizing:border-box}" +
-    ".mtBar a.mtLogo{display:inline-flex;align-items:center;text-decoration:none}.mtBar img{display:block;height:40px;width:auto}" +
-    ".mtBar .mtSlo{font-weight:700;color:#f5b301;font-size:1.05rem;line-height:1.2;margin:-4px 0 0 4px}" +
+    ".mtBar .mtMarca{gap:14px}.mtBar .mkIcone{width:56px;height:56px}.mtBar .mkNome{height:33px}" +
+    ".mtBar .mtSlo{font-weight:700;color:#f5b301;font-size:1.05rem;line-height:1.15;margin:3px 0 0}" +
+    "@media(max-width:360px){.mtBar .mtMarca{gap:9px}.mtBar .mkIcone{width:46px;height:46px}.mtBar .mkNome{height:27px}.mtBar .mtSlo{font-size:.82rem}}" +
     ".mtBar a.mtVolta{color:#cfe0ff;font-size:.85rem;text-decoration:none;border:1px solid rgba(245,179,1,.7);border-radius:999px;padding:5px 12px}" +
     ".mtBar a.mtVolta:hover{background:#f5b301;color:#1a1200}" +
     ".mtTopo{position:fixed;right:16px;bottom:16px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #f5b301;background:#0b1d4d;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;display:none;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}" +
@@ -70,7 +77,7 @@
     TEMAS.forEach(function (id) {
       var d = document.getElementById(id); if (!d) return;
       d.classList.toggle("mtEsc", escuro);
-      var im = d.querySelector(".mtId img"); if (im) im.src = escuro ? LOGO_ESC : LOGO_CLA;
+      var im = d.querySelector(".mtId .mkNome"); if (im) im.src = escuro ? LOGO_ESC : LOGO_CLA;
       var b = d.querySelector(".mtTema");
       if (b) { b.textContent = escuro ? "☀️" : "🌙"; b.title = escuro ? "Tela clara" : "Tela escura"; b.setAttribute("aria-label", b.title); }
     });
@@ -108,8 +115,7 @@
   function mkId(escuro) {
     var d = document.createElement("div");
     d.className = "mtId" + (escuro ? " escuro" : "");
-    d.innerHTML = '<div class="mtMarca"><a href="/" aria-label="MapTec, voltar ao início"><img src="' + (escuro ? LOGO_ESC : LOGO_CLA) +
-      '" alt="MapTec" width="130" height="30"></a><span class="mtSlo">' + SLOGAN + "</span></div>";
+    d.innerHTML = marca("", escuro ? LOGO_ESC : LOGO_CLA, 86, 22);
     return d;
   }
   function mkTopo(target) {
@@ -164,8 +170,7 @@
     if (document.querySelector("header.hero")) return false;      // a home já tem cabeçalho próprio
     if (document.querySelector(".mtBar")) return true;
     var bar = document.createElement("div"); bar.className = "mtBar";
-    bar.innerHTML = '<div class="mtMarca"><a class="mtLogo" href="/" aria-label="MapTec, voltar ao início"><img src="' + LOGO_ESC +
-      '" alt="MapTec" width="140" height="40"></a><span class="mtSlo">' + SLOGAN + '</span></div><a class="mtVolta" href="/">← Voltar ao MapTec</a>';
+    bar.innerHTML = marca("mtLogo", LOGO_ESC, 128, 33) + '<a class="mtVolta" href="/">← Voltar ao MapTec</a>';
     document.body.insertBefore(bar, document.body.firstChild);
     if (!document.querySelector('a[aria-label^="Fechar e voltar"]')) {
       var x = document.createElement("a");
