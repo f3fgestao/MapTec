@@ -50,6 +50,10 @@ summary b{color:#fff}.cham{color:#ffd25a;font-weight:600}
 .aviso{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:.85em;color:var(--dim)}
 .vazio{color:var(--dim);padding:12px 2px}
 a{color:var(--gold)}
+.cmpBox{overflow-x:auto}.cmp{width:100%;border-collapse:collapse;font-size:.85em;color:#eaf1ff;table-layout:fixed}
+.cmp th,.cmp td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.cmp thead th{color:var(--gold)}.cmp tbody th{color:#fff;width:28%}
+@media(max-width:480px){.cmp{font-size:.76em}.cmp th,.cmp td{padding:5px}}
 </style>
 </head>
 <body>
@@ -64,10 +68,12 @@ a{color:var(--gold)}
 <p class="aviso">Os textos desta página são resumos autorais de referência rápida, escritos pela equipe MapTec, e não substituem a norma ou a lei. Para projetar, executar ou fiscalizar, consulte sempre a versão oficial vigente. As normas da ABNT são vendidas pela entidade: consulte o <a href="https://www.abntcatalogo.com.br" target="_blank" rel="noopener">catálogo oficial da ABNT</a>.</p>
 </main>
 <script src="/config.js"></script>
+<script src="/assets/normas-profissionais.js"></script>
 <script>
 (function(){
-const GR=[["lei","Leis do setor elétrico"],["nr","Normas Regulamentadoras (NR)"],["abnt","Normas técnicas (ABNT)"],["reg","Regulação (ANEEL)"]];
-let D=[],F="todos",A="";
+const GR=[["lei","Leis do setor elétrico"],["nr","Normas Regulamentadoras (NR)"],["abnt","Normas técnicas (ABNT)"],["reg","Regulação (ANEEL)"],["rt","Profissionais e Responsabilidade Técnica (CFT, TRT e ART)"]];
+let D=[],F="todos",A="",jaAbriu=false;
+addEventListener("hashchange",()=>abreHash());
 /* etiquetas por assunto: o projetista procura pelo problema, não pelo órgão que publicou */
 const AS=[["fv","Fotovoltaico"],["bt","Baixa tensão"],["mt","Média tensão e subestações"],["ate","Aterramento e SPDA"],["seg","Segurança"],["rede","Conexão e distribuição"],["mercado","Mercado, concessões e tarifas"],["prof","Profissão e contratos"],["efi","Eficiência energética"]];
 const ASS={};
@@ -98,17 +104,17 @@ function item(n){
  const lk=n.url_oficial?`<a class="ler" href="${esc(n.url_oficial)}" target="_blank" rel="noopener">Ler na íntegra (${esc(n.fonte_url||"fonte oficial")}) ↗</a>`:`<span class="pago">Norma vendida pela ABNT. Veja no <a href="https://www.abntcatalogo.com.br" target="_blank" rel="noopener">catálogo oficial</a>.</span>`;
  const pts=(n.pontos||[]).length?`<h3>Pontos críticos de atenção</h3><ul>${n.pontos.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:"";
  return `<details id="${esc(n.slug)}"><summary><b>${esc(cod(n))}</b> <span class="cham">| ${esc(n.chamada)}</span></summary><div class="body">`+
- (n.objetivo?`<h3>Objetivo e escopo</h3><p>${esc(n.objetivo)}</p>`:"")+(n.onde_aplica?`<h3>Onde se aplica</h3><p>${esc(n.onde_aplica)}</p>`:"")+pts+
- `<div class="acoes">${lk}<a class="bot" href="/?mapbot=${encodeURIComponent("o que é "+cod(n))}">Perguntar ao Mapbot</a></div></div></details>`}
+ (n.objetivo?`<h3>Objetivo e escopo</h3><p>${esc(n.objetivo)}</p>`:"")+(n.onde_aplica?`<h3>Onde se aplica</h3><p>${esc(n.onde_aplica)}</p>`:"")+pts+(n.extra||"")+
+ `<div class="acoes">${lk}<a class="bot" href="/?mapbot=${encodeURIComponent(n.pergunta||"o que é "+cod(n))}">Perguntar ao Mapbot</a></div></div></details>`}
 function desenha(){
  const f=nz($("#q").value);let h="",tot=0;
  for(const [g,nome] of GR){if(F!=="todos"&&F!==g)continue;
   let L=D.filter(n=>n.grupo===g);
   if(A)L=L.filter(n=>assuntos(n).includes(A));
-  if(f)L=L.filter(n=>nz([n.codigo,n.chamada,n.objetivo,n.onde_aplica,(n.pontos||[]).join(" "),assuntos(n).map(nomeAs).join(" ")].join(" ")).includes(f));
+  if(f)L=L.filter(n=>nz([n.codigo,n.chamada,n.objetivo,n.onde_aplica,(n.pontos||[]).join(" "),assuntos(n).map(nomeAs).join(" "),String(n.extra||"").replace(/<[^>]+>/g," ")].join(" ")).includes(f));
   if(!L.length)continue;tot+=L.length;h+=`<h2>${esc(g==="reg"&&D.some(n=>n.fonte_url==="Inmetro")?"Regulação (ANEEL e Inmetro)":nome)}</h2>`+L.map(item).join("")}
  $("#lista").innerHTML=tot?h:`<p class="vazio">Nada encontrado. Tente o número (ex.: 14.300, NBR 5410, NR-10) ou o assunto (ex.: altura, aterramento).</p>`;
- abreHash()}
+ if(D.length&&!jaAbriu){jaAbriu=true;abreHash()}}
 function abreHash(){const id=decodeURIComponent((location.hash||"").slice(1));if(!id)return;const el=document.getElementById(id);if(el&&el.tagName==="DETAILS"){el.open=true;setTimeout(()=>el.scrollIntoView({block:"start"}),50)}}
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;F=b.dataset.g;chips();desenha()});
 $("#assuntos").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;A=A===b.dataset.a?"":b.dataset.a;chips();desenha()});
@@ -120,7 +126,7 @@ function fz(){document.documentElement.style.setProperty("--z",Z[zi]);$("#fz").t
 $("#fz").addEventListener("click",()=>{zi=(zi+1)%3;try{localStorage.setItem("mtFonte",String(zi))}catch(_){}fz()});
 fz();chips();
 fetch(window.MAPTEC.url+"/rest/v1/rpc/maptec_normas_publico",{method:"POST",headers:{apikey:window.MAPTEC.key,Authorization:"Bearer "+window.MAPTEC.key,"Content-Type":"application/json"},body:"{}"})
- .then(r=>r.json()).then(r=>{D=Array.isArray(r)?r:[];desenha()}).catch(()=>{$("#lista").innerHTML='<p class="vazio">Não foi possível carregar agora. Tente de novo em instantes.</p>'});
+ .then(r=>r.json()).then(r=>{D=(Array.isArray(r)?r:[]).concat(window.MT_PROFISSIONAIS||[]);desenha()}).catch(()=>{D=(window.MT_PROFISSIONAIS||[]).slice();desenha();$("#lista").insertAdjacentHTML("afterbegin",'<p class="vazio">Não foi possível carregar todas as normas agora. Tente de novo em instantes.</p>')});
 })();
 </script>
 <script src="/assets/mt-pagina.js" defer></script>

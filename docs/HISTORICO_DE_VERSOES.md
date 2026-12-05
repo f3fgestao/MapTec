@@ -257,3 +257,9 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Assinante (prata), Membro (ouro) e Sócio Fundador (ouro com águia) no topo dos cards. Imagens em `assets/selos/` (webp, fundo transparente), recortadas de `maptec-marca/Três Medalhões Dourados do Setor Elétrico.png`.
 - Local: `tests/selos.mjs` 12/12. Testes publicado; produção aguardando OK do FC.
 - Arte a corrigir: o alfinete cobre o "E" de "COMPETÊNCIA" nos selos.
+
+### 05/12/2026 — item 55: seção "Profissionais e Responsabilidade Técnica (CFT, TRT e ART)"
+- `/normas`: 4 cards (CFT/CRT, Técnico em Eletrotécnica, TRT, TRT x ART com tabela). Textos em `assets/normas-profissionais.js` (não vão ao banco: a coluna `grupo` só aceita lei/abnt/nr/reg).
+- Correção: trocar de filtro não pula mais para o item aberto.
+- Fontes conferidas: Lei 13.639/2018 e Lei 6.496/1977 (Planalto), Resolução CFT 74/2019 (cópia LegisWeb). A conferir: atos posteriores do CFT (ex.: Resolução 178/2022).
+- Local: `tests/normas.mjs` 44/44. Testes publicado; produção aguardando OK do FC (junto com o item 54).

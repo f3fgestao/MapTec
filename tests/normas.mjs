@@ -19,7 +19,13 @@ for (const [nome, largura, altura] of [["desktop", 1280, 900], ["celular", 390, 
   await page.waitForSelector("#lista details", { timeout: 20000 }).catch(() => {});
   const total = await page.$$eval("#lista details", (d) => d.length);
   ok(`[${nome}] lista carrega do banco`, total >= 25, `${total} itens`);
-  ok(`[${nome}] 4 grupos`, (await page.$$eval("#lista h2", (h) => h.length)) === 4);
+  ok(`[${nome}] 5 grupos`, (await page.$$eval("#lista h2", (h) => h.length)) === 5);
+  ok(`[${nome}] seção Profissionais com os 4 cards`, (await page.$$eval("#cft-crt, #tecnico-eletrotecnica, #trt, #trt-x-art", (d) => d.length)) === 4);
+  await page.click('.chip[data-g="rt"]'); await page.click("#trt-x-art summary");
+  ok(`[${nome}] TRT x ART tem a tabela e cabe na tela`, (await page.$$eval("#trt-x-art .cmp tbody tr", (r) => r.length)) === 5 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector("#trt-x-art .cmp").scrollWidth <= document.querySelector("#trt-x-art .cmpBox").clientWidth + 1));
+  await page.locator("#trt-x-art").screenshot({ path: `tests/prints/profissionais-${nome}.png` });
+  await page.click('.chip[data-g="todos"]');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   ok(`[${nome}] logo e slogan no topo`, await page.isVisible(".mtBar img") && /O Network do Setor Elétrico/.test(await page.textContent(".mtBar")));
   { const l = await page.locator(".mtBar img").boundingBox(), t = await page.locator(".mtBar .mtSlo").boundingBox();
     ok(`[${nome}] slogan fica embaixo do nome MapTec`, t.y >= l.y + l.height - 8 && Math.abs(t.x - l.x) <= 8, `logo y=${l.y}+${l.height} slogan y=${t.y} x=${t.x}`); }
