@@ -279,3 +279,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Topo: flor da vida à esquerda (64px; 56px no celular), "MapTec" e slogan em coluna alinhados à esquerda; faixa de notícias separada. Mesmo padrão nas páginas internas e janelas.
 - Novas artes: `assets/marca/maptec-nome-fundo-{escuro,claro}.svg` e `maptec-simbolo-rente.svg` (recortes da logo existente).
 - Local: `tests/marca.mjs` 31/31 (320 a 1920px). Testes publicado; produção aguardando OK do FC (itens 54 a 58).
+
+### 05/12/2026 — item 59: faixa de notícias larga
+- A faixa ocupa a linha do slogan, do fim do slogan até embaixo do dólar (854px em 1280px; antes 240px). O botão MapTec Notícias subiu para a linha 1 a partir de 1000px; entre 701 e 999px a faixa fica numa linha própria, inteira.
+- Local: `tests/marca.mjs` 48/48. Testes publicado; produção aguardando OK do FC (itens 54 a 59).
