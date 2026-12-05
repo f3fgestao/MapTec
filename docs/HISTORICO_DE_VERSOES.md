@@ -220,3 +220,9 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 46. Nova página pública `/normas` (normas.html): busca, filtro por tipo, acordeão com Objetivo/Onde se aplica/Pontos críticos, "Ler na íntegra", link direto por item (`/normas#nr-10`), fonte ajustável. Chip "Normas e Legislação" da home abre a página; `/?mapbot=pergunta` abre o Mapbot.
 47. normas.html incluída no build (PUBLICOS) e no sitemap.
 48. Acréscimos em /normas (nada existente foi alterado): grupo "Regulação (ANEEL)" com REN 1.000/2021 e REN 1.059/2023; NR-1, NR-6, NR-12, NR-33; ABNT NBR 14136, 16149, 16150 e ISO/CIE 8995-1; Leis 9.648/1998, 12.783/2013 e 13.203/2015. Todos com objetivo, onde se aplica e 3 pontos críticos.
+
+### 05/12/2026 10:40 (Brasília) — commit 7cafda7
+- Commit dos itens 32 a 48, que estavam sem commit, e do teste `tests/normas.mjs`.
+- Local: `/normas` 28/28 (1280px e 390px). Testes (testes.maptec-eim.pages.dev): publicado; 26/28, as 2 falhas são o contador de visitas da Cloudflare bloqueado por CORS.
+- Produção (www.maptec.com.br): NÃO publicada nesta rodada (o Claude Code bloqueou o comando). Publicar com `1-Deploy-PRODUCAO.bat`.
+- Pendências de teste: `tests/e2e.mjs` e `tests/admin.mjs` param em telas que mudaram antes desta rodada; `tests/robo.mjs` 27/28 ("que dia é hoje" ficou em "Pensando…").
