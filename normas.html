@@ -81,6 +81,11 @@ marca("rede","abnt-nbr-16149 abnt-nbr-16150 lei-14-300 ren-1-000 ren-1-059");
 marca("mercado","lei-8-987 lei-9-074 lei-9-427 lei-9-648 lei-10-438 lei-10-848 lei-12-212 lei-12-783 lei-13-203 lei-13-360 lei-14-120 lei-14-182 lei-14-300 ren-1-000");
 marca("prof","lei-5-194 lei-6-496 lei-14-133");
 marca("efi","lei-9-991 lei-10-295");
+/* cinco referências incluídas no banco depois (supabase/20261205_PENDENTE_cinco_normas.sql) */
+marca("fv","abnt-nbr-iec-62116 abnt-nbr-16612 abnt-nbr-17193 prodist-modulo-3 portaria-inmetro-140");
+marca("rede","abnt-nbr-iec-62116 prodist-modulo-3");
+marca("seg","abnt-nbr-17193");
+marca("mt","prodist-modulo-3");
 const assuntos=n=>(n.assuntos&&n.assuntos.length?n.assuntos:ASS[n.slug])||[];
 const nomeAs=k=>(AS.find(x=>x[0]===k)||[k,k])[1];
 const $=s=>document.querySelector(s);
@@ -101,7 +106,7 @@ function desenha(){
   let L=D.filter(n=>n.grupo===g);
   if(A)L=L.filter(n=>assuntos(n).includes(A));
   if(f)L=L.filter(n=>nz([n.codigo,n.chamada,n.objetivo,n.onde_aplica,(n.pontos||[]).join(" "),assuntos(n).map(nomeAs).join(" ")].join(" ")).includes(f));
-  if(!L.length)continue;tot+=L.length;h+=`<h2>${esc(nome)}</h2>`+L.map(item).join("")}
+  if(!L.length)continue;tot+=L.length;h+=`<h2>${esc(g==="reg"&&D.some(n=>n.fonte_url==="Inmetro")?"Regulação (ANEEL e Inmetro)":nome)}</h2>`+L.map(item).join("")}
  $("#lista").innerHTML=tot?h:`<p class="vazio">Nada encontrado. Tente o número (ex.: 14.300, NBR 5410, NR-10) ou o assunto (ex.: altura, aterramento).</p>`;
  abreHash()}
 function abreHash(){const id=decodeURIComponent((location.hash||"").slice(1));if(!id)return;const el=document.getElementById(id);if(el&&el.tagName==="DETAILS"){el.open=true;setTimeout(()=>el.scrollIntoView({block:"start"}),50)}}

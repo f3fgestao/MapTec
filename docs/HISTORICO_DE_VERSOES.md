@@ -241,3 +241,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - O botão de voltar ao topo (flor da vida) fica sempre à direita. Na home saiu o botão repetido da esquerda; fica o original à direita.
 - FC aprovou publicar os itens 50 e 51. Local: `tests/normas.mjs` 40/40.
 - Publicado em produção (www.maptec.com.br), commit 9fd8542: 40/40 e negações do visitante 27/27.
+
+### 05/12/2026 — item 52: página pronta para as cinco normas
+- `normas.html`: etiquetas dos cinco itens novos e título "Regulação (ANEEL e Inmetro)" quando o item do Inmetro existir.
+- A gravação no banco foi bloqueada pelo Claude Code. SQL só de inclusão: `supabase/20261205_PENDENTE_cinco_normas.sql` (substitui o anterior, que alterava a função). FC roda no SQL Editor.
+- Local: `tests/normas.mjs` 40/40; as cinco linhas simuladas aparecem nos grupos e etiquetas certos (43 itens).
