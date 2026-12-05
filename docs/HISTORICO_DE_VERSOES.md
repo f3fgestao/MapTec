@@ -226,3 +226,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Local: `/normas` 28/28 (1280px e 390px). Testes (testes.maptec-eim.pages.dev): publicado; 26/28, as 2 falhas são o contador de visitas da Cloudflare bloqueado por CORS.
 - Produção (www.maptec.com.br): NÃO publicada nesta rodada (o Claude Code bloqueou o comando). Publicar com `1-Deploy-PRODUCAO.bat`.
 - Pendências de teste: `tests/e2e.mjs` e `tests/admin.mjs` param em telas que mudaram antes desta rodada; `tests/robo.mjs` 27/28 ("que dia é hoje" ficou em "Pensando…").
+
+### 05/12/2026 — item 49: etiquetas por assunto em /normas
+- Nova fileira "Assunto" (9 etiquetas), combina com o tipo e com a busca. Mapa de etiquetas fica no próprio normas.html; banco não foi alterado.
+- Preparada e NÃO aplicada (recusada): `supabase/20261205_PENDENTE_normas_assuntos.sql` (5 referências novas: NBR IEC 62116, NBR 16612, NBR 17193:2025, PRODIST Módulo 3, Portaria Inmetro 140/2022; coluna `assuntos`). Aplicar só com OK do FC.
+- Local: `tests/normas.mjs` 34/34.

@@ -34,6 +34,28 @@ for (const [nome, largura, altura] of [["desktop", 1280, 900], ["celular", 390, 
   await page.click('.chip[data-g="lei"]');
   const links = await page.$$eval("#lista a.ler", (a) => a.map((x) => new URL(x.href).hostname));
   ok(`[${nome}] leis apontam para fonte oficial (gov.br)`, links.length > 0 && links.every((h) => /\.gov\.br$/.test(h)), [...new Set(links)].join(", "));
+  await page.click('.chip[data-g="todos"]');
+  const semAssunto = [];
+  let somaOk = true;
+  for (const a of ["fv", "bt", "mt", "ate", "seg", "rede", "mercado", "prof", "efi"]) {
+    await page.click(`#assuntos [data-a="${a}"]`);
+    const n = await page.$$eval("#lista details", (d) => d.length);
+    if (!(n > 0 && n < total)) { somaOk = false; semAssunto.push(`${a}=${n}`); }
+  }
+  ok(`[${nome}] cada etiqueta de assunto filtra a lista`, somaOk, semAssunto.join(" "));
+  await page.click('#assuntos [data-a="fv"]'); await page.click('.chip[data-g="nr"]');
+  ok(`[${nome}] assunto combina com o tipo (Fotovoltaico + NR)`, (await page.$$eval("#lista details", (d) => d.map((x) => x.id).join(","))) === "nr-35");
+  await page.click('#assuntos [data-a=""]'); await page.click('.chip[data-g="todos"]');
+  const orfas = await page.evaluate(async () => {
+    const vistos = new Set();
+    for (const b of document.querySelectorAll('#assuntos [data-a]:not([data-a=""])')) {
+      document.querySelector(`#assuntos [data-a="${b.dataset.a}"]`).click();
+      document.querySelectorAll("#lista details").forEach((d) => vistos.add(d.id));
+    }
+    document.querySelector('#assuntos [data-a=""]').click();
+    return [...document.querySelectorAll("#lista details")].map((d) => d.id).filter((i) => !vistos.has(i));
+  });
+  ok(`[${nome}] todo item tem pelo menos um assunto`, orfas.length === 0, orfas.join(","));
   await page.goto(BASE + "/normas?x=1#nr-10", { waitUntil: "networkidle" });
   ok(`[${nome}] link direto abre o item`, await page.waitForSelector("details#nr-10[open]", { timeout: 15000 }).then(() => true).catch(() => false));
   await page.mouse.wheel(0, 3000); await page.waitForTimeout(800);
