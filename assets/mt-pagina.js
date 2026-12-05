@@ -12,11 +12,13 @@
   css.textContent =
     ".mtId{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:0 44px 8px 0;border-bottom:1px solid rgba(120,140,190,.35)}" +
     ".mtId a{display:inline-flex;align-items:center;text-decoration:none}.mtId img{display:block;height:30px;width:auto}" +
-    ".mtId .mtSlo{font-weight:700;font-size:.8rem;color:#b7791f;letter-spacing:.01em}" +
+    ".mtMarca{display:flex;flex-direction:column;align-items:flex-start;min-width:0}" +
+    ".mtId .mtSlo{font-weight:700;font-size:.8rem;color:#b7791f;letter-spacing:.01em;line-height:1.2;margin:-2px 0 0 4px}" +
     ".mtId.escuro .mtSlo{color:#f5b301}" +
+    "@media(max-width:480px){#dNews .mtId,#dNormas .mtId{padding-right:0;gap:6px}}" +
     ".mtBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:12px 64px 10px 16px;box-sizing:border-box}" +
     ".mtBar a.mtLogo{display:inline-flex;align-items:center;text-decoration:none}.mtBar img{display:block;height:40px;width:auto}" +
-    ".mtBar .mtSlo{font-weight:700;color:#f5b301;font-size:.95rem}" +
+    ".mtBar .mtSlo{font-weight:700;color:#f5b301;font-size:1.05rem;line-height:1.2;margin:-4px 0 0 4px}" +
     ".mtBar a.mtVolta{color:#cfe0ff;font-size:.85rem;text-decoration:none;border:1px solid rgba(245,179,1,.7);border-radius:999px;padding:5px 12px}" +
     ".mtBar a.mtVolta:hover{background:#f5b301;color:#1a1200}" +
     ".mtTopo{position:fixed;left:14px;bottom:14px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #f5b301;background:#0b1d4d;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;display:none;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}" +
@@ -106,8 +108,8 @@
   function mkId(escuro) {
     var d = document.createElement("div");
     d.className = "mtId" + (escuro ? " escuro" : "");
-    d.innerHTML = '<a href="/" aria-label="MapTec, voltar ao início"><img src="' + (escuro ? LOGO_ESC : LOGO_CLA) +
-      '" alt="MapTec" width="130" height="30"></a><span class="mtSlo">' + SLOGAN + "</span>";
+    d.innerHTML = '<div class="mtMarca"><a href="/" aria-label="MapTec, voltar ao início"><img src="' + (escuro ? LOGO_ESC : LOGO_CLA) +
+      '" alt="MapTec" width="130" height="30"></a><span class="mtSlo">' + SLOGAN + "</span></div>";
     return d;
   }
   function mkTopo(target) {
@@ -162,8 +164,8 @@
     if (document.querySelector("header.hero")) return false;      // a home já tem cabeçalho próprio
     if (document.querySelector(".mtBar")) return true;
     var bar = document.createElement("div"); bar.className = "mtBar";
-    bar.innerHTML = '<a class="mtLogo" href="/" aria-label="MapTec, voltar ao início"><img src="' + LOGO_ESC +
-      '" alt="MapTec" width="140" height="40"></a><span class="mtSlo">' + SLOGAN + '</span><a class="mtVolta" href="/">← Voltar ao MapTec</a>';
+    bar.innerHTML = '<div class="mtMarca"><a class="mtLogo" href="/" aria-label="MapTec, voltar ao início"><img src="' + LOGO_ESC +
+      '" alt="MapTec" width="140" height="40"></a><span class="mtSlo">' + SLOGAN + '</span></div><a class="mtVolta" href="/">← Voltar ao MapTec</a>';
     document.body.insertBefore(bar, document.body.firstChild);
     if (!document.querySelector('a[aria-label^="Fechar e voltar"]')) {
       var x = document.createElement("a");

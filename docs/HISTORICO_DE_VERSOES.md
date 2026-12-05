@@ -232,3 +232,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Preparada e NÃO aplicada (recusada): `supabase/20261205_PENDENTE_normas_assuntos.sql` (5 referências novas: NBR IEC 62116, NBR 16612, NBR 17193:2025, PRODIST Módulo 3, Portaria Inmetro 140/2022; coluna `assuntos`). Aplicar só com OK do FC.
 - Local: `tests/normas.mjs` 34/34.
 - Publicado em produção (www.maptec.com.br), commit 7de592b: /normas 34/34 e negações do visitante 27/27. Com isso os itens 32 a 49 estão no ar.
+
+### 05/12/2026 — item 50: slogan embaixo do nome
+- `assets/mt-pagina.js`: nas páginas internas e nas janelas, o slogan passa para baixo da logo/nome, como na home. No celular, os botões da janela de Notícias ficam na mesma linha.
+- Ambiente: testes publicado; produção aguardando OK do FC. Cópia anterior em `_arquivo/2026-12-05/`.

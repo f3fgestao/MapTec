@@ -21,6 +21,8 @@ for (const [nome, largura, altura] of [["desktop", 1280, 900], ["celular", 390, 
   ok(`[${nome}] lista carrega do banco`, total >= 25, `${total} itens`);
   ok(`[${nome}] 4 grupos`, (await page.$$eval("#lista h2", (h) => h.length)) === 4);
   ok(`[${nome}] logo e slogan no topo`, await page.isVisible(".mtBar img") && /O Network do Setor Elétrico/.test(await page.textContent(".mtBar")));
+  { const l = await page.locator(".mtBar img").boundingBox(), t = await page.locator(".mtBar .mtSlo").boundingBox();
+    ok(`[${nome}] slogan fica embaixo do nome MapTec`, t.y >= l.y + l.height - 8 && Math.abs(t.x - l.x) <= 8, `logo y=${l.y}+${l.height} slogan y=${t.y} x=${t.x}`); }
   ok(`[${nome}] botão ✕ voltar visível`, await page.isVisible("a.mtX"));
   await page.screenshot({ path: `tests/prints/normas-${nome}.png` });
   await page.fill("#q", "NR-10");
