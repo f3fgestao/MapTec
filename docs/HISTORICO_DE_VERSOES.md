@@ -252,3 +252,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - [banco] Incluídas, a pedido do FC: NBR IEC 62116, NBR 16612, NBR 17193:2025, PRODIST Módulo 3 e Portaria Inmetro 140/2022. Só inclusão. SQL em `supabase/migrations/20261205_maptec_cinco_normas.sql`.
 - www.maptec.com.br/normas: 43 itens, `tests/normas.mjs` 40/40.
 - A conferir no catálogo oficial: edições das normas ABNT (fontes secundárias).
+
+### 05/12/2026 — item 54: selos nos cards dos planos
+- Assinante (prata), Membro (ouro) e Sócio Fundador (ouro com águia) no topo dos cards. Imagens em `assets/selos/` (webp, fundo transparente), recortadas de `maptec-marca/Três Medalhões Dourados do Setor Elétrico.png`.
+- Local: `tests/selos.mjs` 12/12. Testes publicado; produção aguardando OK do FC.
+- Arte a corrigir: o alfinete cobre o "E" de "COMPETÊNCIA" nos selos.
