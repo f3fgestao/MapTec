@@ -1,6 +1,6 @@
 -- Normas e Legislação: inclui as cinco referências que faltavam (05/12/2026).
 -- SÓ INCLUI linhas: não apaga nem altera nada. Rodar duas vezes não duplica.
--- Rodar no Supabase > SQL Editor. As etiquetas por assunto já estão na página /normas.
+-- Aplicado no banco em 05/12/2026, a pedido do FC.
 insert into public.maptec_normas (codigo, grupo, ordem, slug, chamada, url_oficial, fonte_url, objetivo, onde_aplica, pontos)
 select v.* from (values
  ('ABNT NBR IEC 62116', 'abnt', 62116, 'abnt-nbr-iec-62116', 'Ensaio de anti-ilhamento de inversores', null, 'ABNT',

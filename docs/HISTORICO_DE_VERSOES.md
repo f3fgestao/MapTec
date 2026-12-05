@@ -247,3 +247,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - A gravação no banco foi bloqueada pelo Claude Code. SQL só de inclusão: `supabase/20261205_PENDENTE_cinco_normas.sql` (substitui o anterior, que alterava a função). FC roda no SQL Editor.
 - Local: `tests/normas.mjs` 40/40; as cinco linhas simuladas aparecem nos grupos e etiquetas certos (43 itens).
 - Publicado em produção, commit d73ae0f: 40/40 e negações do visitante 27/27.
+
+### 05/12/2026 — item 53: cinco normas no banco (produção)
+- [banco] Incluídas, a pedido do FC: NBR IEC 62116, NBR 16612, NBR 17193:2025, PRODIST Módulo 3 e Portaria Inmetro 140/2022. Só inclusão. SQL em `supabase/migrations/20261205_maptec_cinco_normas.sql`.
+- www.maptec.com.br/normas: 43 itens, `tests/normas.mjs` 40/40.
+- A conferir no catálogo oficial: edições das normas ABNT (fontes secundárias).
