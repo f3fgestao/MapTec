@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { join } from "node:path";
 
 const BREVE = process.argv.includes("--breve"); // site suspenso: "Em breve" + só o painel admin
-const PUBLICOS = ["index.html", "admin.html", "assinatura.html", "perfil.html", "privacidade.html", "normas.html", "config.js", "icon.svg", "admin.webmanifest",
+const PUBLICOS = ["index.html", "admin.html", "assinatura.html", "perfil.html", "privacidade.html", "normas.html", "links.html", "config.js", "icon.svg", "admin.webmanifest",
   "manifest.webmanifest", "mapa-brasil.svg", "sw.js", "robots.txt", "sitemap.xml", "_headers", "_redirects"];
 const DO_ADMIN = ["admin.html", "admin.webmanifest", "config.js", "icon.svg", "mapa-brasil.svg"]; // o que o painel usa
 rmSync("dist", { recursive: true, force: true });

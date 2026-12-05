@@ -268,3 +268,9 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Cards dos planos: raio (Assinante), flor da vida (Membro) e águia (Sócio Fundador) à esquerda; selo completo à direita.
 - Imagens `assets/selos/simbolo-*.webp`, recortadas das artes em `maptec-marca/`.
 - Local: `tests/selos.mjs` 15/15. Testes publicado; produção aguardando OK do FC (itens 54 a 56).
+
+### 05/12/2026 — item 57: Links rápidos ("Já deu um MapTec?")
+- Nova página `/links`: ART/TRT, CREA (27 + CONFEA, CAU), CFT/CRT, distribuidoras e órgãos, com busca e filtro por estado. Dados em `assets/links-dados.js`.
+- Atalhos no topo da home e de `/normas`; "Links rápidos" dentro dos tópicos de `/normas`.
+- Conferência: `node scripts/conferir_links.mjs` (96 endereços: 89 ok, 6 barram robô, CREA-DF não respondeu daqui). Estados dos CRTs conforme cft.org.br/contato.
+- Local: `tests/links.mjs` 26/26, `tests/normas.mjs` 44/44. Testes publicado; produção aguardando OK do FC (itens 54 a 57).

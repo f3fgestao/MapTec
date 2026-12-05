@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://www.maptec.com.br/links">
+<title>Links rápidos: ART, TRT, CREA, CRT e distribuidoras | MapTec</title>
+<meta name="description" content="Atalhos oficiais do setor elétrico em um só lugar: emitir e validar TRT, ART, CREA e CRT de cada estado, distribuidoras de energia, ANEEL e normas. MapTec, o Network do Setor Elétrico.">
+<meta name="theme-color" content="#0b1d4d">
+<link rel="icon" href="/assets/marca/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/marca/maptec-icone-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/marca/maptec-icone-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1d4d;--card:#12306e;--line:#2b4a8a;--fg:#fff;--mut:#cfdcf7;--dim:#9db2de;--gold:#f5b301;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--mut);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:8px 16px 90px}
+h1{color:var(--fg);font-size:1.7rem;margin:.4em 0 .1em}h1 span{color:var(--gold)}
+.sub{margin:0 0 14px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 52px 10px 0}
+.linha{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 220px;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#fff}
+#q::placeholder{color:var(--dim)}
+#uf{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--gold);background:var(--card);color:#fff}
+.menu{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.menu a{font-size:.85rem;font-weight:700;color:#fff;text-decoration:none;border:1px solid var(--gold);border-radius:999px;padding:6px 14px}
+.menu a:hover,.menu a:focus-visible{background:var(--gold);color:#1a1200}
+section{scroll-margin-top:130px}
+h2{color:var(--fg);font-size:1.15rem;margin:22px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grade a{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;text-decoration:none;min-height:56px}
+.grade a:hover,.grade a:focus-visible{border-color:var(--gold)}
+.grade b{display:block}.grade small{display:block;color:var(--dim);font-size:.8rem}
+.grade i{font-style:normal;color:var(--gold);font-weight:700}
+.vazio{color:var(--dim)}
+.aviso{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--dim)}
+.aviso a{color:var(--gold)}
+@media(max-width:480px){.grade{grid-template-columns:1fr}section{scroll-margin-top:200px}}
+</style>
+</head>
+<body>
+<main>
+<h1>🔗 Já deu um <span>MapTec</span>?</h1>
+<p class="sub">Os atalhos oficiais do setor elétrico num lugar só: escolha o seu estado e vá direto ao que precisa.</p>
+<div class="tools">
+ <div class="linha"><input id="q" type="search" placeholder="Ex.: TRT, Cemig, CREA, ANEEL..." autocomplete="off" aria-label="Pesquisar links"><select id="uf" aria-label="Meu estado"></select></div>
+ <nav class="menu" id="menu" aria-label="Seções"></nav>
+</div>
+<div id="lista"></div>
+<p class="aviso">Todos os links abrem o site oficial em outra aba. Última conferência: <span id="data"></span>. Os sites são de terceiros e podem mudar de endereço. Achou um link quebrado? <a href="mailto:contato@maptec.com.br?subject=MapTec%20-%20Link%20quebrado">Avise a equipe MapTec</a>.</p>
+</main>
+<script src="/assets/links-dados.js"></script>
+<script>
+(function(){
+const L=window.MT_LINKS,$=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nz=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+let uf="";try{uf=localStorage.getItem("mtUF")||""}catch(_){}
+const q0=new URLSearchParams(location.search).get("uf");if(q0)uf=q0.toUpperCase();
+if(!L.uf[uf])uf="";
+$("#uf").innerHTML='<option value="">Todos os estados</option>'+Object.keys(L.uf).sort((a,b)=>L.uf[a].localeCompare(L.uf[b],"pt-BR")).map(u=>`<option value="${u}">${esc(L.uf[u])}</option>`).join("");
+$("#uf").value=uf;
+$("#menu").innerHTML=L.secoes.map(s=>`<a href="#${s.id}">${esc(s.nome)}</a>`).join("");
+$("#data").textContent=L.conferido;
+function desenha(){
+ const f=nz($("#q").value).trim();let h="";
+ for(const s of L.secoes){
+  const it=s.itens.filter(i=>(!uf||!i.ufs.length||i.ufs.includes(uf))&&(!f||nz(i.nome+" "+i.nota+" "+s.nome+" "+i.ufs.map(u=>L.uf[u]).join(" ")).includes(f)));
+  if(!it.length)continue;
+  h+=`<section id="${s.id}"><h2>${esc(s.nome)}${uf?` · ${esc(L.uf[uf])}`:""}</h2><div class="grade">`+it.map(i=>`<a href="${esc(i.url)}" target="_blank" rel="noopener"><span><b>${esc(i.nome)}</b>${i.nota?`<small>${esc(i.nota)}</small>`:""}</span><i aria-hidden="true">↗</i></a>`).join("")+"</div></section>"}
+ $("#lista").innerHTML=h||'<p class="vazio">Nada encontrado. Tente outro nome ou escolha "Todos os estados".</p>'}
+function vai(){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView({block:"start"})}
+$("#q").addEventListener("input",desenha);
+$("#uf").addEventListener("change",()=>{uf=$("#uf").value;try{localStorage.setItem("mtUF",uf)}catch(_){}desenha()});
+addEventListener("hashchange",vai);
+desenha();if(location.hash)setTimeout(vai,150);
+})();
+</script>
+<script src="/assets/mt-pagina.js" defer></script>
+</body>
+</html>

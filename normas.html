@@ -49,6 +49,8 @@ summary b{color:#fff}.cham{color:#ffd25a;font-weight:600}
 .bot:hover{background:var(--gold);color:#1a1200}
 .aviso{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:.85em;color:var(--dim)}
 .vazio{color:var(--dim);padding:12px 2px}
+.atalhos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.atalhos b{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9db2de;margin-right:2px}.atalhos a{font-size:.82rem;font-weight:700;color:#fff;text-decoration:none;border:1px solid #f5b301;border-radius:999px;padding:5px 12px;line-height:1.2}.atalhos a:hover,.atalhos a:focus-visible{background:#f5b301;color:#1a1200}
+.lks{display:flex;flex-wrap:wrap;gap:8px}.lks a{font-size:.85em;color:#fff;text-decoration:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 12px}.lks a:hover{border-color:var(--gold)}
 a{color:var(--gold)}
 .cmpBox{overflow-x:auto}.cmp{width:100%;border-collapse:collapse;font-size:.85em;color:#eaf1ff;table-layout:fixed}
 .cmp th,.cmp td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;overflow-wrap:break-word}
@@ -60,6 +62,7 @@ a{color:var(--gold)}
 <main>
 <h1>📜 Normas e Legislação</h1>
 <p class="sub">Guia rápido, em português simples: o que cada norma trata, onde se aplica e o que o projetista precisa conferir. Toque no <b>+</b> para abrir e leia o texto oficial quando precisar.</p>
+<nav class="atalhos" aria-label="Links rápidos"><b>Links rápidos</b><a href="/links#art-trt">ART / TRT</a><a href="/links#crea">CREA</a><a href="/links#cft">CFT / CRT</a><a href="/links#distribuidoras">Distribuidoras</a></nav>
 <div class="tools"><input id="q" type="search" placeholder="Ex.: 14.300, NR-10, aterramento, solar..." autocomplete="off" aria-label="Pesquisar normas e legislação"><button class="fz" id="fz" type="button" title="Tamanho da letra" aria-label="Tamanho da letra">A</button></div>
 <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
 <p class="rot">Assunto</p>
@@ -68,6 +71,7 @@ a{color:var(--gold)}
 <p class="aviso">Os textos desta página são resumos autorais de referência rápida, escritos pela equipe MapTec, e não substituem a norma ou a lei. Para projetar, executar ou fiscalizar, consulte sempre a versão oficial vigente. As normas da ABNT são vendidas pela entidade: consulte o <a href="https://www.abntcatalogo.com.br" target="_blank" rel="noopener">catálogo oficial da ABNT</a>.</p>
 </main>
 <script src="/config.js"></script>
+<script src="/assets/links-dados.js"></script>
 <script src="/assets/normas-profissionais.js"></script>
 <script>
 (function(){
@@ -100,11 +104,12 @@ const nz=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const cod=n=>n.codigo.replace(/\/\d{4}$/,"");
 function chips(){$("#chips").innerHTML=[["todos","Todas"]].concat(GR).map(g=>`<button type="button" class="chip${F===g[0]?" on":""}" data-g="${g[0]}">${esc(g[1])}</button>`).join("");
  $("#assuntos").innerHTML=[["","Todos os assuntos"]].concat(AS).map(a=>`<button type="button" class="chip${A===a[0]?" on":""}" data-a="${a[0]}" aria-pressed="${A===a[0]}">${esc(a[1])}</button>`).join("")}
+function atalhos(slug){const L=((window.MT_LINKS||{}).topicos||{})[slug];if(!L)return "";return `<h3>Links rápidos</h3><div class="lks">${L.filter(Boolean).map(i=>`<a href="${esc(i.url)}"${i.url.startsWith("/")?"":' target="_blank" rel="noopener"'}>${esc(i.nome)} ${i.url.startsWith("/")?"→":"↗"}</a>`).join("")}</div>`}
 function item(n){
  const lk=n.url_oficial?`<a class="ler" href="${esc(n.url_oficial)}" target="_blank" rel="noopener">Ler na íntegra (${esc(n.fonte_url||"fonte oficial")}) ↗</a>`:`<span class="pago">Norma vendida pela ABNT. Veja no <a href="https://www.abntcatalogo.com.br" target="_blank" rel="noopener">catálogo oficial</a>.</span>`;
  const pts=(n.pontos||[]).length?`<h3>Pontos críticos de atenção</h3><ul>${n.pontos.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:"";
  return `<details id="${esc(n.slug)}"><summary><b>${esc(cod(n))}</b> <span class="cham">| ${esc(n.chamada)}</span></summary><div class="body">`+
- (n.objetivo?`<h3>Objetivo e escopo</h3><p>${esc(n.objetivo)}</p>`:"")+(n.onde_aplica?`<h3>Onde se aplica</h3><p>${esc(n.onde_aplica)}</p>`:"")+pts+(n.extra||"")+
+ (n.objetivo?`<h3>Objetivo e escopo</h3><p>${esc(n.objetivo)}</p>`:"")+(n.onde_aplica?`<h3>Onde se aplica</h3><p>${esc(n.onde_aplica)}</p>`:"")+pts+(n.extra||"")+atalhos(n.slug)+
  `<div class="acoes">${lk}<a class="bot" href="/?mapbot=${encodeURIComponent(n.pergunta||"o que é "+cod(n))}">Perguntar ao Mapbot</a></div></div></details>`}
 function desenha(){
  const f=nz($("#q").value);let h="",tot=0;
