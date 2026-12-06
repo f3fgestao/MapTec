@@ -235,9 +235,9 @@ $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.
 $("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["mon","Monitor"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["msg","Mensagens"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["mon","Monitor"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["msg","Mensagens"],["apr","Aprender do robô"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
 /* cada aba pertence a uma área; o banco confere de novo em toda leitura e escrita (maptec_pode) */
-const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",msg:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base",mon:"geral"};
+const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",msg:"filas",apr:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base",mon:"geral"};
 const podeAba=k=>!!PERFIL&&(PERFIL.papel==="root"||(!["equipe","cfg"].includes(k)&&(PERFIL.permissoes||[]).includes(AREA[k])));
 const abasOk=()=>ABAS.filter(x=>podeAba(x[0]));
 let aba="mon",GRAFS=[];
@@ -437,6 +437,18 @@ VIEWS.msg=async v=>{
  $("#mS").onchange=e=>{msgSt=e.target.value;render()};$("#mC").onchange=e=>{msgCanal=e.target.value;render()};$("#mR").onclick=()=>render();
  v.querySelectorAll("details[data-mev]").forEach(d=>d.addEventListener("toggle",async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok="1";const {data:ev}=await SB.from("maptec_mensagens_eventos").select("evento,detalhe,criado_em").eq("mensagem_id",d.dataset.mev).order("criado_em");const m=data.find(x=>x.id===d.dataset.mev);d.querySelector("pre").textContent=(ev||[]).map(e=>`${fmt(e.criado_em)}: ${e.evento} ${e.detalhe?JSON.stringify(e.detalhe):""}`).join("\n")+(ev&&ev.length?"\n\n":"")+JSON.stringify(m&&m.dados||{},null,1)}));
  v.querySelector("#ml").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;acao(async()=>{await rpc("maptec_msg_marcar",{p_id:b.dataset.m,p_status:b.dataset.ms});MSGN=-1;msgContar();return"Mensagem atualizada."})}};
+
+/* ===== Aprender do robô: o que as pessoas digitam e o Mapbot não achou; Claude propõe, você aprova ===== */
+const APR_T={sinonimo:"Novo sinônimo",termo_novo:"Termo novo no glossário",faq_novo:"Pergunta nova para o FAQ",sem_resposta:"Sem resposta no site"};
+VIEWS.apr=async v=>{
+ const {data,error}=await SB.from("maptec_bot_sugestoes").select("*").eq("status","pendente").order("vezes",{ascending:false}).order("criado_em",{ascending:false}).limit(200);if(error)throw error;
+ v.innerHTML=`<p class="note">Todo dia o Claude lê o que as pessoas digitaram no Mapbot e ficou sem resposta e sugere aqui um sinônimo ou um termo novo. Nada entra no robô sem a sua aprovação.</p>
+ <div id="al" style="display:grid;gap:8px">${data.map(x=>`<div class="it"><div class="bar" style="justify-content:space-between"><b>“${esc(x.pergunta)}”</b><span><span class="tag">${APR_T[x.tipo]||esc(x.tipo)}</span> <span class="note">${x.vezes}x</span></span></div>
+  ${x.tipo==="sinonimo"?`<span>Tratar “${esc(x.sinonimo)}” como o mesmo que <b>${esc(x.termo||"")}</b></span>`:""}
+  ${x.tipo==="termo_novo"?`<span><b>${esc(x.termo)}</b> <span class="tag">${esc(x.categoria||"Geral")}</span></span><p style="margin:0">${esc(x.definicao||"")}</p>${x.sinonimo?`<span class="note">Também aceitar: ${esc(x.sinonimo)}</span>`:""}`:""}
+  ${x.motivo?`<span class="note">${esc(x.motivo)}</span>`:""}
+  <div class="bar"><button class="btn s" data-bs="${x.id}" data-ba="1">✅ Aprovar</button><button class="btn r s" data-bs="${x.id}" data-ba="0">✖ Recusar</button></div></div>`).join("")||'<p class="note">Nada pendente. 🎉</p>'}</div>`;
+ v.querySelector("#al").onclick=e=>{const b=e.target.closest("[data-bs]");if(!b)return;acao(()=>rpc("maptec_bot_sug_decidir",{p_id:Number(b.dataset.bs),p_aprovar:b.dataset.ba==="1"}))}};
 
 /* ===== 3. reclamações (seção 14) ===== */
 const REC_ST=["recebida","em_moderacao","ajuste_pedido","recusada","empresa_notificada","respondida","resolvida","nao_resolvida","publicada"];
