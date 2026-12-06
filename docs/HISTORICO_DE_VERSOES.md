@@ -4,6 +4,13 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 **Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
 
+## Atualização de 05/12/2026 (Central de Mensagens)
+
+- **Banco (aplicado no Supabase F3F, arquivo `20261205_maptec_central_mensagens.sql`):** tabelas `maptec_mensagens` e `maptec_mensagens_eventos` (RLS por `maptec_pode('filas')`, sem acesso público); gatilhos que copiam cadastros, solicitações e perguntas sem resposta do robô para a central; RPC `maptec_msg_marcar`; `pg_cron` `maptec-msg-varrer` (a cada 5 min) e `maptec-msg-resumo` (8h de Brasília).
+- **Edge Function `maptec-alerta`** (`supabase/functions/maptec-alerta`, sem JWT, com guardas próprias): alerta imediato no Telegram (bot @MapTecAlertas_bot) com botões "Abrir no admin" e "Tratada"; repete aos 15 min e às 2 h; resumo diário; `/start <código>` cadastra o chat em `maptec_bot_admins`. Secrets: `TELEGRAM_BOT_TOKEN` e `ALERTA_CODIGO` (no painel do Supabase; nunca no repositório). Webhook ligado por `{"setup":true}`. Testado em 05/12: alerta entregue no Telegram.
+- **Admin:** nova aba "Mensagens" (`admin.html`) com filtros por situação e canal, contagem de novas no menu, atualização a cada 30 s, botões Em andamento, Tratada, Ignorar e Reabrir, histórico por mensagem.
+- Falta: WhatsApp (11) 97150-5036 (Meta Cloud API em coexistência), e-mail contato@ (Cloudflare Email Worker), Instagram/Facebook, resposta automática de primeiro contato, responder pelo admin, e espelhar no repositório a versão viva de `maptec-noticias`.
+
 ## Atualização de 03/12/2026
 
 ### Sessão do Claude em 03/12/2026 (tarde, horário de Brasília)

@@ -235,13 +235,13 @@ $("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.
 $("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
-const ABAS=[["geral","Visão geral"],["mon","Monitor"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
+const ABAS=[["geral","Visão geral"],["mon","Monitor"],["fab","Fabricantes"],["mx","Empresas × Etiquetas"],["filas","Filas"],["msg","Mensagens"],["conv","Convites"],["recl","Reclamações"],["emp","Empresas e BASE"],["atend","Atendimento"],["leads","Contatos"],["anu","Anúncios"],["fin","Financeiro"],["lgpd","Termos e LGPD"],["aud","Auditoria"],["equipe","Equipe"],["dados","Editar dados"],["cfg","Configurações"]];
 /* cada aba pertence a uma área; o banco confere de novo em toda leitura e escrita (maptec_pode) */
-const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base",mon:"geral"};
+const AREA={geral:"geral",fab:"fabricantes",mx:"etiquetas",filas:"filas",msg:"filas",conv:"convites",recl:"reclamacoes",emp:"empresas_base",atend:"atendimento",leads:"contatos",anu:"anuncios",fin:"financeiro",lgpd:"lgpd",aud:"auditoria",equipe:"equipe",cfg:"configuracoes",dados:"empresas_base",mon:"geral"};
 const podeAba=k=>!!PERFIL&&(PERFIL.papel==="root"||(!["equipe","cfg"].includes(k)&&(PERFIL.permissoes||[]).includes(AREA[k])));
 const abasOk=()=>ABAS.filter(x=>podeAba(x[0]));
 let aba="mon",GRAFS=[];
-function montar(){const L=abasOk();if(!L.some(x=>x[0]===aba))aba=L[0]?L[0][0]:"";$("#tabs").innerHTML=L.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}</button>`).join("");render()}
+function montar(){const L=abasOk();if(!L.some(x=>x[0]===aba))aba=L[0]?L[0][0]:"";$("#tabs").innerHTML=L.map(([k,n])=>`<button class="btn g s tab${k===aba?" on":""}" data-aba="${k}">${n}${k==="msg"&&MSGN?` <span class="tag no">${MSGN}</span>`:""}</button>`).join("");render();msgContar()}
 function ir(k){if(!podeAba(k)){msg("Você não tem acesso a esta área.");return}aba=k;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.aba===k));render();scrollTo(0,0)}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(b)ir(b.dataset.aba)});
 /* cada carregamento ganha seu próprio contêiner: se a pessoa trocar de aba no meio, a aba antiga não sobrescreve a nova */
@@ -414,6 +414,29 @@ function cadItem(c){const d=c.dados||{};const docs=d.docs||{};
  <details><summary class="note">Ver tudo</summary><pre>${esc(JSON.stringify(d,null,1))}</pre></details>
  ${c.status==="pendente"?`<div class="bar">${c.tipo==="empresa"?`<button class="btn s" data-c="${c.id}" data-a="publicar">Aprovar e publicar no mapa</button>`:`<button class="btn s" data-c="${c.id}" data-a="aprovar">Aprovar</button><button class="btn g s" data-c="${c.id}" data-a="vista">Marcar como visto</button>`}<button class="btn r s" data-c="${c.id}" data-a="recusar">Recusar</button></div>`:""}</div>`}
 function sugItem(s){return `<div class="it"><b>${esc(s.fabricante_nome)} <span class="tag">${esc(s.segmento)}</span> <span class="tag">correção de contato</span> ${s.status!=="pendente"?okTag(s.status):""}</b>${s.substitui?`<s class="note">${esc(s.substitui)}</s>`:""}<span>${esc(s.tipo)}: <b>${esc(s.novo)}</b></span><span class="note">${esc(s.maptec_tecnicos?.nome||"")} ${esc(s.maptec_tecnicos?.whatsapp||"")} · ${fmt(s.criado_em)}</span>${s.status==="pendente"?`<div class="bar"><button class="btn s" data-s="${s.id}" data-a="substituir">Aprovar (substituir)</button><button class="btn g s" data-s="${s.id}" data-a="adicionar">Aprovar (adicionar)</button><button class="btn r s" data-s="${s.id}" data-a="recusar">Recusar</button></div>`:""}</div>`}
+
+/* ===== Central de mensagens (site, WhatsApp, e-mail, redes; alerta imediato no Telegram) ===== */
+let MSGN=0,msgSt="nova",msgCanal="";
+const CANAL={site:"🌐 Site",whatsapp:"💬 WhatsApp",email:"✉️ E-mail",instagram:"📸 Instagram",facebook:"👍 Facebook",telegram:"✈️ Telegram",mapbot:"🤖 Robô"};
+const MSG_ST={nova:"Novas",em_andamento:"Em andamento",tratada:"Tratadas",ignorada:"Ignoradas",todas:"Todas"};
+async function msgContar(){if(!PERFIL||!podeAba("msg"))return;try{const {count,error}=await SB.from("maptec_mensagens").select("id",{count:"exact",head:true}).eq("status","nova").neq("canal","mapbot");if(error||count===MSGN)return;MSGN=count||0;document.querySelectorAll('[data-aba="msg"]').forEach(b=>b.innerHTML="Mensagens"+(MSGN?` <span class="tag no">${MSGN}</span>`:""))}catch(_){}}
+setInterval(()=>{if(typeof LOGADO==="undefined"||!LOGADO||document.hidden)return;msgContar();if(aba==="msg"&&!document.querySelector("#view details[open]")&&!document.activeElement?.closest("#view"))render()},30000);
+function msgItem(m){const d=String(m.contato||"").replace(/\D/g,""),wa=d?`https://wa.me/${d.length<=11?"55"+d:d}`:"";
+ return `<div class="it"><div class="bar" style="justify-content:space-between"><b>${esc(CANAL[m.canal]||m.canal)} · ${esc(m.nome||"(sem nome)")}</b><span>${okTag(m.status,["tratada"],["ignorada"])}</span></div>
+ <span class="note">${esc(m.tipo||"")} · ${fmt(m.criado_em)}${m.contato?" · "+(wa?`<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(m.contato)}</a>`:esc(m.contato)):""}${m.alertas_enviados?" · "+m.alertas_enviados+" alerta(s) no Telegram":""}</span>
+ ${m.assunto?`<span><b>${esc(m.assunto)}</b></span>`:""}<p style="margin:0">${esc(m.texto||"")}</p>
+ <details data-mev="${m.id}"><summary class="note">Histórico e dados</summary><pre>Carregando…</pre></details>
+ ${["nova","em_andamento"].includes(m.status)?`<div class="bar">${m.status==="nova"?`<button class="btn g s" data-m="${m.id}" data-ms="em_andamento">Em andamento</button>`:""}<button class="btn s" data-m="${m.id}" data-ms="tratada">✅ Tratada</button><button class="btn r s" data-m="${m.id}" data-ms="ignorada">Ignorar</button></div>`:`<div class="bar"><button class="btn g s" data-m="${m.id}" data-ms="nova">Reabrir</button></div>`}</div>`}
+VIEWS.msg=async v=>{
+ let q=SB.from("maptec_mensagens").select("*").order("criado_em",{ascending:false}).limit(300);
+ if(msgSt!=="todas")q=q.eq("status",msgSt);if(msgCanal)q=q.eq("canal",msgCanal);
+ const {data,error}=await q;if(error)throw error;
+ v.innerHTML=`<div class="bar"><label>Situação<select id="mS">${Object.entries(MSG_ST).map(([k,n])=>`<option value="${k}"${k===msgSt?" selected":""}>${n}</option>`).join("")}</select></label><label>Canal<select id="mC"><option value="">Todos</option>${Object.entries(CANAL).map(([k,n])=>`<option value="${k}"${k===msgCanal?" selected":""}>${n}</option>`).join("")}</select></label><button class="btn g s" id="mR">Atualizar</button></div>
+ <p class="note">Atualiza sozinha a cada 30 s. Cada mensagem nova também chega na hora no Telegram (bot de alertas); repete aos 15 min e às 2 h se ninguém tratar.</p>
+ <div id="ml" style="display:grid;gap:8px">${data.map(msgItem).join("")||'<p class="note">Nenhuma mensagem aqui.</p>'}</div>`;
+ $("#mS").onchange=e=>{msgSt=e.target.value;render()};$("#mC").onchange=e=>{msgCanal=e.target.value;render()};$("#mR").onclick=()=>render();
+ v.querySelectorAll("details[data-mev]").forEach(d=>d.addEventListener("toggle",async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok="1";const {data:ev}=await SB.from("maptec_mensagens_eventos").select("evento,detalhe,criado_em").eq("mensagem_id",d.dataset.mev).order("criado_em");const m=data.find(x=>x.id===d.dataset.mev);d.querySelector("pre").textContent=(ev||[]).map(e=>`${fmt(e.criado_em)}: ${e.evento} ${e.detalhe?JSON.stringify(e.detalhe):""}`).join("\n")+(ev&&ev.length?"\n\n":"")+JSON.stringify(m&&m.dados||{},null,1)}));
+ v.querySelector("#ml").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;acao(async()=>{await rpc("maptec_msg_marcar",{p_id:b.dataset.m,p_status:b.dataset.ms});MSGN=-1;msgContar();return"Mensagem atualizada."})}};
 
 /* ===== 3. reclamações (seção 14) ===== */
 const REC_ST=["recebida","em_moderacao","ajuste_pedido","recusada","empresa_notificada","respondida","resolvida","nao_resolvida","publicada"];
