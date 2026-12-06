@@ -806,14 +806,14 @@ function botSug(txt){if(!GLOS.length)return "";const pw=nz(txt).split(" ").filte
 function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
  if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Mapbot, o robô do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
  if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
- if(!f){const g=glosAchar(txt);if(g){botLog(txt,true);return botDiz(`<b>${esc(g.termo)}</b> <span class="note">(${esc(g.categoria)})</span><br>${esc(g.definicao)}`,"ele")}}
+ if(!f){const g=glosAchar(txt);if(g){botLog(txt,true);return botDiz(`<b>${esc(g.termo)}</b> <span class="note">(${esc(g.categoria)})</span><br>${esc(g.definicao)}${g.categoria==="Instrumentos de medição"?`<br><button type="button" class="btn g s catB" data-c="equip">Procurar para locação ou compra</button>`:""}`,"ele")}}
  const dd=f&&f.ordem===1?null:botDados(txt);if(f||dd)botLog(txt,true);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
  if(!f&&!dd){const sh=botSug(txt);if(sh){botLog(txt,false);return botDiz(sh,"ele")}return botIA(txt)}
  botDiz(f?botTxt(f.resposta):dd?dd:`Ainda não sei responder isso. Tente uma destas: ${FAQ.slice(0,4).map(q=>`<i>${esc(q.pergunta)}</i>`).join(" · ")}. Ou ${WZ?`fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"escreva para"} <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.`,"ele")}
 function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Mapbot, o robô do MapTec, o <b>network da energia</b>: aqui você acha o suporte de fabricantes, empresas e profissionais do setor elétrico num mapa do Brasil. Escreva sua dúvida (ex.: <i>telefone da Growatt</i>) ou toque numa pergunta.","ele");$("#botQs").innerHTML=FAQ.slice(0,7).map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
 $("#botBtn").onclick=()=>botAbre($("#bot").hidden);$("#botX").onclick=()=>botAbre(false);
 $("#botQs").onclick=e=>{const b=e.target.closest("[data-q]");if(b){const f=FAQ[+b.dataset.q];botDiz(esc(f.pergunta),"eu");botDiz(botTxt(f.resposta),"ele")}};
-$("#botMsgs").addEventListener("click",e=>{const b=e.target.closest(".sgB");if(b)botResp("o que é "+b.dataset.t)});
+$("#botMsgs").addEventListener("click",e=>{const b=e.target.closest(".sgB");if(b)botResp("o que é "+b.dataset.t);const c=e.target.closest(".catB");if(c){botAbre(false);setCat(c.dataset.c);scrollTo({top:0,behavior:"smooth"})}});
 $("#botF").onsubmit=e=>{e.preventDefault();const t=$("#botIn").value.trim();if(!t)return;$("#botIn").value="";botResp(t)};
 $("#botMsgs").addEventListener("click",e=>{if(e.target.closest("[data-form],.lnkTermos"))botAbre(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bot").hidden)botAbre(false)});
