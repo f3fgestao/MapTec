@@ -793,18 +793,27 @@ async function botIA(txt){if(!SB)return botNaoSei(txt);const w=document.createEl
  catch(_){w.remove();botNaoSei(txt)}}
 let GLOS=[];
 async function carregaGlos(){try{if(!SB)return;const {data}=await SB.rpc("maptec_glossario_publico");GLOS=(data||[]).map(g=>({...g,_c:[g.termo,...String(g.sinonimos||"").split(",")].map(nz).filter(x=>x.length>=2)}))}catch(_){}}
-function glosAchar(txt){if(!GLOS.length)return null;const n=" "+nz(txt)+" ",nw=n.trim().split(" ").length;const def=/(^| )(o que e|o que sao|que e|oque e|significa|significado|para que serve|pra que serve|como funciona|defin)/.test(n);if(!def&&nw>3)return null;
- let best=null,bl=0;for(const g of GLOS)for(const c of g._c){if(c.length>bl&&n.includes(" "+c+" ")){best=g;bl=c.length}}return best}
+function glosAchar(txt){if(!GLOS.length)return null;const n=" "+nz(txt)+" ",nw=n.trim().split(" ").length;const def=/(^| )(o que e|o que sao|que e|oque e|significa|significado|para que serve|pra que serve|como funciona|defin)/.test(n);if(!def&&nw>3&&!GLOS.some(g=>g._c.includes(n.trim())))return null;
+ let best=null,bl=0;for(const g of GLOS)for(const c of g._c){if(c.length>bl&&n.includes(" "+c+" ")){best=g;bl=c.length}}
+ if(best)return best;
+ /* número solto, colado ou com pontos: 14300, 14.300, lei14300 */
+ const qc=n.replace(/ /g,"");if(nw<=3&&/\d{3,}/.test(qc)&&qc.length>=4){let m=null,ml=1e9;for(const g of GLOS)for(const c of g._c){const cc=c.replace(/ /g,"");if(/\d/.test(cc)&&cc.includes(qc)&&cc.length<ml){m=g;ml=cc.length}}if(m)return m}
+ return null}
+/* sugestão por aproximação: quando não acha exato, oferece até 3 termos parecidos */
+function botSug(txt){if(!GLOS.length)return "";const pw=nz(txt).split(" ").filter(w=>(w.length>=4||(w.length>=3&&/\d/.test(w)))&&!BOT_PARADA.has(w));if(!pw.length)return "";
+ const L=GLOS.map(g=>{let s=0;for(const c of g._c){const ws=c.split(" ");for(const w of pw){if(c===w)s+=3;else if(ws.includes(w))s+=2;else if(w.length>=5&&ws.some(x=>x.length>=5&&x.slice(0,5)===w.slice(0,5)))s+=1}}return[g,s]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ if(!L.length)return "";return `Não achei exatamente isso. Você quis dizer:<br>${L.map(x=>`<button type="button" class="btn g s sgB" data-t="${esc(x[0].termo)}">${esc(x[0].termo)}</button>`).join(" ")}`}
 function botResp(txt){botDiz(esc(txt),"eu");let f=faqAchar(txt);
  if(/^(oi+|ola+|opa|eae|e ai|bom dia|boa tarde|boa noite|hello|hey)(\s|$)/.test(nz(txt)))return botDiz("Olá! Eu sou o Mapbot, o robô do MapTec, o network da energia. Pergunte sobre suporte de fabricantes, empresas, mão de obra, planos ou cadastro.","ele");
  if(/^(obrigad|valeu|vlw|brigad|show|top|ok(\s|$)|certo)/.test(nz(txt)))return botDiz("Por nada! Se precisar de mais alguma coisa, é só escrever.","ele");
  if(!f){const g=glosAchar(txt);if(g){botLog(txt,true);return botDiz(`<b>${esc(g.termo)}</b> <span class="note">(${esc(g.categoria)})</span><br>${esc(g.definicao)}`,"ele")}}
  const dd=f&&f.ordem===1?null:botDados(txt);if(f||dd)botLog(txt,true);if(dd&&(!f||f.ordem===6||f.ordem===11))return botDiz(dd,"ele");
- if(!f&&!dd)return botIA(txt);
+ if(!f&&!dd){const sh=botSug(txt);if(sh){botLog(txt,false);return botDiz(sh,"ele")}return botIA(txt)}
  botDiz(f?botTxt(f.resposta):dd?dd:`Ainda não sei responder isso. Tente uma destas: ${FAQ.slice(0,4).map(q=>`<i>${esc(q.pergunta)}</i>`).join(" · ")}. Ou ${WZ?`fale com a gente no <a href="https://wa.me/${WZ}?text=${encodeURIComponent("Olá, vim pelo MapTec")}" target="_blank" rel="noopener">WhatsApp</a> ou`:"escreva para"} <a href="mailto:contato@maptec.com.br">contato@maptec.com.br</a>.`,"ele")}
 function botAbre(on){$("#bot").hidden=!on;$("#botBtn").setAttribute("aria-expanded",on);if(on){if(!$("#botMsgs").children.length){botDiz("Olá! Sou o Mapbot, o robô do MapTec, o <b>network da energia</b>: aqui você acha o suporte de fabricantes, empresas e profissionais do setor elétrico num mapa do Brasil. Escreva sua dúvida (ex.: <i>telefone da Growatt</i>) ou toque numa pergunta.","ele");$("#botQs").innerHTML=FAQ.slice(0,7).map((f,i)=>`<button type="button" data-q="${i}">${esc(f.pergunta)}</button>`).join("")}$("#botIn").focus()}}
 $("#botBtn").onclick=()=>botAbre($("#bot").hidden);$("#botX").onclick=()=>botAbre(false);
 $("#botQs").onclick=e=>{const b=e.target.closest("[data-q]");if(b){const f=FAQ[+b.dataset.q];botDiz(esc(f.pergunta),"eu");botDiz(botTxt(f.resposta),"ele")}};
+$("#botMsgs").addEventListener("click",e=>{const b=e.target.closest(".sgB");if(b)botResp("o que é "+b.dataset.t)});
 $("#botF").onsubmit=e=>{e.preventDefault();const t=$("#botIn").value.trim();if(!t)return;$("#botIn").value="";botResp(t)};
 $("#botMsgs").addEventListener("click",e=>{if(e.target.closest("[data-form],.lnkTermos"))botAbre(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bot").hidden)botAbre(false)});

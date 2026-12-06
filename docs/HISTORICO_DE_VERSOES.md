@@ -4,6 +4,12 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 **Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
 
+## Atualização de 06/12/2026 (Mapbot acha melhor o que a pessoa digita)
+
+- **Robô de regras (`index.html`):** o glossário agora acha números soltos, colados ou com ponto (`14300`, `14.300`, `lei14300`) e frases inteiras iguais a um sinônimo ("marco da energia solar"). Quando não acha exato, mostra até 3 botões "Você quis dizer:" com termos parecidos, em vez de só "Ainda não sei". Essas perguntas continuam registradas como sem resposta para o resumo diário.
+- **Banco (só dados):** sinônimos novos em `maptec_glossario` ids 113 e 623 (Lei 14.300): `14300`, `14.300`, `marco da energia solar`, `marco legal da energia solar`, `lei da energia solar`, `lei do sol`, `lei da geracao distribuida`.
+- **IA do Mapbot:** a função `maptec-mapbot` só responde quando existir o secret `ANTHROPIC_API_KEY` (não existe hoje; tem custo). Sem ela, vale o robô de regras acima.
+
 ## Atualização de 05/12/2026 (Central de Mensagens)
 
 - **Banco (aplicado no Supabase F3F, arquivo `20261205_maptec_central_mensagens.sql`):** tabelas `maptec_mensagens` e `maptec_mensagens_eventos` (RLS por `maptec_pode('filas')`, sem acesso público); gatilhos que copiam cadastros, solicitações e perguntas sem resposta do robô para a central; RPC `maptec_msg_marcar`; `pg_cron` `maptec-msg-varrer` (a cada 5 min) e `maptec-msg-resumo` (8h de Brasília).
