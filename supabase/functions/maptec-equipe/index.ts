@@ -10,7 +10,7 @@ const db = createClient(URL_SB, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { au
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 // "configuracoes" e "equipe" nunca entram aqui: são só do root.
-const AREAS = ["geral", "fabricantes", "etiquetas", "filas", "convites", "reclamacoes", "empresas_base", "atendimento", "contatos", "anuncios", "financeiro", "lgpd", "auditoria"];
+const AREAS = ["geral", "fabricantes", "etiquetas", "filas", "convites", "reclamacoes", "empresas_base", "atendimento", "contatos", "anuncios", "financeiro", "lgpd", "auditoria", "normas"];
 
 type Ator = { id: string; nome: string };
 async function quemChama(req: Request): Promise<Ator | null> {

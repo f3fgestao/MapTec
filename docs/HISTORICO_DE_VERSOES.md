@@ -305,3 +305,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 07/12/2026 — item 60: faixa de notícias numa linha própria
 - A pedido do FC: a faixa sai da linha do slogan e ganha uma linha só dela, logo abaixo; o botão "📰 MapTec Notícias" fica na frente da faixa (abre a janela de notícias). Vale em todas as telas: 1027px de faixa em 1280px; no celular "Planos e Preços" fica sozinho na linha de baixo, na largura toda.
 - Local: `tests/marca.mjs` 53/53 (320 a 1920px); botão abre a janela de notícias em 390px e 1280px, sem erros. Backup em `_arquivo/2026-12-07/`. Testes publicado; produção aguardando OK do FC (itens 54 a 60).
+
+### 07/12/2026 — item 61: permissão "Normas e glossário"
+- Painel (`admin.html`, aba Equipe): nova caixinha "Normas e glossário" para o root habilitar um funcionário. `maptec-equipe` (só no repositório, sem redeploy) aceita a área `normas` ao convidar.
+- Banco: migração `20261207_maptec_normas_glossario_edicao.sql` (área `normas` na lista de permissões, políticas de edição em `maptec_normas` e `maptec_glossario`, liga os 994 termos-rascunho de 07/12). **AINDA NÃO APLICADA**: a aplicação foi recusada duas vezes no pedido de permissão; aplicar pelo SQL Editor ou autorizar.

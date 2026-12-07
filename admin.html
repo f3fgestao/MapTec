@@ -816,7 +816,7 @@ VIEWS.aud=async v=>{const {data,error}=await SB.from("maptec_auditoria").select(
  v.innerHTML=`<div class="tbl"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Tabela</th><th>Registro</th><th>Detalhes</th></tr></thead><tbody>${data.map(a=>`<tr><td>${fmt(a.em)}</td><td>${esc(a.quem_nome||"")}</td><td>${esc(a.acao)}</td><td>${esc(a.tabela||"")}</td><td class="note">${esc(a.registro||"")}</td><td><details><summary class="note">ver</summary><pre>${esc(JSON.stringify(a.detalhes,null,1))}</pre></details></td></tr>`).join("")}</tbody></table></div>`};
 
 /* ===== Equipe (só root): quem entra no painel e o que cada pessoa vê ===== */
-const AREAS_UI=[["geral","Visão geral"],["fabricantes","Fabricantes"],["etiquetas","Empresas × Etiquetas"],["filas","Filas"],["convites","Convites"],["reclamacoes","Reclamações"],["empresas_base","Empresas e BASE"],["atendimento","Atendimento"],["contatos","Contatos"],["anuncios","Anúncios"],["financeiro","Financeiro"],["lgpd","Termos e LGPD"],["auditoria","Auditoria (só leitura)"]];
+const AREAS_UI=[["geral","Visão geral"],["fabricantes","Fabricantes"],["etiquetas","Empresas × Etiquetas"],["filas","Filas"],["convites","Convites"],["reclamacoes","Reclamações"],["empresas_base","Empresas e BASE"],["atendimento","Atendimento"],["contatos","Contatos"],["anuncios","Anúncios"],["financeiro","Financeiro"],["lgpd","Termos e LGPD"],["normas","Normas e glossário"],["auditoria","Auditoria (só leitura)"]];
 const checksAreas=sel=>AREAS_UI.map(([k,n])=>`<label class="ck"><input type="checkbox" data-area="${k}"${sel.includes(k)?" checked":""}>${n}</label>`).join("");
 const areasMarcadas=r=>[...r.querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area);
 let EQ_MSG="";
