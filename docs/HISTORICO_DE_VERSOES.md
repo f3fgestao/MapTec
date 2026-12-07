@@ -301,3 +301,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 05/12/2026 — item 59: faixa de notícias larga
 - A faixa ocupa a linha do slogan, do fim do slogan até embaixo do dólar (854px em 1280px; antes 240px). O botão MapTec Notícias subiu para a linha 1 a partir de 1000px; entre 701 e 999px a faixa fica numa linha própria, inteira.
 - Local: `tests/marca.mjs` 48/48. Testes publicado; produção aguardando OK do FC (itens 54 a 59).
+
+### 07/12/2026 — item 60: faixa de notícias numa linha própria
+- A pedido do FC: a faixa sai da linha do slogan e ganha uma linha só dela, logo abaixo; o botão "📰 MapTec Notícias" fica na frente da faixa (abre a janela de notícias). Vale em todas as telas: 1027px de faixa em 1280px; no celular "Planos e Preços" fica sozinho na linha de baixo, na largura toda.
+- Local: `tests/marca.mjs` 53/53 (320 a 1920px); botão abre a janela de notícias em 390px e 1280px, sem erros. Backup em `_arquivo/2026-12-07/`. Testes publicado; produção aguardando OK do FC (itens 54 a 60).
