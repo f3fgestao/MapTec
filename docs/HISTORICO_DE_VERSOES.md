@@ -309,3 +309,6 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 07/12/2026 — item 61: permissão "Normas e glossário"
 - Painel (`admin.html`, aba Equipe): nova caixinha "Normas e glossário" para o root habilitar um funcionário. `maptec-equipe` (só no repositório, sem redeploy) aceita a área `normas` ao convidar.
 - Banco: migração `20261207_maptec_normas_glossario_edicao.sql` (área `normas` na lista de permissões, políticas de edição em `maptec_normas` e `maptec_glossario`, liga os 994 termos-rascunho de 07/12). **Aplicada em 07/12 pelo FC no SQL Editor** (conferido: área `normas` aceita, 2 políticas, 0 termos desligados, 2.266 ativos no Mapbot).
+
+### 07/12/2026 — produção
+- FC publicou no www pelo `1-Deploy-PRODUCAO.bat` (commit `c7236b2`): faixa de notícias na linha 3 com o botão Notícias na frente (item 60) e área "Normas e glossário" no painel (item 61). Conferido no www em 390px e 1280px (faixa abaixo do slogan, botão na frente, 40 manchetes) e no `/admin`.
