@@ -312,3 +312,7 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 
 ### 07/12/2026 — produção
 - FC publicou no www pelo `1-Deploy-PRODUCAO.bat` (commit `c7236b2`): faixa de notícias na linha 3 com o botão Notícias na frente (item 60) e área "Normas e glossário" no painel (item 61). Conferido no www em 390px e 1280px (faixa abaixo do slogan, botão na frente, 40 manchetes) e no `/admin`.
+
+### 07/12/2026 — item 62: faixa de notícias rápida
+- A faixa não espera mais a biblioteca do Supabase: o pedido das manchetes sai logo no início da página (`window.MT_TK`, chamada direta à RPC `maptec_noticias_faixa`), e as últimas manchetes ficam guardadas no navegador (`localStorage` `mt_tk`, até 48 h) para aparecer na hora na visita seguinte; a lista se atualiza por trás.
+- Medido no endereço de testes: 1ª visita ~0,7 s (www antes: ~1,5 s; com o banco lento chegava a 3 s); visita seguinte ~0,3 s (antes ~1,1 s). `tests/marca.mjs` 53/53; botão Notícias abre a janela. Commit `8b4f16f`. Testes publicado; produção aguardando o FC.
