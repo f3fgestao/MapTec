@@ -321,3 +321,4 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Pedido do FC: "Planos e Preços" e "Denunciar" descem para a linha dos links rápidos (à direita no computador; no celular, lado a lado no começo da linha). "📜 Normas e Legislação" sai das categorias e entra nos links rápidos (abre `/normas`). Na linha 1 ficam Som e dólar.
 - Espaços menores: links rápidos → "Como podemos conectar você?" de 43 para 19px; cartões → "Encontre os serviços que precisa" de 24 para 10px.
 - Local: `tests/marca.mjs` 53/53, `tests/selos.mjs` 15/15; Planos abre e fecha, Denunciar abre o formulário, sem rolagem lateral em 390/800/1280px. Backup em `_arquivo/2026-12-07/`.
+- Publicado em produção em 08/12 (Claude, `npm run deploy` a pedido do FC: "publicar tudo"); conferido no www: links rápidos com Normas e com Planos/Denunciar.
