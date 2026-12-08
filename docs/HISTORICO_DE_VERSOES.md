@@ -316,3 +316,8 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ### 07/12/2026 — item 62: faixa de notícias rápida
 - A faixa não espera mais a biblioteca do Supabase: o pedido das manchetes sai logo no início da página (`window.MT_TK`, chamada direta à RPC `maptec_noticias_faixa`), e as últimas manchetes ficam guardadas no navegador (`localStorage` `mt_tk`, até 48 h) para aparecer na hora na visita seguinte; a lista se atualiza por trás.
 - Medido no endereço de testes: 1ª visita ~0,7 s (www antes: ~1,5 s; com o banco lento chegava a 3 s); visita seguinte ~0,3 s (antes ~1,1 s). `tests/marca.mjs` 53/53; botão Notícias abre a janela. Commit `8b4f16f`. Publicado em produção em 07/12 (Claude, `npm run deploy` a pedido do FC); conferido no www: 1ª visita 0,8–1,0 s, seguinte 0,17–0,23 s, em 390px e 1280px.
+
+### 08/12/2026 — item 63: Planos e Denunciar na linha dos links rápidos
+- Pedido do FC: "Planos e Preços" e "Denunciar" descem para a linha dos links rápidos (à direita no computador; no celular, lado a lado no começo da linha). "📜 Normas e Legislação" sai das categorias e entra nos links rápidos (abre `/normas`). Na linha 1 ficam Som e dólar.
+- Espaços menores: links rápidos → "Como podemos conectar você?" de 43 para 19px; cartões → "Encontre os serviços que precisa" de 24 para 10px.
+- Local: `tests/marca.mjs` 53/53, `tests/selos.mjs` 15/15; Planos abre e fecha, Denunciar abre o formulário, sem rolagem lateral em 390/800/1280px. Backup em `_arquivo/2026-12-07/`.
