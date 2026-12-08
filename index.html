@@ -364,6 +364,7 @@ header.hero .top .sloRow{grid-column:1/-1;grid-row:2}
 }
 @media(max-width:360px){.top .marca{gap:8px}.top .mkIcone{width:46px;height:46px}.top .mkNome{height:29px}header.hero .top .marca .slogan{font-size:.78rem}}
 </style>
+<style>/* 2026-12-08: dólar à esquerda do Som e Login na ponta direita */.top .bar .lgTop{color:#60a5fa;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:.92rem;white-space:nowrap;padding:4px 2px}.top .bar .lgTop:hover,.top .bar .lgTop:focus-visible{color:#93c5fd}@media(max-width:700px){.top .bar #usd{order:3}.top .bar .lgTop{font-size:.8rem}}</style>
 </head>
 <body>
 
@@ -376,8 +377,9 @@ header.hero .top .sloRow{grid-column:1/-1;grid-row:2}
   <div class="top">
    <div><div class="marca" id="logoTop" role="link" tabindex="0" title="Voltar ao início"><img class="mkIcone" src="/assets/marca/maptec-simbolo-rente.svg" alt="" width="64" height="64"><div class="mkCol"><h1><img class="mkNome" src="/assets/marca/maptec-nome-fundo-escuro.svg" alt="MapTec" width="144" height="37"></h1><p class="slogan">O Network do Setor Elétrico</p></div></div><div class="sloRow"><div id="tick" role="region" aria-label="Notícias do setor elétrico" hidden><div class="tkIn" id="tkIn"></div></div><button type="button" class="tkAbre" id="tkAbre" hidden title="Clique numa manchete da faixa para ler a matéria, ou abra o MapTec Notícias">📰 MapTec Notícias</button></div></div>
    <div class="bar">
-    <label class="sw" title="Som ao passar pelo mapa"><input type="checkbox" id="snd"><span class="tr"></span><span>Som</span></label>
     <span id="usd" hidden role="status" title="Cotação do dólar comercial, atualizada a cada 10 minutos"><small>Dólar</small>R$ <b id="usdV"></b></span>
+    <label class="sw" title="Som ao passar pelo mapa"><input type="checkbox" id="snd"><span class="tr"></span><span>Som</span></label>
+    <a href="/perfil" id="lgTop" class="lgTop" title="Entrar no meu painel">Login</a>
    </div>
   </div>
   <datalist id="fabs"></datalist><datalist id="cidList"></datalist>
@@ -474,6 +476,13 @@ header.hero .top .sloRow{grid-column:1/-1;grid-row:2}
 </form></dialog>
 <dialog id="dNormas" aria-label="Normas e Legislação do setor elétrico"><button type="button" class="xd" data-close aria-label="Fechar e voltar ao MapTec">✕</button><h2>📜 Normas e Legislação <span class="nwTag">o mundo elétrico em um só lugar</span></h2><p class="nsub">Toque no <b>+</b> para ver do que trata a norma e ler o texto oficial na íntegra.</p><input id="nmQ" type="search" placeholder="Ex.: 14.300, NR-10, aterramento, ANEEL..." autocomplete="off" aria-label="Pesquisar normas e legislação"><div id="nmBody"><p>Carregando…</p></div></dialog>
 <dialog id="dNews" aria-label="Notícias do setor elétrico"><button type="button" class="xd" data-close aria-label="Fechar e voltar ao MapTec">✕</button><h2>📰 MapTec Notícias <span class="nwTag">o setor elétrico em um só lugar</span></h2><p class="nsub">O nosso portal MapTec não apenas faz o Network do Setor Elétrico: também seleciona o que importa para você em solar, BESS, infra, mercado livre, equipamentos, instrumentos, cursos, normas e legislação, programas, IA e muito mais. Escolha o assunto; ao tocar numa notícia, a matéria abre no site de origem.</p><form class="nwMail" id="nwMail" novalidate><label for="nwEm">Cadastre seu e-mail aqui para receber todos os dias e se manter antenado no mercado que mais cresceu nos últimos anos.</label><div class="nwMr"><input id="nwEm" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" maxlength="160" aria-label="Seu e-mail"><button type="submit">Cadastrar</button></div><p class="nwMg" id="nwMg" role="status" aria-live="polite"></p></form><div class="nwF" id="nwF" role="group" aria-label="Filtrar notícias por assunto"><button type="button" data-t="todos">Todas</button><button type="button" data-t="solar">☀️ Solar</button><button type="button" data-t="bateria">🔋 Baterias</button><button type="button" data-t="infra">⚡ Infra</button><button type="button" data-t="ia">🤖 IA e informática</button><button type="button" data-t="mercado">📈 Mercado livre</button><button type="button" data-t="equip">🔌 Equipamentos e instrumentos</button><button type="button" data-t="cursos">🎓 Cursos e eventos</button><button type="button" data-t="normas">📜 Normas e legislação</button><button type="button" data-t="prog">🏛️ Programas</button></div><div id="nwBody"><p>Carregando…</p></div></dialog>
+<dialog id="dLogin" aria-label="Entrar no meu painel"><button type="button" class="xd" data-close aria-label="Fechar e voltar">✕</button><div class="txt" style="padding:8px 4px">
+<h2 style="margin:0 0 6px">Entrar no meu painel</h2>
+<p class="muted" style="margin:0 0 10px">No seu painel ficam seus dados (nome, endereço, profissão e raio de atendimento), o plano ativo e os pagamentos feitos e a fazer.</p>
+<p style="margin:0 0 10px">Para entrar, abra o <b>link pessoal</b> que o MapTec enviou para você. Depois do primeiro acesso, este aparelho lembra de você e o Login abre o painel direto.</p>
+<p class="note" style="margin:0 0 12px">Perdeu o link? Peça um novo pelo WhatsApp. Em breve: entrar com o seu e-mail e um código, de qualquer aparelho.</p>
+<div class="bar"><a class="btn" id="lgZap" href="#" target="_blank" rel="noopener" hidden>Pedir meu link pelo WhatsApp</a><button class="btn g" type="button" id="lgNovo">Ainda não tenho cadastro</button></div>
+</div></dialog>
 <dialog id="dOk"><button type="button" class="xd" data-close aria-label="Fechar e voltar">✕</button><div class="txt" style="text-align:center;padding:8px 4px">
 <h2 style="margin:0 0 6px">Pedido recebido</h2>
 <p style="margin:0 0 4px;opacity:.8">Número do seu pedido</p>
@@ -871,5 +880,6 @@ D.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===D
 })();</script>
 <script src="/assets/mt-pagina.js" defer></script>
 <script>/* 2026-12-05: abre o Mapbot com a pergunta vinda de /normas */window.addEventListener("load",function(){try{var q=new URLSearchParams(location.search).get("mapbot");if(!q)return;history.replaceState(null,"","/");setTimeout(function(){if(typeof botAbre==="function"){botAbre(true);botResp(q)}},900)}catch(e){}})</script>
+<script>/* 2026-12-08: Login no topo: abre o painel do membro (perfil) se este aparelho já tem o link pessoal; senão explica como entrar */(function(){const a=document.getElementById("lgTop"),D=document.getElementById("dLogin");if(!a||!D)return;let t="";try{t=localStorage.getItem("mt_token")||""}catch(_){}if(/^[0-9a-f-]{36}$/.test(t)){a.title="Abrir meu painel";return}a.addEventListener("click",e=>{e.preventDefault();const z=document.getElementById("lgZap");if(typeof WZ==="string"&&WZ){z.href="https://wa.me/"+WZ+"?text="+encodeURIComponent("Olá, quero o link de acesso ao meu painel do MapTec");z.hidden=false}else z.hidden=true;D.showModal()});document.getElementById("lgNovo").onclick=()=>{D.close();const b=document.querySelector("[data-form=assinar]");if(b)b.click()};D.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===D)D.close()})})();</script>
 </body>
 </html>

@@ -322,3 +322,9 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Espaços menores: links rápidos → "Como podemos conectar você?" de 43 para 19px; cartões → "Encontre os serviços que precisa" de 24 para 10px.
 - Local: `tests/marca.mjs` 53/53, `tests/selos.mjs` 15/15; Planos abre e fecha, Denunciar abre o formulário, sem rolagem lateral em 390/800/1280px. Backup em `_arquivo/2026-12-07/`.
 - Publicado em produção em 08/12 (Claude, `npm run deploy` a pedido do FC: "publicar tudo"); conferido no www: links rápidos com Normas e com Planos/Denunciar.
+
+### 08/12/2026 — item 64: Login no topo (etapa 1)
+- Topo: dólar passou para a esquerda do Som; na ponta direita, "Login" em azul sublinhado.
+- Se o aparelho já tem o link pessoal (`mt_token`), o Login abre direto o painel do membro (`/perfil`, que leva a `/assinatura`). Se não tem, abre a janela "Entrar no meu painel", que explica o acesso e oferece "Pedir meu link pelo WhatsApp" e "Ainda não tenho cadastro" (abre o formulário de assinatura). Janela com ✕ e marca, conforme a regra permanente.
+- Etapa 2 (pendente): entrar com e-mail + código, de qualquer aparelho, pelo Supabase Auth (a coluna `maptec_pessoas.user_id` já existe). Depende do envio de e-mail pelo Resend (RESEND_API_KEY + domínio verificado).
+- Local: `tests/marca.mjs` 53/53; Login abre e fecha a janela; com o link pessoal vai para `/perfil`; sem rolagem lateral em 390 e 1280px. Backup em `_arquivo/2026-12-07/index.antes-login.html`.
