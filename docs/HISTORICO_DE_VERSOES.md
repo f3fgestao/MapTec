@@ -337,3 +337,11 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Pendente do FC: colar `supabase/auth-templates/acesso-codigo.html` no modelo "Magic Link" do Supabase; SMTP (Resend com `maptec.com.br`) para entregar a assinantes reais.
 - Testado no endereço de testes: janela abre, e-mail inexistente recebe a mesma resposta genérica e não cria login (auth.users segue 3), e-mail inválido é recusado, código errado mostra erro. **Não testado:** receber e digitar um código real (depende do modelo Magic Link e do SMTP). A conferência do código no Supabase demora cerca de 10 s.
 
+
+## 2026-12-15 — item 66: pendências do login do assinante (só TESTE)
+- **Mensagem certa ao reiniciar assinatura** (`maptec_assinar`): CPF/CNPJ com assinatura `aguardando_pagamento` agora recebe "você já começou uma assinatura… toque em Login e continue o pagamento"; `trial`/`ativa` recebe "já existe um plano ativo… veja em Minha assinatura". O token da pessoa existente não é devolvido. Migração `20261215_maptec_assinar_mensagem_pendente.sql`.
+- **Troca de e-mail/WhatsApp pela fila** (`maptec_perfil_salvar`): quando o campo já tinha valor, a troca vira pedido em `maptec_solicitacoes` (`alterar_dados` ou `alterar_telefone`, sem duplicar) e o cadastro só muda quando a equipe aprova. Preencher campo vazio continua direto. Retorno `{ok, pendentes}`. Migrações `20261215_maptec_perfil_troca_pela_fila.sql` e `..._corrige_lista` (bug de lista achado no teste e corrigido).
+- **Senha opcional**: cartão "Acesso" em `perfil.html` (10–72 caracteres) chama a Edge Function `maptec-acesso` (v2, ação `senha`, autenticada pelo link pessoal). Só altera logins criados pelo MapTec (`assinante=true`, fora de `maptec_admins`); nunca mexe em conta de administrador.
+- **Entrar com senha** no Login do `index.html` (`signInWithPassword` + `maptec_meu_token`); o código por e-mail continua.
+- Backups: `_arquivo/2026-12-15/*antes-item66.html`. Deploy somente em TESTE. Produção NÃO publicada.
+- Testado: troca de e-mail virou 1 pedido, cadastro inalterado, repetição sem duplicar (revertido); token falso na senha → 400; páginas no ar com os novos elementos. Não testado: receber código real (falta modelo Magic Link + SMTP), criar senha com assinante real.

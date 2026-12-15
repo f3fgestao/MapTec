@@ -479,8 +479,9 @@ header.hero .top .sloRow{grid-column:1/-1;grid-row:2}
 <dialog id="dLogin" aria-label="Entrar no meu painel"><button type="button" class="xd" data-close aria-label="Fechar e voltar">✕</button><div class="txt" style="padding:8px 4px">
 <h2 style="margin:0 0 6px">Entrar no meu painel</h2>
 <p class="muted" style="margin:0 0 10px">No seu painel ficam seus dados (nome, endereço, profissão e raio de atendimento), o plano ativo e os pagamentos feitos e a fazer.</p>
-<form id="lgF1" novalidate style="display:grid;gap:8px;margin:0 0 8px"><label for="lgEm" style="font-weight:700">Seu e-mail de assinante</label><input id="lgEm" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seu@email.com" aria-label="Seu e-mail de assinante"><button class="btn" type="submit" id="lgEnv">Enviar código</button></form>
+<form id="lgF1" novalidate style="display:grid;gap:8px;margin:0 0 8px"><label for="lgEm" style="font-weight:700">Seu e-mail de assinante</label><input id="lgEm" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seu@email.com" aria-label="Seu e-mail de assinante"><button class="btn" type="submit" id="lgEnv">Enviar código</button><button class="btn g" type="button" id="lgPsn">Entrar com senha</button></form>
 <form id="lgF2" novalidate hidden style="display:grid;gap:8px;margin:0 0 8px"><p style="margin:0">Enviamos um código para <b id="lgDest"></b>. Digite abaixo (olhe também a caixa de spam).</p><input id="lgCod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código" aria-label="Código recebido por e-mail"><div class="bar"><button class="btn" type="submit" id="lgOk">Entrar</button><button class="btn g" type="button" id="lgVolta">Trocar e-mail</button></div></form>
+<form id="lgF3" novalidate hidden style="display:grid;gap:8px;margin:0 0 8px"><label for="lgEm3" style="font-weight:700">E-mail e senha</label><input id="lgEm3" type="email" inputmode="email" autocomplete="username" maxlength="120" placeholder="seu@email.com" aria-label="E-mail"><input id="lgSn" type="password" autocomplete="current-password" maxlength="72" placeholder="Sua senha" aria-label="Senha"><div class="bar"><button class="btn" type="submit" id="lgEnt">Entrar</button><button class="btn g" type="button" id="lgPcod">Prefiro código por e-mail</button></div></form>
 <p class="note" id="lgMsg" role="status" aria-live="polite" style="margin:0 0 8px;min-height:1.2em"></p>
 <p class="note" style="margin:0 0 12px">Entrar vale para quem assina (Assinante, Membro e Fundador). O Leitor gratuito não precisa de login. Já tem o link pessoal? Abra-o e este aparelho lembra de você.</p>
 <div class="bar"><a class="btn g" id="lgZap" href="#" target="_blank" rel="noopener" hidden>Pedir ajuda pelo WhatsApp</a><button class="btn g" type="button" id="lgNovo">Ainda não tenho cadastro</button></div>
@@ -886,7 +887,7 @@ D.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===D
 const $=i=>document.getElementById(i),F1=$("lgF1"),F2=$("lgF2"),M=$("lgMsg");let em="",cli=null;
 const msg=(x,erro)=>{M.textContent=x||"";M.style.color=erro?"#fda4af":""};
 const sb=()=>cli||(cli=window.supabase.createClient(window.MAPTEC.url,window.MAPTEC.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
-const mostra=n=>{F1.hidden=n!==1;F2.hidden=n!==2;msg("")};
+const F3=$("lgF3"),mostra=n=>{F1.hidden=n!==1;F2.hidden=n!==2;F3.hidden=n!==3;msg("")};
 a.addEventListener("click",e=>{e.preventDefault();const z=$("lgZap");if(typeof WZ==="string"&&WZ){z.href="https://wa.me/"+WZ+"?text="+encodeURIComponent("Olá, preciso de ajuda para entrar no meu painel do MapTec");z.hidden=false}else z.hidden=true;mostra(1);D.showModal();setTimeout(()=>$("lgEm").focus(),50)});
 F1.addEventListener("submit",async e=>{e.preventDefault();const v=$("lgEm").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg("Digite um e-mail válido.",1);return}
  const bt=$("lgEnv");bt.disabled=true;msg("Enviando…");em=v;
@@ -900,6 +901,14 @@ F2.addEventListener("submit",async e=>{e.preventDefault();const c=$("lgCod").val
   try{localStorage.setItem("mt_token",k.data)}catch(_){}try{await sb().auth.signOut()}catch(_){}location.href="/perfil"}
  catch(x){bt.disabled=false;msg(x===1?"Não encontramos uma assinatura para este e-mail. Se acabou de assinar, tente de novo em instantes ou peça ajuda pelo WhatsApp.":"Código inválido ou vencido. Confira e tente de novo, ou peça um novo código.",1)}});
 $("lgVolta").onclick=()=>{mostra(1);$("lgEm").focus()};
+$("lgPsn").onclick=()=>{$("lgEm3").value=$("lgEm").value;mostra(3);setTimeout(()=>$("lgEm3").focus(),50)};
+$("lgPcod").onclick=()=>{$("lgEm").value=$("lgEm3").value;mostra(1);setTimeout(()=>$("lgEm").focus(),50)};
+F3.addEventListener("submit",async e=>{e.preventDefault();const v=$("lgEm3").value.trim().toLowerCase(),s=$("lgSn").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||!s){msg("Digite o e-mail e a senha.",1);return}
+ const bt=$("lgEnt");bt.disabled=true;msg("Conferindo…");
+ try{const r=await sb().auth.signInWithPassword({email:v,password:s});if(r.error||!r.data||!r.data.session)throw 0;
+  const k=await sb().rpc("maptec_meu_token");if(k.error||!/^[0-9a-f-]{36}$/.test(k.data||""))throw 1;
+  try{localStorage.setItem("mt_token",k.data)}catch(_){}try{await sb().auth.signOut()}catch(_){}location.href="/perfil"}
+ catch(x){bt.disabled=false;$("lgSn").value="";msg(x===1?"Não encontramos uma assinatura para este e-mail. Peça ajuda pelo WhatsApp.":"E-mail ou senha incorretos. Se ainda não criou senha, use o código por e-mail.",1)}});
 $("lgNovo").onclick=()=>{D.close();const b=document.querySelector("[data-form=assinar]");if(b)b.click()};D.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===D)D.close()})})();</script>
 </body>
 </html>

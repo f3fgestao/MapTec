@@ -91,7 +91,13 @@ select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--
   </section>
   <section class="card">
    <h2>Acesso</h2>
-   <p class="muted">Você entra aqui pelo seu link pessoal. A senha própria para entrar de qualquer aparelho está em construção 🚧.</p>
+   <p class="muted">Você entra pelo seu link pessoal ou pelo botão Login do MapTec, com o e-mail e um código. Se preferir, crie uma senha (opcional) para entrar de qualquer aparelho.</p>
+   <div style="display:grid;gap:8px;margin-top:8px">
+    <input id="sn1" type="password" autocomplete="new-password" minlength="10" maxlength="72" placeholder="Nova senha (10 a 72 caracteres)" aria-label="Nova senha">
+    <input id="sn2" type="password" autocomplete="new-password" minlength="10" maxlength="72" placeholder="Repita a senha" aria-label="Repita a senha">
+    <div class="bar"><button class="btn g" type="button" id="snBt">Criar ou trocar minha senha</button></div>
+    <p class="note" id="snMsg" role="status" aria-live="polite" style="min-height:1.2em"></p>
+   </div>
   </section>
   <div class="bar"><button class="btn" type="submit" id="salvar">Salvar alterações</button><a class="btn g" href="/" style="text-decoration:none">Voltar ao MapTec</a></div>
   <p class="note" id="msg" role="status"></p>
@@ -138,8 +144,21 @@ $("#f").onsubmit=async e=>{e.preventDefault();$("#salvar").disabled=true;$("#msg
  $("#salvar").disabled=false;
  const ERR={email_invalido:"E-mail inválido.",whatsapp_invalido:"WhatsApp inválido: use DDD + número.",uf_invalida:"Estado inválido.",disponibilidade_invalida:"Disponibilidade inválida.",link_invalido:"Seu link não é mais válido."};
  if(error||!data||!data.ok){$("#msg").textContent=(data&&ERR[data.erro])||"Não foi possível salvar agora. Tente de novo.";return}
- $("#msg").innerHTML='<span class="ok">✓ Alterações salvas.</span>';carregar();
+ const pend=Array.isArray(data.pendentes)?data.pendentes:[];
+ if(pend.length){const n=pend.map(x=>x==="email"?"e-mail":"WhatsApp").join(" e ");$("#msg").innerHTML='<span class="ok">✓ Alterações salvas.</span> Para sua segurança, a troca de '+n+' foi enviada para a equipe conferir. Você será avisado quando for aprovada; até lá vale o '+n+' anterior.'}
+ else $("#msg").innerHTML='<span class="ok">✓ Alterações salvas.</span>';carregar();
 };
+/* 2026-12-15 (item 66): senha opcional (Edge Function maptec-acesso, ação senha). */
+$("#snBt").onclick=async()=>{const m=$("#snMsg"),a=$("#sn1").value,b=$("#sn2").value;m.style.color="";
+ if(a.length<10){m.textContent="Use 10 ou mais caracteres.";m.style.color="#fda4af";return}
+ if(a!==b){m.textContent="As duas senhas não são iguais.";m.style.color="#fda4af";return}
+ $("#snBt").disabled=true;m.textContent="Salvando…";
+ try{const r=await fetch(window.MAPTEC.url+"/functions/v1/maptec-acesso",{method:"POST",headers:{"Content-Type":"application/json",apikey:window.MAPTEC.key},body:JSON.stringify({acao:"senha",token:token,senha:a})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){m.textContent="✓ Senha salva. Agora você pode entrar com e-mail e senha pelo botão Login.";$("#sn1").value="";$("#sn2").value=""}
+  else{m.textContent=j.erro||"Não foi possível salvar a senha agora.";m.style.color="#fda4af"}
+ }catch(_){m.textContent="Sem conexão. Tente de novo.";m.style.color="#fda4af"}
+ $("#snBt").disabled=false};
 carregar();
 </script>
 <script src="/assets/mt-pagina.js" defer></script>
