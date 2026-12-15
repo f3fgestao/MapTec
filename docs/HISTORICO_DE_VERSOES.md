@@ -328,3 +328,12 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - Se o aparelho já tem o link pessoal (`mt_token`), o Login abre direto o painel do membro (`/perfil`, que leva a `/assinatura`). Se não tem, abre a janela "Entrar no meu painel", que explica o acesso e oferece "Pedir meu link pelo WhatsApp" e "Ainda não tenho cadastro" (abre o formulário de assinatura). Janela com ✕ e marca, conforme a regra permanente.
 - Etapa 2 (pendente): entrar com e-mail + código, de qualquer aparelho, pelo Supabase Auth (a coluna `maptec_pessoas.user_id` já existe). Depende do envio de e-mail pelo Resend (RESEND_API_KEY + domínio verificado).
 - Local: `tests/marca.mjs` 53/53; Login abre e fecha a janela; com o link pessoal vai para `/perfil`; sem rolagem lateral em 390 e 1280px. Backup em `_arquivo/2026-12-07/index.antes-login.html`.
+
+### 15/12/2026 — item 65: Login por e-mail + código (etapa 2)
+- Regra do FC: **só quem paga tem login** (Assinante, Membro e Fundador). Leitor é freemium e não tem login. Quem começou a assinar e não pagou também entra (tem assinatura em `aguardando_pagamento`), para voltar ao pagamento.
+- Fluxo: Login → e-mail → o site chama `maptec-acesso` (deixa o login pronto; resposta sempre igual, não revela quem é assinante) e pede o código ao Supabase Auth (`signInWithOtp`, `shouldCreateUser:false`) → pessoa digita o código (`verifyOtp`) → RPC `maptec_meu_token` devolve o link pessoal, guardado no aparelho (`mt_token`) → abre `/perfil`. O painel atual (perfil/assinatura) não mudou. A sessão do Auth não fica guardada no navegador.
+- Banco: migração `20261215_maptec_login_assinante.sql` (aditiva: funções `maptec_meu_token` e `maptec_auth_id_por_email`; RLS "só o próprio cadastro" e índices únicos já existiam). **Aplicada em 15/12 por Claude (MCP)**. Edge Function `maptec-acesso` v1 **publicada em 15/12** (sem JWT, só gera login para quem tem assinatura).
+- Site: `index.html` (janela "Entrar no meu painel" + script do Login). **Não publicado:** falta Deploy TESTE. Backup em `_arquivo/2026-12-15/index.antes-login-codigo.html`. O `index.html` já trazia uma alteração anterior ainda não commitada (estilo dos links rápidos, de 12/12).
+- Pendente do FC: colar `supabase/auth-templates/acesso-codigo.html` no modelo "Magic Link" do Supabase; SMTP (Resend com `maptec.com.br`) para entregar a assinantes reais.
+- Não testado: envio e conferência do código de ponta a ponta (o ambiente do Claude não alcança o Supabase e este notebook não tem navegador de teste).
+
