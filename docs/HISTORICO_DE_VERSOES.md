@@ -345,3 +345,6 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 - **Entrar com senha** no Login do `index.html` (`signInWithPassword` + `maptec_meu_token`); o código por e-mail continua.
 - Backups: `_arquivo/2026-12-15/*antes-item66.html`. Deploy somente em TESTE. Produção NÃO publicada.
 - Testado: troca de e-mail virou 1 pedido, cadastro inalterado, repetição sem duplicar (revertido); token falso na senha → 400; páginas no ar com os novos elementos. Não testado: receber código real (falta modelo Magic Link + SMTP), criar senha com assinante real.
+
+## Atualização de 16/12/2026 (senha do painel com 2º fator)
+- Corrigido: ao definir ou redefinir a senha no painel (link de convite ou "Esqueci minha senha"), quem já tem 2º fator via o erro "AAL2 session is required...". Agora o painel pede primeiro o código do app autenticador e só então salva a senha (admin.html: `salvaSenha`, `SENHA_PEND`). Mensagem de erro em português. Sem alteração no banco.

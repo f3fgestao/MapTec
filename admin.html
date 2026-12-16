@@ -223,15 +223,22 @@ $("#senha").onsubmit=async e=>{e.preventDefault();const a=$("#sn1").value,b=$("#
  if(a.length<10)return msg("A senha precisa de pelo menos 10 caracteres.");
  if(a!==b)return msg("As duas senhas não são iguais.");
  if(a.toLowerCase()===($("#snU").value||"").toLowerCase()||/^(.)\1+$/.test(a))return msg("Escolha uma senha menos óbvia.");
+ /* quem já tem 2º fator precisa provar o código ANTES de trocar a senha (o Supabase exige sessão AAL2) */
+ try{const {data:aal}=await SB.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal&&aal.currentLevel==="aal1"&&aal.nextLevel==="aal2"){const {data:f}=await SB.auth.mfa.listFactors();const ok=(f.totp||[]).find(x=>x.status==="verified");
+   if(ok){fator=ok.id;SENHA_PEND=a;$("#senha").hidden=true;$("#mfa").hidden=false;$("#mfaQR").hidden=true;$("#mfaT").textContent="Por segurança, digite o código do app autenticador para salvar a sua senha";msg("");$("#mfaCod").value="";$("#mfaCod").focus();return}}}catch(_){}
+ await salvaSenha(a)};
+let SENHA_PEND=null;
+async function salvaSenha(a){
  const {error}=await SB.auth.updateUser({password:a,data:{senha_definida:true}});
- if(error)return msg("Não salvou a senha: "+error.message);
- PRIMEIRO=false;$("#sn1").value=$("#sn2").value="";msg("Senha salva ✓ Agora ative o segundo fator.");$("#senha").hidden=true;entrar()};
+ if(error){$("#mfa").hidden=true;$("#senha").hidden=false;return msg(/AAL2|MFA/i.test(error.message)?"Falta confirmar o código do app autenticador. Toque em \"Salvar senha e continuar\" de novo e digite o código.":"Não salvou a senha: "+error.message)}
+ PRIMEIRO=false;SENHA_PEND=null;$("#sn1").value=$("#sn2").value="";msg("Senha salva ✓");$("#senha").hidden=true;$("#mfa").hidden=true;entrar()}
 $("#esqueci").onclick=async()=>{const m=$("#em").value.trim();
  if(!/^\S+@\S+\.\S+$/.test(m)){msg("Digite o seu e-mail no campo acima e toque em \"Esqueci minha senha\".");$("#em").focus();return}
  const {error}=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+"/admin"});
  msg(error&&/rate|seconds/i.test(error.message)?"Aguarde alguns minutos antes de pedir outro e-mail.":"Se este e-mail tiver acesso à gestão, enviamos o link para criar uma nova senha. Se não chegar, peça um novo link ao root.")};
 $("#login").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});if(error){msg("Não entrou: "+error.message);return}guardaSenha();msg("");entrar()};
-$("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";entrar()};
+$("#mfa").onsubmit=async e=>{e.preventDefault();const {error}=await SB.auth.mfa.challengeAndVerify({factorId:fator,code:$("#mfaCod").value.trim()});if(error){msg("Código inválido: "+error.message);return}msg("");$("#mfaCod").value="";if(SENHA_PEND){await salvaSenha(SENHA_PEND);return}entrar()};
 $("#sair").onclick=async()=>{SAINDO=true;await SB.auth.signOut();location.reload()};
 
 /* ===== abas ===== */
