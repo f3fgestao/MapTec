@@ -348,3 +348,6 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 
 ## Atualização de 16/12/2026 (senha do painel com 2º fator)
 - Corrigido: ao definir ou redefinir a senha no painel (link de convite ou "Esqueci minha senha"), quem já tem 2º fator via o erro "AAL2 session is required...". Agora o painel pede primeiro o código do app autenticador e só então salva a senha (admin.html: `salvaSenha`, `SENHA_PEND`). Mensagem de erro em português. Sem alteração no banco.
+
+## 2026-12-16 — botão da faixa de notícias vira "news" (só TESTE)
+- `index.html`: botão `#tkAbre` de "📰 MapTec Notícias" para "news". Título da janela de notícias e dica do botão não mudaram. Backup: `_arquivo/2026-12-16/index.antes-botao-news.html`. Conferido no teste: botão visível com o texto "news". Produção não publicada.
