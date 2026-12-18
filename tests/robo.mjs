@@ -43,6 +43,8 @@ for (const [nome, ctxo] of [["computador", { viewport: { width: 1280, height: 80
   if (nome === "computador") {
     for (const [q, re] of CASOS) {
       await p.fill("#botIn", q); await p.press("#botIn", "Enter");
+      // 18/12/2026: perguntas sem regra vão à função maptec-mapbot e a resposta chega depois de "Pensando…"
+      await p.waitForFunction(() => { const e = document.querySelectorAll("#botMsgs .ele"); return e.length && !/Pensando/.test(e[e.length - 1].textContent); }, null, { timeout: 15000 }).catch(() => {});
       const r = await p.$$eval("#botMsgs .ele", (e) => e[e.length - 1].textContent);
       ok(`"${q}"`, re.test(r), r.slice(0, 110).replace(/\s+/g, " "));
     }

@@ -81,7 +81,8 @@ try {
     ok("código certo: o painel abre", await page.isVisible("#app") && !(await page.isVisible("#mfa")));
     ok("topo: nome e cargo", (await page.textContent("#quem")).trim() === "TESTE DIRETORA · Diretora Executiva");
     const abas = await page.$$eval("#tabs .tab", (t) => t.map((x) => x.textContent));
-    ok("só as abas permitidas (Visão geral, Filas, Convites)", JSON.stringify(abas) === JSON.stringify(["Visão geral", "Filas", "Convites"]), abas.join(" | "));
+    // 18/12/2026: Monitor pertence à área "geral"; Mensagens e Aprender do robô pertencem à área "filas" (criadas depois do teste)
+    ok("só as abas permitidas (áreas geral, filas e convites)", JSON.stringify(abas) === JSON.stringify(["Visão geral", "Monitor", "Filas", "Mensagens", "Aprender do robô", "Convites"]), abas.join(" | "));
     ok("sem rolagem horizontal", await semRolagem(page));
     await page.screenshot({ path: "tests/prints/primeiro-acesso-painel.png" });
     ok("sem erros de script", erros.length === 0, erros.slice(0, 2).join(" | "));
