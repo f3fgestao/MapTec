@@ -4,6 +4,13 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 **Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
 
+## Atualização de 18/12/2026 (banco travado e aviso de Disk IO)
+
+- **Problema:** o painel do Supabase avisou "muitos recursos de E/S e espaço em disco" (94%) e o banco parou de responder (erro 522 no site; Realtime com `queue_timeout`). O banco tinha só 35 MB: o gargalo era Disk IO da instância gratuita, não espaço. FC reiniciou o projeto no painel e o banco voltou.
+- **Banco (aplicado direto no Supabase F3F, arquivo `20261218_maptec_disk_io_limpeza_cron.sql`):** apagadas 5.870 linhas de `cron.job_run_details` com mais de 3 dias; `VACUUM FULL` em `maptec_noticias` (6,6 MB para 5,2 MB, 4.407 notícias intactas) e `VACUUM` no histórico do cron; `maptec-msg-varrer` passou de a cada 5 min para a cada 15 min (144 para 48 execuções por dia; mensagem nova pode levar até 15 min para entrar); nova tarefa `maptec-limpar-historico-cron` (jobid 7, todo dia 06:30 UTC) que mantém só 3 dias de histórico.
+- **Ambiente:** só banco de produção (sem mudança de código do site). Sem commit no momento do registro.
+- **Pendente:** acompanhar o gráfico de Disk IO no painel; se o aviso persistir, subir o plano da instância. Não há registro desta mudança no 2ndB (a regra do projeto exige pedido explícito para mexer lá).
+
 ## Atualização de 06/12/2026 (instrumentos de medição e ensaio)
 
 - **Glossário (só dados):** sinônimos novos em Megôhmetro, TTR, Microhmímetro, Caixa de teste de relés, Terrômetro e Câmera térmica (ex.: "megohmetro", "relacao de espiras", "maleta de teste de rele"). Tela "Aprender do robô" recebeu 12 termos novos para aprovar: SFRA, analisador de disjuntores, resistividade do solo (Wenner), injetor de corrente primária, analisador de TC e TP, traçador de curva I-V, irradiômetro, termômetro infravermelho, detector de ultrassom, teor de água no óleo (Karl Fischer), alicate de fuga e testador de instalações (NBR 5410).
