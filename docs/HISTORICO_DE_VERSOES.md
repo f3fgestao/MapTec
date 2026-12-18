@@ -8,7 +8,8 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 - **Problema:** o painel do Supabase avisou "muitos recursos de E/S e espaço em disco" (94%) e o banco parou de responder (erro 522 no site; Realtime com `queue_timeout`). O banco tinha só 35 MB: o gargalo era Disk IO da instância gratuita, não espaço. FC reiniciou o projeto no painel e o banco voltou.
 - **Banco (aplicado direto no Supabase F3F, arquivo `20261218_maptec_disk_io_limpeza_cron.sql`):** apagadas 5.870 linhas de `cron.job_run_details` com mais de 3 dias; `VACUUM FULL` em `maptec_noticias` (6,6 MB para 5,2 MB, 4.407 notícias intactas) e `VACUUM` no histórico do cron; `maptec-msg-varrer` passou de a cada 5 min para a cada 15 min (144 para 48 execuções por dia; mensagem nova pode levar até 15 min para entrar); nova tarefa `maptec-limpar-historico-cron` (jobid 7, todo dia 06:30 UTC) que mantém só 3 dias de histórico.
-- **Ambiente:** só banco de produção (sem mudança de código do site). Sem commit no momento do registro.
+- **Ambiente:** só banco de produção (sem mudança de código do site). Commit `4b9299d` (histórico e migração).
+- **GitHub (novo):** repositório privado `f3fgestao/MapTec` (conta `f3fgestao`) criado em 18/12/2026; remoto `origin` configurado e `main` enviada com os 124 commits (até `4b9299d`). Login do Git pelo Git Credential Manager (OAuth, com permissão `workflow`, necessária por causa de `.github/workflows/deploy.yml`). O deploy continua pelo Cloudflare, sem depender do GitHub.
 - **Pendente:** acompanhar o gráfico de Disk IO no painel; se o aviso persistir, subir o plano da instância. Não há registro desta mudança no 2ndB (a regra do projeto exige pedido explícito para mexer lá).
 
 ## Atualização de 06/12/2026 (instrumentos de medição e ensaio)
@@ -78,7 +79,7 @@ O site no ar (www.maptec.app.br) e o endereço de testes estão na versão `956e
 | Barra branca "Pesquise aqui o que você precisa" | existe só em `dev1.html` (04/11) e `dev3.html` (05/11), que são cópias antigas de desenvolvimento | busca no texto |
 | Versão no ar (www) | **NÃO CONFIRMADA.** O print de 22/11 mostra BUSCO e OFEREÇO grandes com DEU MATCH embaixo e barra branca no topo, que bate com o layout de 18/11 (commit `6302834`) | inferência; precisa ser confirmada |
 | Versão no endereço de testes | **NÃO CONFIRMADA** | sem registro |
-| Push para o GitHub | **NÃO CONFIRMADO.** O histórico local só registra commits | sem registro |
+| Push para o GitHub | **CONFIRMADO em 18/12/2026:** `origin` = `https://github.com/f3fgestao/MapTec.git` (privado), `main` em `4b9299d` | `git ls-remote origin main` |
 
 ## Lacuna principal
 
