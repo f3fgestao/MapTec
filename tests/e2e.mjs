@@ -87,7 +87,8 @@ async function rodada(browser, nome, contexto) {
   if (ENVIAR && nome === "celular") { // envia só na rodada do celular (limite de envios por IP)
     // 18/12/2026: reescrito para a tela de 3 cartões. Formulários abrem por openForm(); o resultado aparece no aviso #msg
     // (flash) ou na janela #dOk (protocolo MT-...). ENSAIO=1 preenche tudo e confere os campos, mas NÃO clica em Enviar
-    // (nada é gravado no banco nem dispara alerta/e-mail). Sem ENSAIO, grava dados "TESTE AUTOMATIZADO" no banco real.
+    // (nada é gravado no banco nem dispara alerta/e-mail). SO=chave1,chave2 roda só esses fluxos: sug, empresa, denuncia, assinar, maodeobra, anunciar, pedido, minhaassinatura. Sem ENSAIO, grava dados "TESTE AUTOMATIZADO" no banco real.
+    const rodar = (k) => !process.env.SO || process.env.SO.split(",").includes(k); // SO=rapido,... roda só esses fluxos (evita repetir envios)
     const abre = (f) => page.evaluate((f) => openForm(f), f);
     const aceita = async () => { for (const c of await page.$$("#dForm .aceite input[required]")) await c.check(); };
     const fecha = async () => { if (await page.isVisible("#dForm")) await page.click("#dForm [data-close]"); if (await page.isVisible("#dOk")) await page.click("#dOk [data-close]"); };
@@ -97,6 +98,11 @@ async function rodada(browser, nome, contexto) {
     const manda = async (rotulo, re, { ok_dialog = false, tempo = 15000 } = {}) => {
       if (ENSAIO) { ok(`[${nome}] (ensaio) ${rotulo}: formulário preenchido, sem enviar`, (await page.isVisible("#dForm button[type=submit]")) && !(await page.textContent("#fErr"))); await fecha(); return; }
       await page.click("#dForm button[type=submit]");
+      await page.waitForTimeout(1500);
+      if (/assinatura\.html/.test(page.url())) { // pagamentos ligados: o site leva à tela de pagamento
+        ok(`[${nome}] ${rotulo}`, true, "seguiu para a tela de pagamento");
+        await page.goto(BASE + "/", { waitUntil: "networkidle" }); await esperaDados(page); return;
+      }
       await page.waitForFunction(([src, dlg]) => new RegExp(src).test(document.querySelector("#msg").textContent) || (dlg && document.querySelector("#dOk").open), [re.source, ok_dialog], { timeout: tempo }).catch(() => {});
       const txt = (await page.textContent("#msg")) || "";
       const dlg = ok_dialog && (await page.isVisible("#dOk"));
@@ -105,85 +111,102 @@ async function rodada(browser, nome, contexto) {
     };
 
     // Sugestão de correção (fica pendente; mapa não muda)
-    await abre("sug");
-    await page.selectOption("#xCat", "inv");
-    await page.fill("#xFab", "Hoymiles"); await page.selectOption("#xCampo", "tel"); await page.fill("#xVal", "(11) 3000-0000"); await page.fill("#xOld", "");
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000");
-    await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
-    await aceita();
-    await manda("enviar sugestão de teste", /Sugestão enviada/);
+    if (rodar("sug")) {
+      await abre("sug");
+      await page.selectOption("#xCat", "inv");
+      await page.fill("#xFab", "Hoymiles"); await page.selectOption("#xCampo", "tel"); await page.fill("#xVal", "(11) 3000-0000"); await page.fill("#xOld", "");
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000");
+      await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+      await aceita();
+      await manda("enviar sugestão de teste", /Sugestão enviada/);
+    }
 
     // Cadastro de empresa completo (CNPJ + CEP + termos)
-    await abre("empresa");
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
-    await page.fill("#xDoc", "11222333000181"); await page.locator("#xDoc").blur(); await page.waitForTimeout(1500);
-    if (await page.isVisible("#xDocOk")) await page.click('[data-cnpj="nao"]');
-    await page.fill("#xEmp", "Empresa Teste Automatizado");
-    await cep(); await end();
-    await page.selectOption("#xPrin", { index: 1 });
-    await aceita();
-    await manda("enviar cadastro de empresa (CNPJ + CEP + termos)", /Cadastro recebido/, { ok_dialog: true });
+    if (rodar("empresa")) {
+      await abre("empresa");
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
+      await page.fill("#xDoc", "11222333000181"); await page.locator("#xDoc").blur(); await page.waitForTimeout(1500);
+      if (await page.isVisible("#xDocOk")) await page.click('[data-cnpj="nao"]');
+      await page.fill("#xEmp", "Empresa Teste Automatizado");
+      await cep(); await end();
+      await page.selectOption("#xPrin", { index: 1 });
+      await aceita();
+      await manda("enviar cadastro de empresa (CNPJ + CEP + termos)", /Cadastro recebido/, { ok_dialog: true });
+    }
 
     // Denúncia com prova anexada
-    await abre("reclamar");
-    await page.fill("#xFab", "Empresa Teste Automatizado"); await page.fill("#xCnpj", "11222333000181");
-    await page.fill("#xTxt", "Teste automatizado do fluxo de denúncia: serviço contratado e não entregue no prazo combinado.");
-    await page.setInputFiles("#xProvas", `${PRINTS}/prova.pdf`);
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000");
-    await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
-    await aceita();
-    await manda("registrar denúncia com prova (armazenamento privado)", /protocolo/, { tempo: 25000 });
+    if (rodar("denuncia")) {
+      await abre("reclamar");
+      await page.fill("#xFab", "Empresa Teste Automatizado"); await page.fill("#xCnpj", "11222333000181");
+      await page.fill("#xTxt", "Teste automatizado do fluxo de denúncia: serviço contratado e não entregue no prazo combinado.");
+      await page.setInputFiles("#xProvas", `${PRINTS}/prova.pdf`);
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000");
+      await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+      await aceita();
+      await manda("registrar denúncia com prova (armazenamento privado)", /protocolo/, { tempo: 25000 });
+    }
 
     // Assinante (Licenciado). Com pagamentos ligados o site vai para a tela de pagamento; sem, mostra "Cadastro recebido"
-    await abre("assinar");
-    await page.evaluate(() => { document.querySelector("#xPlano").value = "licenciado_mensal"; }); // 18/12: o seletor de plano ficou escondido (a escolha vem dos botões de plano)
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
-    await page.fill("#xDoc", "52998224725"); await cep(); await end();
-    await page.selectOption("#xPrin", { index: 1 });
-    await aceita();
-    await manda("cadastro Licenciado com CPF (recebido ou segue para pagamento)", /Cadastro recebido/);
+    if (rodar("assinar")) {
+      await abre("assinar");
+      await page.evaluate(() => { document.querySelector("#xPlano").value = "licenciado_mensal"; }); // 18/12: o seletor de plano ficou escondido (a escolha vem dos botões de plano)
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
+      await page.fill("#xDoc", "52998224725"); await cep(); await end();
+      await page.selectOption("#xPrin", { index: 1 });
+      await aceita();
+      await manda("cadastro Licenciado com CPF (recebido ou segue para pagamento)", /Cadastro recebido/);
+    }
 
     // Mão de obra: cadastro rápido e cadastro completo (mesmo CPF e WhatsApp: cai na mesma pessoa, sem duplicar)
-    await abre("rapido");
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "(62) 99999-0000"); await page.fill("#xEmail", "teste@maptec.test");
-    await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
-    await aceita();
-    await manda("cadastro rápido de mão de obra", /Pronto! Você já está na busca/);
-    await abre("disp");
-    await page.selectOption("#xCons", { label: "Sem conselho (eletricista)" });
-    await page.selectOption("#xProf", { label: "Eletricista" });
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "(62) 99999-0000"); await page.fill("#xEmail", "teste@maptec.test");
-    await page.fill("#xDoc", "529.982.247-25"); await cep(); await end();
-    await aceita();
-    await manda("cadastro completo de mão de obra", /Cadastro recebido/, { ok_dialog: true });
+    if (rodar("maodeobra")) {
+      await abre("rapido");
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "(62) 99999-0000"); await page.fill("#xEmail", "teste@maptec.test");
+      await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+      await aceita();
+      await manda("cadastro rápido de mão de obra", /Pronto! Você já está na busca/);
+      await abre("disp");
+      await page.selectOption("#xCons", { label: "Sem conselho (eletricista)" });
+      await page.selectOption("#xProf", { label: "Eletricista" });
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "(62) 99999-0000"); await page.fill("#xEmail", "teste@maptec.test");
+      await page.fill("#xDoc", "529.982.247-25"); await cep(); await end();
+      await aceita();
+      await manda("cadastro completo de mão de obra", /Cadastro recebido/, { ok_dialog: true });
+    }
 
     // Quero anunciar
-    await abre("anunciar");
-    await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
-    await page.fill("#xEmp", "Empresa Teste Automatizado"); await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
-    await page.selectOption("#xPrin", { index: 1 });
-    await aceita();
-    await manda('enviar "Quero anunciar"', /Você está na lista/);
+    if (rodar("anunciar")) {
+      await abre("anunciar");
+      await page.fill("#xNome", "TESTE AUTOMATIZADO"); await page.fill("#xZap", "62999990000"); await page.fill("#xEmail", "teste@maptec.test");
+      await page.fill("#xEmp", "Empresa Teste Automatizado"); await page.selectOption("#xUF", "GO"); await page.fill("#xCid", "Goiânia");
+      await page.selectOption("#xPrin", { index: 1 });
+      await aceita();
+      await manda('enviar "Quero anunciar"', /Você está na lista/);
+    }
 
     // Preciso de um serviço (pedido): o painel #pServ abre por openDoor("serv")
-    await page.evaluate(() => openDoor("serv"));
-    await page.fill("#sv1", "TESTE AUTOMATIZADO: pedido de serviço"); await page.fill("#sv7", "62999990000"); await page.fill("#sv6", "TESTE AUTOMATIZADO");
-    await page.selectOption("#sv2u", "GO");
-    await page.check("#fServ .aceite input[required]");
-    if (ENSAIO) ok(`[${nome}] (ensaio) pedido de serviço: formulário preenchido, sem enviar`, await page.isVisible("#fServ button[type=submit]"));
-    else {
-      await page.click("#fServ button[type=submit]");
-      await page.waitForFunction(() => /Pedido registrado/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
-      ok(`[${nome}] enviar pedido de serviço`, /Pedido registrado/.test(await page.textContent("#msg")), await page.textContent("#msg"));
+    if (rodar("pedido")) {
+      await page.evaluate(() => openDoor("serv"));
+      await page.fill("#sv1", "TESTE AUTOMATIZADO: pedido de serviço"); await page.fill("#sv7", "62999990000"); await page.fill("#sv6", "TESTE AUTOMATIZADO");
+      await page.selectOption("#sv2u", "GO");
+      await page.check("#fServ .aceite input[required]");
+      if (ENSAIO) ok(`[${nome}] (ensaio) pedido de serviço: formulário preenchido, sem enviar`, await page.isVisible("#fServ button[type=submit]"));
+      else {
+        await page.click("#fServ button[type=submit]");
+        await page.waitForFunction(() => /Pedido registrado/.test(document.querySelector("#msg").textContent), null, { timeout: 15000 }).catch(() => {});
+        ok(`[${nome}] enviar pedido de serviço`, /Pedido registrado/.test(await page.textContent("#msg")), await page.textContent("#msg"));
+      }
     }
 
     if (!ENSAIO) {
-      await page.goto(BASE + "/assinatura.html", { waitUntil: "networkidle" });
-      await page.waitForSelector("#info:not([hidden])", { timeout: 15000 }).catch(() => {});
-      ok(`[${nome}] Minha assinatura mostra o plano`, /Licenciado/.test((await page.textContent("#info")) || ""), ((await page.textContent("#info")) || "").slice(0, 120));
-      ok(`[${nome}] sem rolagem horizontal (Minha assinatura)`, await semRolagem(page));
-      await page.screenshot({ path: `${PRINTS}/${nome}-assinatura.png`, fullPage: true });
+    if (rodar("minhaassinatura")) {
+        await page.goto(BASE + "/assinatura.html", { waitUntil: "networkidle" });
+        await page.waitForSelector("#info:not([hidden])", { timeout: 15000 }).catch(() => {});
+        ok(`[${nome}] Minha assinatura mostra o plano`, /Licenciado/.test((await page.textContent("#info")) || ""), ((await page.textContent("#info")) || "").slice(0, 120));
+        ok(`[${nome}] sem rolagem horizontal (Minha assinatura)`, await semRolagem(page));
+        await page.screenshot({ path: `${PRINTS}/${nome}-assinatura.png`, fullPage: true });
+      }
     }
+
   }
 
   // Admin: tela de login, sem link no app público
