@@ -37,17 +37,17 @@ async function rodada(browser, nome, contexto) {
   await page.screenshot({ path: `${PRINTS}/${nome}-inicio.png`, fullPage: false });
 
   // Busca soberana: "WEG" acende só SC
-  await page.click('.cat[data-c="inv"]');
+  await page.evaluate(() => setCat("inv")); // 18/12: categorias agora ficam em grupos; setCat é a função do site
   await page.fill("#q", "WEG");
   await page.waitForTimeout(300);
   const a = await acesos(page);
-  // WEG (inversores, relés, solar) é de SC; "WEG Transformadores" (cadastro de 05/11) é do RS
-  ok(`[${nome}] buscar "WEG" acende só os estados da WEG (RS, SC)`, a.join(",") === "RS,SC", a.join(","));
+  // WEG (inversores, solar) é de SC; "WEG Transformadores" é do RS; desde 16/11 o relé WEG é marca nacional (UF "BR" = Brasil todo), então a busca acende os 27 estados
+  ok(`[${nome}] buscar "WEG" acende todos os estados (relé WEG é marca nacional) e inclui RS e SC`, a.length === 27 && a.includes("RS") && a.includes("SC"), `${a.length} estados`);
   await page.screenshot({ path: `${PRINTS}/${nome}-weg.png` });
 
   // Limpar + estado PR em Inversores
   await page.click("#clr");
-  await page.click('.cat[data-c="inv"]');
+  await page.evaluate(() => setCat("inv")); // 18/12: categorias agora ficam em grupos; setCat é a função do site
   await page.selectOption("#uf", "PR");
   await page.waitForTimeout(300);
   const linhas = await page.$$eval("#list .row", (rs) => rs.map((r) => [...r.querySelectorAll(".ufs span")].map((s) => s.textContent)));
@@ -59,15 +59,14 @@ async function rodada(browser, nome, contexto) {
   await page.screenshot({ path: `${PRINTS}/${nome}-pr.png` });
 
   // Cidade depende do estado
-  await page.click('.cat[data-c="empresa"]');
+  await page.evaluate(() => setCat("empresa"));
   await page.selectOption("#uf", "GO");
   const cidades = await page.$$eval("#cid option", (os) => os.length);
   ok(`[${nome}] filtro Cidade carrega sem erro ao escolher Estado`, cidades >= 1, `${cidades - 1} cidades em GO`);
   await page.click("#clr");
 
   // Formulário de empresa: CNPJ (BrasilAPI) e CEP (ViaCEP)
-  await page.click('.door[data-d="emp"]');
-  await page.click('#pEmp [data-form="empresa"]');
+  await page.evaluate(() => openForm("empresa")); // 18/12: as portas "emp/tec/serv" viraram 3 cartões; openForm abre o formulário direto
   await page.fill("#xDoc", "33000167000101");
   await page.locator("#xDoc").blur();
   await page.waitForSelector("#xDocOk:not([hidden])", { timeout: 20000 }).catch(() => {});
@@ -83,7 +82,7 @@ async function rodada(browser, nome, contexto) {
   await page.screenshot({ path: `${PRINTS}/${nome}-form-empresa.png`, fullPage: true });
   await page.click("#dForm [data-close]");
 
-  if (ENVIAR && nome === "celular") { // envia só na rodada do celular (limite de envios por IP)
+  if (ENVIAR && nome === "celular") { // envia só na rodada do celular (limite de envios por IP). ATENÇÃO 18/12: esta parte ainda usa as portas antigas (.door emp/tec/serv) e NÃO foi atualizada para a tela de 3 cartões; revisar antes de usar --enviar
     // Sugestão (fica pendente; mapa não muda)
     await page.click("#bSug");
     await page.selectOption("#xCat", "inv");
