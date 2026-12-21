@@ -2,10 +2,13 @@
 // 18/12/2026: casamento por PALAVRA (antes era por trecho de texto: "dia" casava com "média" e qualquer pergunta fora do
 // assunto devolvia itens de "Média tensão"). Agora palavras curtas só casam inteiras, as demais casam pelo começo da palavra,
 // e o glossário só entra se a palavra bater no TERMO ou no SINÔNIMO (categoria e definição sozinhas não bastam).
+// 21/12/2026: siglas de 2 letras (DR, TC, GD I) e com "&" (O&M) passam a ser achadas, sempre como palavra inteira.
 
 export const semAc = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-export const PARADA = new Set("para como qual quais isso esse essa sobre fazer serve quero onde quando porque muito mais tem uma uns umas voce voces pode posso preciso saber significa significado".split(" "));
+export const PARADA = new Set("para como qual quais isso esse essa sobre fazer serve quero onde quando porque muito mais tem uma uns umas voce voces pode posso preciso saber significa significado sigla".split(" "));
 export const PARADA2 = new Set("de da do das dos com sem que por em no na nos nas ao aos ou um uma uns umas meu minha seu sua ver mim tenho ha me favor ajuda queria gostaria procuro procurar achar acho falar fala explica explique conta quem existe existem".split(" "));
+// palavras comuns de 2 letras: nunca são tratadas como sigla
+const COMUNS = new Set("de da do em no na os as um ou ao se me eu tu ja so la ai oi ok ne ta to ti si eh ah ir vi va".split(" "));
 export const stem = (w: string) => (w.length > 5 ? w.replace(/(es|s)$/, "") : w);
 export const corta = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…");
 
@@ -25,9 +28,18 @@ export function prepara(gl: any[], faq: any[], fab: any[], emp: any[]): Base {
 }
 
 export function respostaLocal(pergunta: string, B: Base): string | null {
-  const nq = semAc(pergunta).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  // "O & M" vira uma palavra só ("o&m"); os demais símbolos viram espaço
+  const nq = semAc(pergunta).replace(/\b([a-z]) ?& ?([a-z])\b/g, "$1&$2").replace(/[^a-z0-9& ]+|(?<![a-z])&|&(?![a-z])/g, " ").replace(/\s+/g, " ").trim();
   const toks = [...new Set(nq.split(" ").filter((w) => (w.length >= 3 || /\d/.test(w)) && !PARADA.has(w) && !PARADA2.has(w)).map(stem))].slice(0, 8);
-  if (!toks.length) return null;
+  // Siglas de 2 letras não entram em "toks" (casariam com qualquer coisa); só valem no glossário:
+  // - se a pergunta não tem outra palavra útil ("DR", "o que é MT"): palavra inteira no termo ou sinônimo;
+  // - no meio de uma frase ("instalar um DR", "regra da GD II"): só se a sigla for o próprio TERMO.
+  //   "te" é também pronome ("vou te ligar"), então só vale no primeiro caso.
+  const siglas = toks.length ? [] : nq.split(" ").filter((w) => /^[a-z]{2}$/.test(w) && !PARADA2.has(w) && !COMUNS.has(w));
+  const reSiglas = siglas.map(regexPalavra);
+  // a pergunta sem as palavras de enchimento ("o que é GD I" -> "gd i")
+  const nucleo = nq.split(" ").filter((w) => !["o", "a", "e"].includes(w) && !PARADA.has(w) && !PARADA2.has(w)).join(" ");
+  const termoSigla = (t: string) => /^[a-z]{2}( [a-z]{1,2})?$/.test(t) && t !== "te" && !COMUNS.has(t) && !PARADA2.has(t) && new RegExp(`(^| )${t}($| )`).test(nq);
   const re = toks.map(regexPalavra);
   const tem = (campo: string, i: number) => re[i].test(campo);
   const pont = (campo: string, i: number, peso: number) => (tem(campo, i) ? peso : 0);
@@ -45,8 +57,12 @@ export function respostaLocal(pergunta: string, B: Base): string | null {
     }
     if (achou === toks.length && toks.length > 1) s += 6;
     if (frase && frase.test(g._t)) s += 10;
+    let sigla = 0;
+    for (const r of reSiglas) sigla += r.test(g._t) ? 7 : r.test(g._s) ? 5 : 0;
+    if (g._t === nucleo ? nucleo.length >= 2 && !COMUNS.has(nucleo) : termoSigla(g._t)) sigla += 20; // o próprio termo vem primeiro
+    s += sigla;
     // só vale se alguma palavra bateu no termo/sinônimo, ou se TODAS as palavras (2 ou mais) apareceram no verbete
-    const vale = forte > 0 || (achou === toks.length && toks.length > 1);
+    const vale = sigla > 0 || forte > 0 || (achou === toks.length && toks.length > 1);
     return [g, vale ? s : 0] as [any, number];
   }).filter((x) => x[1] >= 3).sort((a, b) => b[1] - a[1]);
 

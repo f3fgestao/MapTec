@@ -4,6 +4,14 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 
 **Regra daqui para frente:** toda mudança no site ou no banco entra neste arquivo no mesmo dia, com o hash do commit, o que mudou e em qual ambiente (local, testes, produção) está. Quem concluir uma tarefa (pessoa ou IA) atualiza este arquivo antes de dizer que terminou.
 
+## Atualização de 21/12/2026 (Mapbot acha siglas curtas)
+
+- **Problema:** DR, TC, TE, TP, PT, GD I, GD II e O&M não voltavam na busca local do Mapbot, porque palavras com menos de 3 letras eram descartadas e o `&` virava espaço.
+- **Correção (`supabase/functions/maptec-mapbot/busca.ts`):** siglas de 2 letras casam só como palavra inteira, só no glossário (termo ou sinônimo). Quando a pergunta tem outro assunto, só vale a sigla que é o próprio termo ("instalar um DR"; "instalador em SP" não traz Setpoint). "TE" só vale sozinha, por também ser pronome. "O&M" e "O & M" viram uma palavra só. Palavras comuns (de, da, em, no, ou, os, as, um etc.) não viram busca. O termo exato aparece em primeiro.
+- **Efeito além dos 8 termos:** perguntas só com sigla que é sinônimo (BT, CA, GD, MT) agora também respondem.
+- **Teste:** `node tests/mapbot_busca.mjs` 78/78 (glossário real de 2.281 termos, só leitura).
+- **Ambiente:** só local (branch de trabalho). **Ainda não publicado** no Supabase; a produção segue na versão 8.
+
 ## Atualização de 18/12/2026 (banco travado e aviso de Disk IO)
 
 - **Problema:** o painel do Supabase avisou "muitos recursos de E/S e espaço em disco" (94%) e o banco parou de responder (erro 522 no site; Realtime com `queue_timeout`). O banco tinha só 35 MB: o gargalo era Disk IO da instância gratuita, não espaço. FC reiniciou o projeto no painel e o banco voltou.
