@@ -10,7 +10,7 @@ Criado em 22/11/2026, reconstruído a partir do histórico do git da pasta `C:\@
 - **Correção (`supabase/functions/maptec-mapbot/busca.ts`):** siglas de 2 letras casam só como palavra inteira, só no glossário (termo ou sinônimo). Quando a pergunta tem outro assunto, só vale a sigla que é o próprio termo ("instalar um DR"; "instalador em SP" não traz Setpoint). "TE" só vale sozinha, por também ser pronome. "O&M" e "O & M" viram uma palavra só. Palavras comuns (de, da, em, no, ou, os, as, um etc.) não viram busca. O termo exato aparece em primeiro.
 - **Efeito além dos 8 termos:** perguntas só com sigla que é sinônimo (BT, CA, GD, MT) agora também respondem.
 - **Teste:** `node tests/mapbot_busca.mjs` 78/78 (glossário real de 2.281 termos, só leitura).
-- **Ambiente:** só local (branch de trabalho). **Ainda não publicado** no Supabase; a produção segue na versão 8.
+- **Ambiente:** **produção**. Commit `4d00c52` juntado na `main` e função `maptec-mapbot` publicada no Supabase como versão 9 em 21/12. Conferido no ar: DR, GD II, O&M e TC respondem; "que dia é hoje" e "qual o dia da semana" seguem sem resultado. As 7 perguntas da conferência foram apagadas de `maptec_bot_perguntas`.
 
 ## Atualização de 18/12/2026 (banco travado e aviso de Disk IO)
 
