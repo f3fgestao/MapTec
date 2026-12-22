@@ -370,3 +370,13 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 
 ## 2026-12-16 — botão da faixa de notícias vira "news" (só TESTE)
 - `index.html`: botão `#tkAbre` de "📰 MapTec Notícias" para "news". Título da janela de notícias e dica do botão não mudaram. Backup: `_arquivo/2026-12-16/index.antes-botao-news.html`. Conferido no teste: botão visível com o texto "news". Produção não publicada.
+
+## 22/12/2026 18:57 (Brasília) - Contatos de fabricantes (banco em produção)
+- Preenchidos contatos vazios de 9 fabricantes, só com fontes oficiais: WEG Transformadores, WEG Solar, Siemens (relés), SEL, Clamper, Prysmian, Intelbras, Intelbras Solar, Sigenergy (só e-mail). Nada apagado.
+- ufs_manual recebeu os estados já existentes, para o gatilho não removê-los.
+- Commit na hora: 0cd64ba; arquivos sem commit: 9. Sem deploy, sem commit.
+- Pendente: 136 fabricantes ativos sem contato.
+
+## 22/12/2026 19:07 (Brasília) - Commit e versionamento
+- Commit dos documentos e do atalho "Abrir Claude Code.bat". Sem deploy: o código do site não mudou desde a publicação de 21/12 (0cd64ba); os contatos novos vêm do banco.
+- Fora do commit: imagens novas de maptec-marca, _t.mjs, backup do index, .claude/settings.local.json e a remoção do PNG "Conecte Você" da raiz.
