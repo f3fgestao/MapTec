@@ -387,3 +387,9 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ## 22/12/2026 - Mapbot: produção está na versão 10
 - A função `maptec-mapbot` no Supabase está na **versão 10** (publicada em 21/12, depois da versão 9), com o mesmo comportamento: a diferença é só a escrita de uma expressão em `busca.ts` (commit `1801de0` na `main`).
 - As 4 perguntas de teste dessa publicação foram apagadas de `maptec_bot_perguntas` (ids 333 a 336).
+
+## 22/12/2026 - Publicação em produção e envio ao GitHub
+- `npm run deploy` rodado por Claude a pedido do FC (código da `main`, commit `b6c83a3`). Antes, `tests/e2e.mjs` sem `--enviar`: 34/34 no servidor local.
+- Entrou no www o que estava só em testes: login do assinante (itens 65 e 66) e o botão "news". Conferido no ar: janela de Login presente, botão "news", `/perfil`, `/assinatura` e `/admin` respondem 200.
+- **Atenção, segue pendente:** modelo "Magic Link" no Supabase e SMTP (Resend). Sem eles o código por e-mail pode não chegar a assinantes reais; receber um código real não foi testado.
+- `main` enviada ao GitHub (`origin`).
