@@ -380,3 +380,10 @@ Pendências novas: colocar `ANTHROPIC_API_KEY` nos Secrets (FC); revisar e ativa
 ## 22/12/2026 19:07 (Brasília) - Commit e versionamento
 - Commit dos documentos e do atalho "Abrir Claude Code.bat". Sem deploy: o código do site não mudou desde a publicação de 21/12 (0cd64ba); os contatos novos vêm do banco.
 - Fora do commit: imagens novas de maptec-marca, _t.mjs, backup do index, .claude/settings.local.json e a remoção do PNG "Conecte Você" da raiz.
+
+## 22/12/2026 19:11 (Brasília) - Correção sobre produção
+- Conferido no www.maptec.com.br: o botão de notícias ainda mostra "MapTec Notícias", mas o index.html da pasta já tem "news". Portanto há diferença entre a pasta e a produção; a anotação anterior de que não precisava de deploy estava errada. FC pediu deploy em 22/12; falta rodar 1-Deploy-PRODUCAO.bat (exige digitar S).
+
+## 22/12/2026 - Mapbot: produção está na versão 10
+- A função `maptec-mapbot` no Supabase está na **versão 10** (publicada em 21/12, depois da versão 9), com o mesmo comportamento: a diferença é só a escrita de uma expressão em `busca.ts` (commit `1801de0` na `main`).
+- As 4 perguntas de teste dessa publicação foram apagadas de `maptec_bot_perguntas` (ids 333 a 336).
