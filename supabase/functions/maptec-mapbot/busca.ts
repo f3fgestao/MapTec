@@ -4,7 +4,7 @@
 // e o glossário só entra se a palavra bater no TERMO ou no SINÔNIMO (categoria e definição sozinhas não bastam).
 // 21/12/2026: siglas de 2 letras (DR, TC, GD I) e com "&" (O&M) passam a ser achadas, sempre como palavra inteira.
 
-export const semAc = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const semAc = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const PARADA = new Set("para como qual quais isso esse essa sobre fazer serve quero onde quando porque muito mais tem uma uns umas voce voces pode posso preciso saber significa significado sigla".split(" "));
 export const PARADA2 = new Set("de da do das dos com sem que por em no na nos nas ao aos ou um uma uns umas meu minha seu sua ver mim tenho ha me favor ajuda queria gostaria procuro procurar achar acho falar fala explica explique conta quem existe existem".split(" "));
 // palavras comuns de 2 letras: nunca são tratadas como sigla
